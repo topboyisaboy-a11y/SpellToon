@@ -513,3 +513,16 @@
   .food-question { padding: 17px 12px 20px; border-radius: 20px; }
   .food-option { min-height: 65px; padding: 12px; font-size: 14px; }
 }
+
+
+/* Gentle entrance animation for each newly displayed question */
+.question-enter {
+  animation: spelltune-question-enter 280ms cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes spelltune-question-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .question-enter { animation: none; }
+}
