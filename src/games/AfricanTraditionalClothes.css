@@ -434,3 +434,39 @@
 @media (prefers-reduced-motion: reduce) {
   .question-enter { animation: none; }
 }
+
+
+/* Navigation belongs in the question flow: never cover answer choices */
+.clothes-game {
+  padding-bottom: 32px !important;
+}
+.clothes-question-navigation {
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  z-index: auto !important;
+  width: min(100%, 650px) !important;
+  box-sizing: border-box;
+  margin: 24px auto 8px !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 5px 16px rgba(73,54,46,.08) !important;
+}
+.clothes-question-navigation button:disabled {
+  opacity: 1 !important;
+  filter: none !important;
+  cursor: not-allowed;
+}
+.clothes-question-navigation .clothes-primary:disabled {
+  background: #e8e2d8 !important;
+  color: #66594d !important;
+  border: 1px solid #d7cbbb;
+}
+.clothes-question-navigation .clothes-next-button:disabled {
+  background: #e3e8f1 !important;
+  color: #52617a !important;
+}
+@media (max-width: 600px) {
+  .clothes-game { padding-bottom: 28px !important; }
+  .clothes-question-navigation { width: 100% !important; }
+}
