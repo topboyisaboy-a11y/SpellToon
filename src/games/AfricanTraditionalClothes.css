@@ -296,3 +296,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.clothes-illustration {
+  display: block;
+  width: min(100%, 300px);
+  height: 190px;
+  margin: 0 auto 12px;
+  overflow: visible;
+}
