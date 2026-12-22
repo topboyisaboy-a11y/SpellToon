@@ -1,8 +1,8 @@
 
-.clothes-game {
+ .clothes-game {
   width: 100%;
   min-height: 100%;
-  padding: 24px;
+  padding: 24px 24px 118px;
   box-sizing: border-box;
   overflow-y: auto;
   border-radius: 22px;
@@ -263,7 +263,7 @@
 
 @media (max-width: 600px) {
   .clothes-game {
-    padding: 14px;
+    padding: 14px 14px 124px;
   }
 
   .clothes-intro {
@@ -332,7 +332,7 @@
   cursor: not-allowed;
 }
 @media (max-width: 480px) {
-  .clothes-question-navigation { gap: 8px; padding: 9px; }
+  .clothes-question-navigation { gap: 8px; padding: 9px; width: calc(100vw - 24px); }
   .clothes-question-navigation .clothes-primary { min-height: 54px; padding: 10px 7px; font-size: 13px; }
 }
 
@@ -395,12 +395,16 @@
 .clothes-option-correct::before { background: #16a56b; color: white; }
 .clothes-option-wrong::before { background: #e16b59; color: white; }
 .clothes-question-navigation {
-  position: sticky;
-  bottom: 8px;
-  z-index: 5;
-  backdrop-filter: blur(12px);
-  background: rgba(255,250,242,.96);
-  box-shadow: 0 8px 24px rgba(73,54,46,.14);
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 50;
+  width: min(650px, calc(100vw - 48px));
+  padding: 12px;
+  backdrop-filter: blur(14px);
+  background: rgba(255,250,242,.97);
+  box-shadow: 0 8px 28px rgba(73,54,46,.2);
 }
 .clothes-question-navigation .clothes-next-button {
   background: #477deb;
