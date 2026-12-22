@@ -446,3 +446,52 @@ body {
     padding-bottom: 18px;
   }
 }
+
+
+/* Prominent, always-first clothing activity in Market Square */
+.market-clothes-feature {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 16px;
+  padding: 18px 20px;
+  border: 2px solid #f0c18e;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #fff0d8 0%, #fffaf2 65%, #fce9d8 100%);
+  color: #49362e;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(191,143,66,.09);
+}
+.market-clothes-feature:hover,
+.market-clothes-feature.activity-selected {
+  border-color: #f47745;
+  background: #fff0df;
+}
+.market-clothes-feature-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: white;
+  font-size: 34px;
+}
+.market-clothes-feature-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.market-clothes-feature-copy strong { font-size: 17px; color: #49362e; }
+.market-clothes-feature-copy > span { color: #735d4d; font-size: 13px; }
+.market-clothes-feature-copy small { color: #08794c; font-size: 11px; font-weight: 900; }
+.market-clothes-feature-arrow { font-size: 25px; color: #c47725; }
+@media (max-width: 650px) {
+  .market-clothes-feature { gap: 11px; padding: 14px; }
+  .market-clothes-feature-icon { flex-basis: 48px; height: 48px; font-size: 28px; }
+  .market-clothes-feature-copy strong { font-size: 15px; }
+}
