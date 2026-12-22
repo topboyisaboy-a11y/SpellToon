@@ -100,6 +100,11 @@ const destinations: Destination[] = [
         emoji: '📝',
       },
       {
+        title: 'African Traditional Clothes',
+        description: 'Explore Yoruba, Igbo and Hausa clothing, fabrics and accessories.',
+        emoji: '🧵',
+      },
+      {
         title: 'Little Chef',
         description:
           'Collect ingredients and prepare Nigerian meals in a fun cooking adventure.',
@@ -110,11 +115,6 @@ const destinations: Destination[] = [
         title: 'Nigerian Snacks & Bakery',
         description: 'Discover puff-puff, chin chin, meat pie and more Nigerian treats.',
         emoji: '🥟',
-      },
-      {
-        title: 'African Traditional Clothes',
-        description: 'Explore Yoruba, Igbo and Hausa clothing, fabrics and accessories.',
-        emoji: '🧵',
       },
     ],
   },
