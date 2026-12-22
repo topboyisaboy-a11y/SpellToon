@@ -535,3 +535,26 @@
 @media (prefers-reduced-motion: reduce) {
   .question-enter { animation: none; }
 }
+
+
+/* Keep quiz navigation visible without covering the answer or feedback */
+.soup-game {
+  padding-bottom: 124px;
+}
+.soup-question-navigation {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(650px, calc(100vw - 48px));
+  box-sizing: border-box;
+  margin: 0;
+  backdrop-filter: blur(14px);
+  background: rgba(255,250,242,.97);
+  box-shadow: 0 8px 28px rgba(73,54,46,.2);
+}
+@media (max-width: 480px) {
+  .soup-game { padding-bottom: 132px; }
+  .soup-question-navigation { width: calc(100vw - 24px); gap: 8px; }
+}
