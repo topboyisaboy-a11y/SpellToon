@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   useGameSettings,
   type GameDifficulty,
@@ -180,11 +180,16 @@ export default function NigerianSnacksBakery({
   onExit,
 }: NigerianSnacksBakeryProps) {
   const difficulty = useGameSettings((state) => state.difficulty);
+  const questionRef = useRef<HTMLDivElement | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    questionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [questionIndex]);
 
   const question = QUESTIONS[questionIndex];
   const options = question.options[difficulty];
@@ -265,7 +270,7 @@ export default function NigerianSnacksBakery({
           <div className="soup-progress">
             <div style={{ width: `${((questionIndex + 1) / QUESTIONS.length) * 100}%` }} />
           </div>
-          <div className="soup-content">
+          <div className="soup-content" ref={questionRef}>
             {question.image ? (
               <div className="snack-image-frame">
                 <img
