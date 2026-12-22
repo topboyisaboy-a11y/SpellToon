@@ -311,13 +311,14 @@ export default function NigerianSnacksBakery({
                 <p>{question.fact}</p>
               </div>
             )}
-            {!checked ? (
-              <button className="soup-primary" onClick={checkAnswer} disabled={selected.length === 0}>Check Answer</button>
-            ) : (
-              <button className="soup-primary" onClick={nextQuestion}>
+            <div className="soup-question-navigation">
+              <button className="soup-primary soup-check-button" onClick={checkAnswer} disabled={selected.length === 0 || checked}>
+                {checked ? 'Answer Checked ✓' : 'Check Answer'}
+              </button>
+              <button className="soup-primary soup-next-button" onClick={nextQuestion} disabled={!checked}>
                 {questionIndex === QUESTIONS.length - 1 ? 'See My Results →' : 'Next Question →'}
               </button>
-            )}
+            </div>
           </div>
         </>
       )}
