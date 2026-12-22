@@ -434,21 +434,22 @@ export default function AfricanTraditionalClothes({
               </div>
             )}
 
-            {!checked ? (
+            <div className="clothes-question-navigation">
               <button
-                className="clothes-primary"
+                className="clothes-primary clothes-check-button"
                 onClick={checkAnswer}
-                disabled={selected.length === 0}
+                disabled={selected.length === 0 || checked}
               >
-                Check Answer
+                {checked ? 'Answer Checked ✓' : 'Check Answer'}
               </button>
-            ) : (
-              <button className="clothes-primary" onClick={nextQuestion}>
-                {questionIndex === QUESTIONS.length - 1
-                  ? 'Finish Activity →'
-                  : 'Next Question →'}
+              <button
+                className="clothes-primary clothes-next-button"
+                onClick={nextQuestion}
+                disabled={!checked}
+              >
+                {questionIndex === QUESTIONS.length - 1 ? 'Finish Activity →' : 'Next Question →'}
               </button>
-            )}
+            </div>
           </section>
         </main>
       )}
