@@ -332,3 +332,62 @@
     border-radius: 20px;
   }
 }
+
+
+/* Dedicated navigation space keeps the controls in a consistent position. */
+.food-question-navigation {
+  display: grid;
+  grid-template-columns: minmax(112px, 0.75fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 82px;
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px solid #f0dfc9;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.food-question-navigation button {
+  min-height: 54px;
+  margin: 0;
+}
+
+.food-nav-button {
+  border: 2px solid #e8d8c3;
+  border-radius: 14px;
+  padding: 13px 16px;
+  background: #fff;
+  color: #695343;
+  font-weight: 850;
+}
+
+.food-nav-button:hover:not(:disabled) {
+  border-color: #16a56b;
+  background: #f1fff7;
+}
+
+.food-nav-button:disabled {
+  opacity: 0.38;
+}
+
+.food-question-navigation .food-nav-check,
+.food-question-navigation .food-nav-next {
+  width: 100%;
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .food-question-navigation {
+    grid-template-columns: 1fr 1.35fr;
+    gap: 8px;
+    min-height: 74px;
+    padding: 9px;
+  }
+
+  .food-nav-button,
+  .food-question-navigation .food-main-button {
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+}
