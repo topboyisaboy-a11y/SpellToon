@@ -1,0 +1,582 @@
+
+import { Suspense, useCallback, useState } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { Bounds, OrbitControls, useGLTF, Html } from '@react-three/drei';
+import PhaserGame from './engine/ehaan/PhaserGame';
+import FoodTest from './games/FoodTest';
+import SoupSwallowMatch from './games/SoupSwallowMatch';
+import './App.css';
+
+type Activity = {
+  title: string;
+  description: string;
+  emoji: string;
+  comingSoon?: boolean;
+};
+
+type Destination = {
+  id: string;
+  name: string;
+  description: string;
+  model: string;
+  position: [number, number, number];
+  color: string;
+  emoji: string;
+  activities: Activity[];
+};
+
+const destinations: Destination[] = [
+  {
+    id: 'knowledge',
+    name: 'Knowledge Village',
+    description: 'Discover letters, words, reading and numbers.',
+    model: '/models/spelltune_KnowledgeVillage.glb',
+    position: [0, 1.5, -6.1],
+    color: '#477DEB',
+    emoji: '📚',
+    activities: [
+      {
+        title: 'Alphabet Adventure',
+        description: 'Discover letters from A to Z.',
+        emoji: '🔤',
+      },
+      {
+        title: 'Letter Sound Hunt',
+        description: 'Learn the sounds letters make.',
+        emoji: '🔊',
+      },
+      {
+        title: 'Word Builder',
+        description: 'Put letters together to make words.',
+        emoji: '🧩',
+      },
+    ],
+  },
+  {
+    id: 'market',
+    name: 'Market Square',
+    description:
+      'Discover Nigerian meals, soups, swallows, ingredients, fish and meat.',
+    model: '/models/spelltune_MarketSquare.glb',
+    position: [5.28, 1.5, -3.05],
+    color: '#F47745',
+    emoji: '🛍️',
+    activities: [
+      {
+        title: 'Nigerian Food Explorer',
+        description: 'Recognise popular Nigerian foods, soups and swallows.',
+        emoji: '🍲',
+      },
+      {
+        title: 'Breakfast Explorer',
+        description:
+          'Discover Yoruba, Igbo and Hausa breakfast traditions.',
+        emoji: '🍳',
+      },
+      {
+        title: 'Soup and Swallow Match',
+        description:
+          'Explore Nigerian soups, discover their ingredients, identify swallows and match common food combinations.',
+        emoji: '🥣',
+      },
+      {
+        title: 'Food Origins',
+        description:
+          'Discover the crops used to make pap, garri, tuwo and other foods.',
+        emoji: '🌽',
+      },
+      {
+        title: 'Fish and Meat Discovery',
+        description:
+          'Identify different fish, meats and other animal-based foods.',
+        emoji: '🐟',
+      },
+      {
+        title: 'The Big Nigerian Food Test',
+        description:
+          'Test everything you have learned about Nigerian foods, soups, swallows and ingredients.',
+        emoji: '📝',
+      },
+      {
+        title: 'Little Chef',
+        description:
+          'Collect ingredients and prepare Nigerian meals in a fun cooking adventure.',
+        emoji: '👩‍🍳',
+        comingSoon: true,
+      },
+    ],
+  },
+  {
+    id: 'safari',
+    name: 'Safari Land',
+    description: 'Explore animals, nature and science.',
+    model: '/models/spelltune_SafariLand.glb',
+    position: [5.28, 1.5, 3.05],
+    color: '#FFB52E',
+    emoji: '🦒',
+    activities: [
+      {
+        title: 'Animal Sounds',
+        description: 'Discover the sounds animals make.',
+        emoji: '🦁',
+      },
+      {
+        title: 'Animal Match',
+        description: 'Match animals to their pictures.',
+        emoji: '🐘',
+      },
+      {
+        title: 'Nature Explorer',
+        description: 'Discover habitats and the natural world.',
+        emoji: '🌳',
+      },
+    ],
+  },
+  {
+    id: 'farm',
+    name: 'Green Farm',
+    description: 'Discover fruits, crops, plants and farming.',
+    model: '/models/spelltune_GreenFarm.glb',
+    position: [0, 1.5, 6.1],
+    color: '#16A56B',
+    emoji: '🌱',
+    activities: [
+      {
+        title: 'African Fruits Adventure',
+        description:
+          'Identify African fruits, explore their colours and discover what is inside them.',
+        emoji: '🥭',
+      },
+      {
+        title: 'Fruit Counting Challenge',
+        description: 'Count and group different fruits.',
+        emoji: '🍉',
+      },
+      {
+        title: 'Fruit Colour Detective',
+        description: 'Match fruits with their colours and appearances.',
+        emoji: '🍊',
+      },
+      {
+        title: 'Where Do Fruits Grow?',
+        description: 'Discover how fruits grow on trees, vines and plants.',
+        emoji: '🌳',
+      },
+      {
+        title: 'Plant a Seed',
+        description: 'Learn how seeds grow into plants.',
+        emoji: '🌱',
+      },
+      {
+        title: 'Harvest Vegetables',
+        description: 'Discover vegetables grown on farms.',
+        emoji: '🥕',
+      },
+      {
+        title: 'From Farm to Food',
+        description:
+          'Connect crops such as cassava, maize and yam to the foods made from them.',
+        emoji: '🌾',
+      },
+    ],
+  },
+  {
+    id: 'story',
+    name: 'Storyland',
+    description: 'Enjoy stories, reading and imagination.',
+    model: '/models/spelltune_Storyland.glb',
+    position: [-5.28, 1.5, 3.05],
+    color: '#9675D8',
+    emoji: '📖',
+    activities: [
+      {
+        title: 'Story Time',
+        description: 'Listen to exciting stories.',
+        emoji: '📚',
+      },
+      {
+        title: 'Picture Match',
+        description: 'Connect pictures with words.',
+        emoji: '🖼️',
+      },
+      {
+        title: 'What Happens Next?',
+        description: 'Discover how stories unfold.',
+        emoji: '✨',
+      },
+    ],
+  },
+  {
+    id: 'fun',
+    name: 'Fun Park',
+    description: 'Play puzzles, music and exciting challenges.',
+    model: '/models/spelltune_FunPark.glb',
+    position: [-5.28, 1.5, -3.05],
+    color: '#E95C5C',
+    emoji: '🎡',
+    activities: [
+      {
+        title: 'Memory Cards',
+        description: 'Exercise your memory.',
+        emoji: '🃏',
+      },
+      {
+        title: 'Shape Puzzles',
+        description: 'Explore shapes and patterns.',
+        emoji: '🔷',
+      },
+      {
+        title: 'Rhythm Beats',
+        description: 'Discover music and rhythm.',
+        emoji: '🥁',
+      },
+    ],
+  },
+];
+
+function Island() {
+  const { scene } = useGLTF('/models/spelltune_island.glb');
+
+  return (
+    <Bounds fit clip observe margin={1.25}>
+      <primitive object={scene} />
+    </Bounds>
+  );
+}
+
+function DestinationModel({ model }: { model: string }) {
+  const { scene } = useGLTF(model);
+
+  return (
+    <Bounds fit clip observe margin={1.3}>
+      <primitive object={scene} />
+    </Bounds>
+  );
+}
+
+function DestinationHotspot({
+  destination,
+  selected,
+  onSelect,
+}: {
+  destination: Destination;
+  selected: boolean;
+  onSelect: (destination: Destination) => void;
+}) {
+  const [x, y, z] = destination.position;
+
+  return (
+    <group position={[x, y, z]}>
+      <mesh
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect(destination);
+        }}
+      >
+        <cylinderGeometry args={[1.65, 1.65, 0.3, 32]} />
+        <meshBasicMaterial
+          color={destination.color}
+          transparent
+          opacity={selected ? 0.32 : 0.12}
+          depthWrite={false}
+        />
+      </mesh>
+
+      <Html
+        position={[0, 1.3, 0]}
+        center
+        distanceFactor={16}
+        style={{ pointerEvents: 'none' }}
+      >
+        <div className="destination-label">
+          {destination.emoji} {destination.name}
+        </div>
+      </Html>
+    </group>
+  );
+}
+
+function Loading() {
+  return (
+    <Html center>
+      <div className="loading">Loading SPELLTUNE world...</div>
+    </Html>
+  );
+}
+
+export default function App() {
+  const [selected, setSelected] = useState<Destination | null>(null);
+  const [active, setActive] = useState<Destination | null>(null);
+  const [selectedActivity, setSelectedActivity] =
+    useState<Activity | null>(null);
+  const [playingActivity, setPlayingActivity] =
+    useState<Activity | null>(null);
+
+  function returnToIsland() {
+    setPlayingActivity(null);
+    setActive(null);
+    setSelected(null);
+    setSelectedActivity(null);
+  }
+
+  function enterDestination() {
+    if (!selected) return;
+
+    setActive(selected);
+    setSelected(null);
+    setSelectedActivity(null);
+  }
+
+  function startActivity(activity: Activity) {
+    const isFruitAdventure =
+      active?.id === 'farm' &&
+      activity.title === 'African Fruits Adventure';
+
+    const isFoodTest =
+      active?.id === 'market' &&
+      activity.title === 'The Big Nigerian Food Test';
+
+    const isSoupMatch =
+      active?.id === 'market' &&
+      activity.title === 'Soup and Swallow Match';
+
+    if (isFruitAdventure || isFoodTest || isSoupMatch) {
+      setPlayingActivity(activity);
+    }
+  }
+
+  const exitGame = useCallback(() => {
+    setPlayingActivity(null);
+    setSelectedActivity(null);
+  }, []);
+
+  return (
+    <main className="world">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-icon">✦</span>
+          SPELLTUNE
+        </div>
+
+        <span className="tagline">PLAY. LEARN. DISCOVER.</span>
+
+        {active && (
+          <button
+            className="back-button"
+            onClick={playingActivity ? exitGame : returnToIsland}
+          >
+            {playingActivity ? '← Back to Activities' : '← Back to Island'}
+          </button>
+        )}
+      </header>
+
+      <section className="world-heading">
+        <h1>
+          {playingActivity
+            ? playingActivity.title
+            : active
+              ? active.name
+              : 'Welcome to your world!'}
+        </h1>
+
+        <p>
+          {playingActivity
+            ? 'Have fun learning. You can return to your activities whenever you like.'
+            : active
+              ? active.description
+              : 'Choose a destination and start exploring.'}
+        </p>
+      </section>
+
+      {!playingActivity ? (
+        <div className="canvas-container">
+          <Canvas
+            camera={{ position: [18, 16, 18], fov: 45 }}
+            dpr={[1, 1.5]}
+            gl={{ antialias: true }}
+          >
+            <color attach="background" args={['#dff3ff']} />
+            <ambientLight intensity={1.5} />
+            <directionalLight position={[12, 20, 10]} intensity={2} />
+
+            <Suspense fallback={<Loading />}>
+              {active ? (
+                <DestinationModel model={active.model} />
+              ) : (
+                <>
+                  <Island />
+
+                  {destinations.map((destination) => (
+                    <DestinationHotspot
+                      key={destination.id}
+                      destination={destination}
+                      selected={selected?.id === destination.id}
+                      onSelect={setSelected}
+                    />
+                  ))}
+                </>
+              )}
+            </Suspense>
+
+            <OrbitControls
+              makeDefault
+              enableRotate
+              enablePan
+              enableZoom
+              minDistance={8}
+              maxDistance={70}
+              minPolarAngle={0.25}
+              maxPolarAngle={Math.PI / 2.05}
+              rotateSpeed={0.7}
+              zoomSpeed={0.8}
+              panSpeed={0.7}
+              enableDamping
+              dampingFactor={0.08}
+            />
+          </Canvas>
+        </div>
+      ) : (
+        <section className="game-stage">
+          <div className="game-stage-inner">
+            {playingActivity.title === 'The Big Nigerian Food Test' ? (
+              <FoodTest onExit={exitGame} />
+            ) : playingActivity.title === 'Soup and Swallow Match' ? (
+              <SoupSwallowMatch onExit={exitGame} />
+            ) : (
+              <PhaserGame onExit={exitGame} />
+            )}
+          </div>
+        </section>
+      )}
+
+      {selected && !active && (
+        <section className="destination-panel">
+          <div className="destination-icon">{selected.emoji}</div>
+
+          <div className="destination-info">
+            <h2>{selected.name}</h2>
+            <p>{selected.description}</p>
+          </div>
+
+          <button className="explore-button" onClick={enterDestination}>
+            Explore Destination →
+          </button>
+
+          <button
+            className="close-button"
+            onClick={() => setSelected(null)}
+          >
+            ×
+          </button>
+        </section>
+      )}
+
+      {active && !playingActivity && (
+        <section className="activity-section">
+          <div className="activity-heading">
+            <div>
+              <h2>Choose an adventure!</h2>
+              <p>
+                Pick an activity to discover and practise something new.
+              </p>
+            </div>
+
+            <span className="activity-count">
+              {active.activities.length} activities
+            </span>
+          </div>
+
+          <div className="activity-grid">
+            {active.activities.map((activity) => {
+              const playable =
+                (active.id === 'farm' &&
+                  activity.title === 'African Fruits Adventure') ||
+                (active.id === 'market' &&
+                  (activity.title === 'The Big Nigerian Food Test' ||
+                    activity.title === 'Soup and Swallow Match'));
+
+              return (
+                <button
+                  className={`activity-card ${
+                    selectedActivity?.title === activity.title
+                      ? 'activity-selected'
+                      : ''
+                  }`}
+                  key={activity.title}
+                  onClick={() => setSelectedActivity(activity)}
+                >
+                  <span className="activity-emoji">{activity.emoji}</span>
+
+                  <strong>{activity.title}</strong>
+
+                  <span>{activity.description}</span>
+
+                  <small>
+                    {activity.comingSoon
+                      ? '🚧 Coming soon'
+                      : playable
+                        ? '🎮 Playable adventure →'
+                        : 'Explore activity →'}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedActivity && (
+            <div className="activity-detail">
+              <div>
+                <strong>
+                  {selectedActivity.emoji} {selectedActivity.title}
+                </strong>
+
+                <p>{selectedActivity.description}</p>
+
+                {(active.id === 'farm' &&
+                  selectedActivity.title === 'African Fruits Adventure') ||
+                (active.id === 'market' &&
+                  (selectedActivity.title === 'The Big Nigerian Food Test' ||
+                    selectedActivity.title === 'Soup and Swallow Match')) ? (
+                  <button
+                    className="explore-button"
+                    onClick={() => startActivity(selectedActivity)}
+                  >
+                    {selectedActivity.title === 'The Big Nigerian Food Test'
+                      ? 'Start Food Test →'
+                      : selectedActivity.title === 'Soup and Swallow Match'
+                        ? 'Start Matching Game →'
+                        : 'Play Adventure →'}
+                  </button>
+                ) : selectedActivity.comingSoon ? (
+                  <small>
+                    This adventure is planned for a future update.
+                  </small>
+                ) : (
+                  <small>
+                    This activity is planned. Its playable game will be added
+                    in a future development step.
+                  </small>
+                )}
+              </div>
+
+              <button
+                className="close-button"
+                onClick={() => setSelectedActivity(null)}
+              >
+                ×
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      <footer className="bottom-bar">
+        <span>🌍 My Island</span>
+        <span>⭐ 0 Stars</span>
+        <span>📚 My Learning</span>
+      </footer>
+    </main>
+  );
+}
+
+useGLTF.preload('/models/spelltune_island.glb');

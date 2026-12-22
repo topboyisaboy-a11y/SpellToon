@@ -1,0 +1,279 @@
+
+.food-test {
+  width: 100%;
+  min-height: 520px;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #fff7ed;
+  color: #49362e;
+  border-radius: 20px;
+  font-family: inherit;
+}
+
+.food-test button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.food-test button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.food-test-back {
+  border: none;
+  background: transparent;
+  color: #49362e;
+  font-weight: 800;
+  padding: 10px 0;
+}
+
+.food-test-intro,
+.food-test-result {
+  max-width: 680px;
+  margin: 30px auto;
+  text-align: center;
+}
+
+.food-test-icon {
+  display: block;
+  font-size: 64px;
+  margin-bottom: 12px;
+}
+
+.food-test h1 {
+  font-size: clamp(25px, 4vw, 38px);
+  margin: 12px 0;
+  color: #49362e;
+}
+
+.food-test h2 {
+  margin-top: 32px;
+}
+
+.food-test p {
+  line-height: 1.6;
+}
+
+.food-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.food-level-button {
+  min-height: 130px;
+  padding: 16px;
+  border: 2px solid #f4d9ad;
+  border-radius: 18px;
+  background: white;
+  color: #49362e;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.food-level-button:hover {
+  transform: translateY(-4px);
+  border-color: #f47745;
+}
+
+.food-level-button span {
+  font-size: 30px;
+}
+
+.food-level-button small {
+  font-weight: 500;
+  color: #806c5d;
+}
+
+.food-test-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 800;
+}
+
+.food-progress {
+  width: 100%;
+  height: 12px;
+  margin: 16px 0 30px;
+  background: #f0dfc9;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.food-progress div {
+  height: 100%;
+  background: #16a56b;
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.food-question {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.food-question-count {
+  color: #16a56b;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.food-question h1 {
+  margin: 12px 0;
+}
+
+.food-hint {
+  color: #806c5d;
+  font-size: 14px;
+}
+
+.food-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.food-option {
+  min-height: 75px;
+  padding: 15px;
+  border: 2px solid #ead8c1;
+  border-radius: 16px;
+  background: white;
+  color: #49362e;
+  text-align: left;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.food-option span {
+  font-size: 20px;
+  color: #9675d8;
+}
+
+.food-option.selected {
+  border-color: #477deb;
+  background: #edf3ff;
+}
+
+.food-option.correct {
+  border-color: #16a56b;
+  background: #e7f8ef;
+}
+
+.food-option.incorrect {
+  border-color: #e45d52;
+  background: #fff0ed;
+}
+
+.food-feedback {
+  padding: 16px;
+  margin: 18px 0;
+  border-radius: 14px;
+}
+
+.food-feedback strong {
+  font-size: 17px;
+}
+
+.food-feedback p {
+  margin-bottom: 0;
+}
+
+.feedback-correct {
+  background: #e7f8ef;
+  border: 1px solid #9ddcba;
+}
+
+.feedback-incorrect {
+  background: #fff0ed;
+  border: 1px solid #f1b5aa;
+}
+
+.food-main-button,
+.food-result-actions button {
+  border: none;
+  border-radius: 14px;
+  background: #16a56b;
+  color: white;
+  font-weight: 900;
+  padding: 16px 24px;
+  min-height: 54px;
+}
+
+.food-main-button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.food-main-button:disabled {
+  background: #a9b9ae;
+}
+
+.food-score {
+  width: 170px;
+  height: 170px;
+  margin: 24px auto;
+  border-radius: 50%;
+  background: #fff0d2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.food-score strong {
+  font-size: 42px;
+  color: #16a56b;
+}
+
+.food-score span {
+  font-weight: 800;
+}
+
+.food-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.food-result-actions button:last-child {
+  background: #477deb;
+}
+
+@media (max-width: 600px) {
+  .food-test {
+    padding: 16px;
+  }
+
+  .food-levels {
+    grid-template-columns: 1fr;
+  }
+
+  .food-level-button {
+    min-height: 90px;
+  }
+
+  .food-options {
+    grid-template-columns: 1fr;
+  }
+
+  .food-test-topbar {
+    font-size: 13px;
+  }
+}
