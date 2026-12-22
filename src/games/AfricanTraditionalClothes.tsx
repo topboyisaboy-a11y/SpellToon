@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   useGameSettings,
   type GameDifficulty,
@@ -257,11 +257,16 @@ export default function AfricanTraditionalClothes({
 }: AfricanTraditionalClothesProps) {
   const difficulty = useGameSettings((state) => state.difficulty);
 
+  const questionRef = useRef<HTMLElement | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    questionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [questionIndex]);
 
   const question = QUESTIONS[questionIndex];
   const options = question.options[difficulty];
@@ -381,7 +386,7 @@ export default function AfricanTraditionalClothes({
             />
           </div>
 
-          <section className="clothes-question">
+          <section className="clothes-question" ref={questionRef}>
             <ClothingIllustration type={question.illustration} />
             <p className="clothes-eyebrow">DISCOVER THE OUTFIT</p>
             <h2>{question.title}</h2>
