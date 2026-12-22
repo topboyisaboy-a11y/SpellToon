@@ -11,6 +11,7 @@ type Section = 'soups' | 'swallows' | 'matching';
 type Question = {
   title: string;
   emoji: string;
+  image?: string;
   prompt: string;
   options: Record<GameDifficulty, string[]>;
   correct: Record<GameDifficulty, string[]>;
@@ -40,6 +41,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Efo Riro',
       emoji: '🥬',
+      image: '/assets/market-square/food/soups-and-meals/leafy-soup-bowl.png',
       prompt: 'What is an important ingredient in Efo Riro?',
       options: {
         beginner: ['Leafy vegetables', 'Ice cream'],
@@ -140,6 +142,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Fufu',
       emoji: '⚪',
+      image: '/assets/market-square/food/soups-and-meals/swallow-white-plate.png',
       prompt: 'Which crop is commonly used to make Nigerian cassava fufu?',
       options: {
         beginner: ['Cassava', 'Pineapple'],
@@ -175,6 +178,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Efo Riro',
       emoji: '🥬',
+      image: '/assets/market-square/food/soups-and-meals/leafy-soup-bowl.png',
       prompt: 'Which swallow is commonly enjoyed with Efo Riro?',
       options: {
         beginner: ['Amala', 'Doughnut'],
@@ -424,7 +428,15 @@ export default function SoupSwallowMatch({
       </div>
 
       <div className="soup-content">
-        <span className="soup-big-emoji">{question.emoji}</span>
+        {question.image ? (
+          <img
+            src={question.image}
+            alt={question.title}
+            style={{ width: 'min(100%, 280px)', height: '190px', objectFit: 'contain', display: 'block', margin: '0 auto 12px' }}
+          />
+        ) : (
+          <span className="soup-big-emoji">{question.emoji}</span>
+        )}
 
         <p className="soup-label">
           {sectionInfo.label.toUpperCase()}
