@@ -61,8 +61,6 @@ const questions: Record<GameDifficulty, Question[]> = {
       options: ['Cassava', 'Maize', 'Rice', 'Beans'],
       correct: ['Cassava'],
       explanation: 'Garri is made by processing cassava.',
-      image: '/assets/market-square/ingredients/crops-and-staples/maize-meal-sack.png',
-      imageAlt: 'A sack of maize meal, shown as a crop comparison',
     },
     {
       question: 'Which ingredient is used to make Egusi soup?',
@@ -85,8 +83,6 @@ const questions: Record<GameDifficulty, Question[]> = {
       options: ['Okpa', 'Eba', 'Pap', 'Ogbono'],
       correct: ['Okpa'],
       explanation: 'Okpa is made from Bambara groundnut flour.',
-      image: '/assets/market-square/ingredients/crops-and-staples/beans-bowl.png',
-      imageAlt: 'Legumes used in Nigerian cooking',
     },
     {
       question: 'Which ingredient is commonly used in tomato stew?',
@@ -125,16 +121,12 @@ const questions: Record<GameDifficulty, Question[]> = {
       ],
       correct: ['Cassava → Grating → Fermenting → Pressing → Roasting'],
       explanation: 'Garri is produced by processing cassava through several steps, including grating, fermentation, pressing and roasting.',
-      image: '/assets/market-square/ingredients/crops-and-staples/yam.png',
-      imageAlt: 'Yam, one of Nigeria’s important staple crops',
     },
     {
       question: 'Which of these is a traditional drink popular in northern Nigeria?',
       options: ['Kunun Zaki', 'Efo Riro', 'Edikang Ikong', 'Oha soup'],
       correct: ['Kunun Zaki'],
       explanation: 'Kunun Zaki is often made with millet or sorghum. Recipes vary.',
-      image: '/assets/market-square/ingredients/crops-and-staples/maize-meal-sack.png',
-      imageAlt: 'A grain staple',
     },
     {
       question: 'Which food is commonly made from yam flour?',
@@ -245,11 +237,13 @@ export default function FoodTest({ onExit }: FoodTestProps) {
         <span className="food-question-count">QUESTION {questionIndex + 1} OF {currentQuestions.length}</span>
         <h1>{currentQuestion.question}</h1>
         {currentQuestion.image && (
-          <img
-            className="food-question-image"
-            src={currentQuestion.image}
-            alt={currentQuestion.imageAlt ?? ''}
-          />
+          <div className="food-image-frame">
+            <img
+              className="food-question-image"
+              src={currentQuestion.image}
+              alt={currentQuestion.imageAlt ?? ''}
+            />
+          </div>
         )}
         {currentQuestion.multiple && <p className="food-hint">You can select more than one answer.</p>}
 
