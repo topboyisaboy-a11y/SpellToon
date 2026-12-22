@@ -9,6 +9,7 @@ import './AfricanTraditionalClothes.css';
 type ClothingQuestion = {
   title: string;
   emoji: string;
+  illustration: 'agbada' | 'iro' | 'aso-oke' | 'isiagu' | 'george' | 'babban-riga' | 'hula' | 'zani';
   prompt: string;
   options: Record<GameDifficulty, string[]>;
   correct: Record<GameDifficulty, string[]>;
@@ -20,6 +21,7 @@ const QUESTIONS: ClothingQuestion[] = [
   {
     title: 'Yoruba Men',
     emoji: '👘',
+    illustration: 'agbada',
     prompt: 'Which outfit is traditionally worn by Yoruba men?',
     options: {
       beginner: ['Agbada', 'School uniform'],
@@ -37,6 +39,7 @@ const QUESTIONS: ClothingQuestion[] = [
   {
     title: 'Yoruba Women',
     emoji: '👗',
+    illustration: 'iro',
     prompt: 'Which clothing combination is commonly associated with Yoruba women?',
     options: {
       beginner: ['Iro and buba', 'Jeans and hoodie'],
@@ -54,6 +57,7 @@ const QUESTIONS: ClothingQuestion[] = [
   {
     title: 'Aso-Oke',
     emoji: '🧵',
+    illustration: 'aso-oke',
     prompt: 'Aso-Oke is best known as what?',
     options: {
       beginner: ['A woven Yoruba fabric', 'A type of shoe'],
@@ -70,6 +74,7 @@ const QUESTIONS: ClothingQuestion[] = [
   {
     title: 'Igbo Men',
     emoji: '🧥',
+    illustration: 'isiagu',
     prompt: 'Which outfit is associated with traditional Igbo men’s clothing?',
     options: {
       beginner: ['Isiagu', 'Winter jacket'],
@@ -87,6 +92,7 @@ const QUESTIONS: ClothingQuestion[] = [
   {
     title: 'Igbo Women',
     emoji: '👚',
+    illustration: 'george',
     prompt: 'Which items can be part of traditional Igbo women’s clothing?',
     options: {
       beginner: ['Wrapper and blouse', 'Football kit'],
@@ -104,6 +110,7 @@ const QUESTIONS: ClothingQuestion[] = [
   {
     title: 'George Fabric',
     emoji: '🪡',
+    illustration: 'george',
     prompt: 'George fabric is often used for which type of clothing?',
     options: {
       beginner: ['Traditional wrappers', 'Rain boots'],
@@ -120,6 +127,7 @@ const QUESTIONS: ClothingQuestion[] = [
   {
     title: 'Hausa Men',
     emoji: '🧢',
+    illustration: 'babban-riga',
     prompt: 'What is a traditional flowing outfit worn by Hausa men called?',
     options: {
       beginner: ['Babban riga', 'Iro'],
@@ -137,6 +145,7 @@ const QUESTIONS: ClothingQuestion[] = [
   {
     title: 'Hausa Headwear',
     emoji: '🎩',
+    illustration: 'hula',
     prompt: 'What is the traditional cap commonly worn by Hausa men called?',
     options: {
       beginner: ['Hula', 'Gele'],
@@ -153,6 +162,7 @@ const QUESTIONS: ClothingQuestion[] = [
   {
     title: 'Hausa Women',
     emoji: '🧕',
+    illustration: 'zani',
     prompt: 'Which clothing items may be worn by Hausa women?',
     options: {
       beginner: ['Wrapper and blouse', 'Agbada only'],
@@ -170,6 +180,7 @@ const QUESTIONS: ClothingQuestion[] = [
   {
     title: 'Know Your Fabrics',
     emoji: '🧶',
+    illustration: 'aso-oke',
     prompt: 'Which fabric is handwoven and strongly associated with Yoruba traditions?',
     options: {
       beginner: ['Aso-Oke', 'Denim'],
@@ -184,6 +195,58 @@ const QUESTIONS: ClothingQuestion[] = [
     fact: 'Aso-Oke is a Yoruba handwoven fabric. Ankara and other fabrics are worn across many Nigerian communities.',
   },
 ];
+
+
+function ClothingIllustration({ type }: { type: ClothingQuestion['illustration'] }) {
+  const fabric = type === 'aso-oke' || type === 'george';
+  const woman = type === 'iro' || type === 'george' || type === 'zani';
+  const cap = type === 'hula';
+  const agbada = type === 'agbada' || type === 'babban-riga';
+  const shirt = type === 'isiagu';
+
+  return (
+    <svg className="clothes-illustration" viewBox="0 0 240 180" role="img" aria-label="Illustration of traditional clothing">
+      <defs>
+        <linearGradient id="cloth-shade" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stopColor={type === 'isiagu' ? '#8f2029' : type === 'hula' ? '#d9a441' : '#267b58'} />
+          <stop offset="100%" stopColor={type === 'isiagu' ? '#501522' : type === 'hula' ? '#946322' : '#164d42'} />
+        </linearGradient>
+        <pattern id="cloth-pattern" width="12" height="12" patternUnits="userSpaceOnUse">
+          <path d="M0 0L12 12M12 0L0 12" stroke="#f8d98b" strokeWidth="1.5" opacity=".65" />
+          <circle cx="6" cy="6" r="1.5" fill="#fff1c5" />
+        </pattern>
+      </defs>
+      <ellipse cx="120" cy="163" rx="73" ry="9" fill="#49362e" opacity=".12" />
+      {fabric ? (
+        <g>
+          <path d="M55 40 Q120 12 185 40 L174 150 Q120 166 66 150 Z" fill="url(#cloth-shade)" />
+          <path d="M55 40 Q120 12 185 40 L174 150 Q120 166 66 150 Z" fill="url(#cloth-pattern)" />
+          <path d="M83 42 Q120 56 157 42" fill="none" stroke="#ffe6a5" strokeWidth="5" />
+          <path d="M75 145 Q120 132 165 145" fill="none" stroke="#f4c76a" strokeWidth="4" />
+        </g>
+      ) : cap ? (
+        <g>
+          <path d="M62 89 Q66 30 120 26 Q174 30 178 89 Q120 104 62 89Z" fill="url(#cloth-shade)" />
+          <path d="M62 89 Q120 106 178 89" fill="none" stroke="#f8e4b4" strokeWidth="6" />
+          <path d="M82 57 Q120 72 158 57" fill="none" stroke="#f8e4b4" strokeWidth="3" />
+        </g>
+      ) : (
+        <g>
+          <circle cx="120" cy="30" r="19" fill="#9b6847" />
+          {woman && <path d="M98 27 Q120 -3 144 27 L150 79 L90 79Z" fill="#7a3f76" />}
+          {agbada && <path d="M74 53 Q120 32 166 53 L198 148 Q120 164 42 148Z" fill="url(#cloth-shade)" />}
+          {shirt && <path d="M91 51 L149 51 L169 142 L71 142Z" fill="url(#cloth-shade)" />}
+          {woman && <path d="M91 66 L149 66 L177 151 L63 151Z" fill="url(#cloth-shade)" />}
+          {!agbada && !shirt && !woman && <path d="M88 52 L152 52 L176 151 L64 151Z" fill="url(#cloth-shade)" />}
+          <path d="M120 53 L120 145" stroke="#f4d28c" strokeWidth="3" />
+          <path d="M91 77 Q120 91 149 77" fill="none" stroke="#f4d28c" strokeWidth="3" />
+          {(agbada || shirt) && <path d="M81 64 L159 64 L171 143 L69 143Z" fill="url(#cloth-pattern)" opacity=".45" />}
+          {woman && <path d="M80 49 Q120 71 160 49" fill="none" stroke="#f5d48d" strokeWidth="8" />}
+        </g>
+      )}
+    </svg>
+  );
+}
 
 interface AfricanTraditionalClothesProps {
   onExit: () => void;
@@ -319,7 +382,7 @@ export default function AfricanTraditionalClothes({
           </div>
 
           <section className="clothes-question">
-            <span className="clothes-question-emoji">{question.emoji}</span>
+            <ClothingIllustration type={question.illustration} />
             <p className="clothes-eyebrow">DISCOVER THE OUTFIT</p>
             <h2>{question.title}</h2>
             <p className="clothes-prompt">{question.prompt}</p>
