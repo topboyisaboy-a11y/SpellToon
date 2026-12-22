@@ -197,56 +197,39 @@ const QUESTIONS: ClothingQuestion[] = [
 ];
 
 
+const CLOTHING_IMAGE_PATHS: Record<ClothingQuestion['illustration'], string> = {
+  agbada: '/assets/traditional-clothes/agbada.png',
+  iro: '/assets/traditional-clothes/iro-buba-gele.png',
+  'aso-oke': '/assets/traditional-clothes/aso-oke.png',
+  isiagu: '/assets/traditional-clothes/isiagu.png',
+  george: '/assets/traditional-clothes/george-wrapper.png',
+  'babban-riga': '/assets/traditional-clothes/babban-riga.png',
+  hula: '/assets/traditional-clothes/hula.png',
+  zani: '/assets/traditional-clothes/zani.png',
+};
+
 function ClothingIllustration({ type }: { type: ClothingQuestion['illustration'] }) {
-  const assets: Record<ClothingQuestion['illustration'], { src: string; alt: string; label: string }> = {
-    agbada: {
-      src: '/assets/traditional-clothes/agbada.png',
-      alt: 'A full traditional blue Yoruba agbada outfit with matching fila cap',
-      label: 'AGBADA & FILA',
-    },
-    iro: {
-      src: '/assets/traditional-clothes/iro-buba-gele.png',
-      alt: 'A Yoruba woman wearing a purple iro and buba wrapper outfit with a gele headwrap',
-      label: 'IRO · BUBA · GELE',
-    },
-    'aso-oke': {
-      src: '/assets/traditional-clothes/aso-oke.png',
-      alt: 'A folded piece of colourful handwoven aso-oke fabric',
-      label: 'ASO-OKE',
-    },
-    isiagu: {
-      src: '/assets/traditional-clothes/isiagu.png',
-      alt: 'A red Igbo isiagu shirt with traditional cap and trousers',
-      label: 'ISIAGU',
-    },
-    george: {
-      src: '/assets/traditional-clothes/george-wrapper.png',
-      alt: 'A woman wearing a colourful traditional blouse and wrapper ensemble',
-      label: 'GEORGE WRAPPER',
-    },
-    'babban-riga': {
-      src: '/assets/traditional-clothes/babban-riga.png',
-      alt: 'A light blue embroidered Hausa babban riga with matching cap',
-      label: 'BABBAN RIGA',
-    },
-    hula: {
-      src: '/assets/traditional-clothes/hula.png',
-      alt: 'A richly embroidered traditional Hausa hula cap',
-      label: 'HULA',
-    },
-    zani: {
-      src: '/assets/traditional-clothes/zani.png',
-      alt: 'A maroon traditional zani wrapper and matching head covering',
-      label: 'ZANI',
-    },
+  const labels: Record<ClothingQuestion['illustration'], string> = {
+    agbada: 'Yoruba agbada and fila outfit',
+    iro: 'Yoruba iro, buba and gele outfit',
+    'aso-oke': 'Aso-Oke handwoven fabric',
+    isiagu: 'Igbo isiagu outfit',
+    george: 'Igbo George wrapper outfit',
+    'babban-riga': 'Hausa babban riga outfit',
+    hula: 'Traditional Hausa hula cap',
+    zani: 'Hausa zani outfit',
   };
-  const asset = assets[type];
 
   return (
-    <figure className="clothes-illustration">
-      <img src={asset.src} alt={asset.alt} loading="eager" />
-      <figcaption>{asset.label}</figcaption>
-    </figure>
+    <img
+      className="clothes-illustration"
+      src={CLOTHING_IMAGE_PATHS[type]}
+      alt={labels[type]}
+      width="420"
+      height="500"
+      loading="eager"
+      decoding="async"
+    />
   );
 }
 
