@@ -396,3 +396,35 @@
     border-radius: 20px;
   }
 }
+
+
+/* Always-visible two-step question controls */
+.soup-question-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 22px auto 4px;
+  padding: 12px;
+  border: 1px solid #eadcc8;
+  border-radius: 18px;
+  background: #fffaf2;
+}
+.soup-question-navigation .soup-primary {
+  width: 100%;
+  min-height: 58px;
+  margin: 0;
+}
+.soup-question-navigation .soup-next-button {
+  background: #477deb;
+  color: #fff;
+}
+.soup-question-navigation button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  filter: grayscale(.25);
+}
+@media (max-width: 480px) {
+  .soup-question-navigation { gap: 8px; padding: 9px; }
+  .soup-question-navigation .soup-primary { min-height: 54px; padding: 12px 7px; font-size: 13px; }
+}
