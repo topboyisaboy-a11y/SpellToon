@@ -438,7 +438,7 @@ export default function SoupSwallowMatch({
         />
       </div>
 
-      <div className="soup-content" ref={questionRef}>
+      <div key={`${section}-${questionIndex}`} className="soup-content question-enter" ref={questionRef}>
         {question.image ? (
           <img
             src={question.image}
