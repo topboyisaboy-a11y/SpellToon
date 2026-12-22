@@ -245,7 +245,7 @@ export default function FoodTest({ onExit }: FoodTestProps) {
         <div style={{ width: `${((questionIndex + 1) / currentQuestions.length) * 100}%` }} />
       </div>
 
-      <div className="food-question" ref={questionRef}>
+      <div key={questionIndex} className="food-question question-enter" ref={questionRef}>
         <span className="food-question-count">QUESTION {questionIndex + 1} OF {currentQuestions.length}</span>
         <h1>{currentQuestion.question}</h1>
         {currentQuestion.image && (
