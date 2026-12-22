@@ -508,8 +508,27 @@ export default function App() {
             </span>
           </div>
 
+          {active.id === 'market' && (
+            <button
+              className={`market-clothes-feature ${selectedActivity?.title === 'African Traditional Clothes' ? 'activity-selected' : ''}`}
+              onClick={() =>
+                setSelectedActivity(
+                  active.activities.find((item) => item.title === 'African Traditional Clothes') ?? null
+                )
+              }
+            >
+              <span className="market-clothes-feature-icon">🧵</span>
+              <span className="market-clothes-feature-copy">
+                <strong>African Traditional Clothes</strong>
+                <span>Explore Yoruba, Igbo and Hausa outfits, fabrics and accessories.</span>
+                <small>PLAY NOW · Explore clothing →</small>
+              </span>
+              <span className="market-clothes-feature-arrow">→</span>
+            </button>
+          )}
+
           <div className="activity-grid">
-            {active.activities.map((activity) => {
+            {active.activities.filter((activity) => !(active.id === 'market' && activity.title === 'African Traditional Clothes')).map((activity) => {
               const playable =
                 (active.id === 'farm' &&
                   activity.title === 'African Fruits Adventure') ||
