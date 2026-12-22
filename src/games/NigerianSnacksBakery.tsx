@@ -122,6 +122,23 @@ const QUESTIONS: SnackQuestion[] = [
     fact: 'Fish roll is a pastry snack with a fish filling. Recipes and seasonings can vary.',
   },
   {
+    title: 'Sausage Roll',
+    emoji: '🌭',
+    image: '/assets/market-square/snacks/sausage-roll.png',
+    prompt: 'What is usually wrapped inside a Nigerian sausage roll?',
+    options: {
+      beginner: ['Sausage', 'Banana'],
+      growing: ['Sausage', 'Fish', 'Pineapple'],
+      challenge: ['Sausage meat', 'Boiled yam', 'Coconut', 'Tomato'],
+    },
+    correct: {
+      beginner: ['Sausage'],
+      growing: ['Sausage'],
+      challenge: ['Sausage meat'],
+    },
+    fact: 'A sausage roll is a savoury pastry with seasoned sausage filling wrapped in pastry and baked.',
+  },
+  {
     title: 'Kokoro',
     emoji: '🌽',
     prompt: 'Which crop is used to make kokoro?',
@@ -250,11 +267,13 @@ export default function NigerianSnacksBakery({
           </div>
           <div className="soup-content">
             {question.image ? (
-              <img
-                src={question.image}
-                alt={question.title}
-                style={{ width: 'min(100%, 260px)', height: '190px', objectFit: 'contain', display: 'block', margin: '0 auto 12px' }}
-              />
+              <div className="snack-image-frame">
+                <img
+                  className="snack-question-image"
+                  src={question.image}
+                  alt={question.title}
+                />
+              </div>
             ) : (
               <span className="soup-big-emoji">{question.emoji}</span>
             )}
