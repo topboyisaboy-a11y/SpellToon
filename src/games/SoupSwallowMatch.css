@@ -359,3 +359,40 @@
     padding: 15px;
   }
 }
+
+
+/* Nigerian Snacks & Bakery image presentation */
+.snack-image-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 330px);
+  height: 218px;
+  margin: 0 auto 14px;
+  padding: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 2px solid #f0e2c9;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.95), transparent 42%),
+    linear-gradient(145deg, #fff8e9, #ffefd1);
+  box-shadow: 0 8px 0 rgba(191, 143, 66, 0.12);
+}
+
+.snack-question-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 7px 7px rgba(73, 54, 46, 0.12));
+}
+
+@media (max-width: 520px) {
+  .snack-image-frame {
+    width: min(100%, 290px);
+    height: 190px;
+    border-radius: 20px;
+  }
+}
