@@ -335,3 +335,85 @@
   .clothes-question-navigation { gap: 8px; padding: 9px; }
   .clothes-question-navigation .clothes-primary { min-height: 54px; padding: 10px 7px; font-size: 13px; }
 }
+
+
+/* Market Square question card refresh */
+.clothes-question {
+  position: relative;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid #eee0cb;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 96% 4%, rgba(244,119,69,.12), transparent 25%),
+    linear-gradient(145deg, #fffefa, #fff8ed);
+  box-shadow: 0 12px 30px rgba(91,64,38,.07);
+  scroll-margin-top: 22px;
+}
+.clothes-question h2 {
+  color: #49362e;
+  font-size: clamp(25px, 3.8vw, 36px);
+  line-height: 1.2;
+}
+.clothes-prompt {
+  font-size: clamp(17px, 2.2vw, 20px);
+}
+.clothes-hint {
+  display: inline-block;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: #f2edff;
+  color: #7354b0;
+  font-weight: 750;
+}
+.clothes-options {
+  counter-reset: clothes-answer;
+  gap: 14px;
+}
+.clothes-option {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 76px;
+  border-radius: 19px;
+  box-shadow: 0 4px 0 rgba(73,54,46,.045);
+  line-height: 1.35;
+}
+.clothes-option::before {
+  counter-increment: clothes-answer;
+  content: counter(clothes-answer, upper-alpha);
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #fff0d2;
+  color: #9b6418;
+  font-size: 14px;
+  font-weight: 950;
+}
+.clothes-option-selected::before { background: #477deb; color: white; }
+.clothes-option-correct::before { background: #16a56b; color: white; }
+.clothes-option-wrong::before { background: #e16b59; color: white; }
+.clothes-question-navigation {
+  position: sticky;
+  bottom: 8px;
+  z-index: 5;
+  backdrop-filter: blur(12px);
+  background: rgba(255,250,242,.96);
+  box-shadow: 0 8px 24px rgba(73,54,46,.14);
+}
+.clothes-question-navigation .clothes-next-button {
+  background: #477deb;
+}
+.clothes-question-navigation .clothes-next-button:disabled {
+  background: #cbd5e6;
+}
+.clothes-option:focus-visible,
+.clothes-primary:focus-visible {
+  outline: 3px solid #9675d8;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .clothes-question { padding: 17px 12px 20px; border-radius: 20px; }
+  .clothes-option { min-height: 62px; padding: 11px 12px; font-size: 14px; }
+}
