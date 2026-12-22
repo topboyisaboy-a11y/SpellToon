@@ -522,6 +522,10 @@ export default function App() {
               return (
                 <button
                   className={`activity-card ${
+                    active.id === 'market' ? 'market-activity-card' : ''
+                  } ${
+                    playable ? 'market-activity-ready' : ''
+                  } ${
                     selectedActivity?.title === activity.title
                       ? 'activity-selected'
                       : ''
@@ -529,18 +533,23 @@ export default function App() {
                   key={activity.title}
                   onClick={() => setSelectedActivity(activity)}
                 >
-                  <span className="activity-emoji">{activity.emoji}</span>
+                  <span className="activity-card-top">
+                    <span className="activity-emoji">{activity.emoji}</span>
+                    <span className="activity-status">
+                      {activity.comingSoon ? 'COMING SOON' : playable ? 'PLAY NOW' : 'COMING UP'}
+                    </span>
+                  </span>
 
                   <strong>{activity.title}</strong>
 
-                  <span>{activity.description}</span>
+                  <span className="activity-description">{activity.description}</span>
 
                   <small>
                     {activity.comingSoon
-                      ? '🚧 Coming soon'
+                      ? '🚧 Planned adventure'
                       : playable
-                        ? '🎮 Playable adventure →'
-                        : 'Explore activity →'}
+                        ? '🎮 Select to start →'
+                        : '✨ Explore the idea →'}
                   </small>
                 </button>
               );
