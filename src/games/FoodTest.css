@@ -391,3 +391,30 @@
     font-size: 13px;
   }
 }
+
+
+.food-question-navigation {
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.25fr);
+}
+.food-question-navigation .food-nav-check {
+  background: #16a56b;
+}
+.food-question-navigation .food-nav-next {
+  background: #477deb;
+}
+.food-question-navigation button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+@media (max-width: 480px) {
+  .food-question-navigation {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 6px;
+    padding: 8px;
+  }
+  .food-question-navigation button {
+    min-height: 52px;
+    font-size: 11px;
+    padding: 8px 5px;
+  }
+}
