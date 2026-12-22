@@ -386,7 +386,7 @@ export default function AfricanTraditionalClothes({
             />
           </div>
 
-          <section className="clothes-question" ref={questionRef}>
+          <section key={questionIndex} className="clothes-question question-enter" ref={questionRef}>
             <ClothingIllustration type={question.illustration} />
             <p className="clothes-eyebrow">DISCOVER THE OUTFIT</p>
             <h2>{question.title}</h2>
