@@ -65,14 +65,14 @@ const destinations: Destination[] = [
     emoji: '🛍️',
     activities: [
       {
-        title: 'Nigerian Food Explorer',
-        description: 'Recognise popular Nigerian foods, soups and swallows.',
-        emoji: '🍲',
-      },
-      {
         title: 'African Traditional Clothes',
         description: 'Explore Yoruba, Igbo and Hausa clothing, fabrics and accessories.',
         emoji: '🧵',
+      },
+      {
+        title: 'Nigerian Food Explorer',
+        description: 'Recognise popular Nigerian foods, soups and swallows.',
+        emoji: '🍲',
       },
       {
         title: 'Breakfast Explorer',
