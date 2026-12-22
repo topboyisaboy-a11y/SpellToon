@@ -428,3 +428,21 @@ body {
     letter-spacing: 0;
   }
 }
+
+
+/* Keep the full Market Square activity catalogue easy to browse */
+.activity-section {
+  max-height: min(62vh, 680px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.activity-section .activity-grid {
+  grid-auto-rows: minmax(174px, auto);
+}
+@media (max-width: 650px) {
+  .activity-section {
+    max-height: 62vh;
+    padding-bottom: 18px;
+  }
+}
