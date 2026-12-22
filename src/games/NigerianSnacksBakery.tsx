@@ -270,7 +270,7 @@ export default function NigerianSnacksBakery({
           <div className="soup-progress">
             <div style={{ width: `${((questionIndex + 1) / QUESTIONS.length) * 100}%` }} />
           </div>
-          <div className="soup-content" ref={questionRef}>
+          <div key={questionIndex} className="soup-content question-enter" ref={questionRef}>
             {question.image ? (
               <div className="snack-image-frame">
                 <img
