@@ -24,6 +24,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Egusi Soup',
       emoji: '🥘',
+      image: '/assets/market-square/food/soups-and-meals/soup-greens-bowl.png',
       prompt: 'Which ingredient is used to make Egusi Soup?',
       options: {
         beginner: ['Ground egusi seeds', 'Sugar'],
@@ -59,6 +60,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Okra Soup',
       emoji: '🍲',
+      image: '/assets/market-square/food/soups-and-meals/tomato-stew-bowl.png',
       prompt: 'Which vegetable gives Okra Soup its name?',
       options: {
         beginner: ['Okra', 'Carrot cake'],
@@ -75,6 +77,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Oha Soup',
       emoji: '🥣',
+      image: '/assets/market-square/food/soups-and-meals/leafy-soup-bowl.png',
       prompt: 'Which leaf is used in Oha Soup?',
       options: {
         beginner: ['Oha leaves', 'Lettuce for salad'],
@@ -94,6 +97,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Eba',
       emoji: '🟡',
+      image: '/assets/market-square/food/soups-and-meals/swallow-white-plate.png',
       prompt: 'Which crop is used to make garri for Eba?',
       options: {
         beginner: ['Cassava', 'Maize'],
@@ -110,6 +114,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Amala',
       emoji: '🟤',
+      image: '/assets/market-square/ingredients/crops-and-staples/yam.png',
       prompt: 'What is commonly used to make yam flour Amala?',
       options: {
         beginner: ['Yam', 'Orange'],
@@ -126,6 +131,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Pounded Yam',
       emoji: '🥣',
+      image: '/assets/market-square/ingredients/crops-and-staples/yam.png',
       prompt: 'Which food is pounded to make Pounded Yam?',
       options: {
         beginner: ['Yam', 'Watermelon'],
