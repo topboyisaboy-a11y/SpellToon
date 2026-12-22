@@ -504,21 +504,14 @@ export default function SoupSwallowMatch({
           </div>
         )}
 
-        {!checked ? (
-          <button
-            className="soup-primary"
-            onClick={checkAnswer}
-            disabled={selected.length === 0}
-          >
-            Check Answer
+        <div className="soup-question-navigation">
+          <button className="soup-primary soup-check-button" onClick={checkAnswer} disabled={selected.length === 0 || checked}>
+            {checked ? 'Answer Checked ✓' : 'Check Answer'}
           </button>
-        ) : (
-          <button className="soup-primary" onClick={nextQuestion}>
-            {questionIndex === questions.length - 1
-              ? 'See My Results →'
-              : 'Next Question →'}
+          <button className="soup-primary soup-next-button" onClick={nextQuestion} disabled={!checked}>
+            {questionIndex === questions.length - 1 ? 'See My Results →' : 'Next Question →'}
           </button>
-        )}
+        </div>
       </div>
     </div>
   );
