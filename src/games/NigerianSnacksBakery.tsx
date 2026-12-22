@@ -8,6 +8,7 @@ import './SoupSwallowMatch.css';
 type SnackQuestion = {
   title: string;
   emoji: string;
+  image?: string;
   prompt: string;
   options: Record<GameDifficulty, string[]>;
   correct: Record<GameDifficulty, string[]>;
@@ -19,6 +20,7 @@ const QUESTIONS: SnackQuestion[] = [
   {
     title: 'Puff-Puff',
     emoji: '🍩',
+    image: '/assets/market-square/snacks/puff-puff.png',
     prompt: 'Which ingredient helps puff-puff dough rise?',
     options: {
       beginner: ['Yeast', 'Pepper'],
@@ -36,6 +38,7 @@ const QUESTIONS: SnackQuestion[] = [
   {
     title: 'Chin Chin',
     emoji: '🥨',
+    image: '/assets/market-square/snacks/chin-chin.png',
     prompt: 'Which ingredients are commonly used to make chin chin?',
     options: {
       beginner: ['Flour', 'Fish'],
@@ -53,6 +56,7 @@ const QUESTIONS: SnackQuestion[] = [
   {
     title: 'Meat Pie',
     emoji: '🥟',
+    image: '/assets/market-square/snacks/meat-pie.png',
     prompt: 'What can you find inside a Nigerian meat pie?',
     options: {
       beginner: ['Meat', 'Ice cream'],
@@ -86,6 +90,7 @@ const QUESTIONS: SnackQuestion[] = [
   {
     title: 'Buns',
     emoji: '🟠',
+    image: '/assets/market-square/snacks/sweet-buns.png',
     prompt: 'Which snack is usually firm outside and dense inside?',
     options: {
       beginner: ['Buns', 'Pap'],
@@ -102,6 +107,7 @@ const QUESTIONS: SnackQuestion[] = [
   {
     title: 'Fish Roll',
     emoji: '🐟',
+    image: '/assets/market-square/snacks/fish-roll.png',
     prompt: 'What is commonly used as the filling in a Nigerian fish roll?',
     options: {
       beginner: ['Fish', 'Banana'],
@@ -243,7 +249,15 @@ export default function NigerianSnacksBakery({
             <div style={{ width: `${((questionIndex + 1) / QUESTIONS.length) * 100}%` }} />
           </div>
           <div className="soup-content">
-            <span className="soup-big-emoji">{question.emoji}</span>
+            {question.image ? (
+              <img
+                src={question.image}
+                alt={question.title}
+                style={{ width: 'min(100%, 260px)', height: '190px', objectFit: 'contain', display: 'block', margin: '0 auto 12px' }}
+              />
+            ) : (
+              <span className="soup-big-emoji">{question.emoji}</span>
+            )}
             <p className="soup-label">NIGERIAN SNACKS & BAKERY</p>
             <h1>{question.title}</h1>
             <p className="soup-instruction">{question.prompt}</p>
