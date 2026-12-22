@@ -6,7 +6,7 @@ import {
 } from '../settings/gameSettings';
 import './SoupSwallowMatch.css';
 
-type Section = 'soups' | 'swallows' | 'matching' | 'snacks';
+type Section = 'soups' | 'swallows' | 'matching';
 
 type Question = {
   title: string;
@@ -222,139 +222,6 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     },
   ],
 
-  snacks: [
-    {
-      title: 'Puff-Puff',
-      emoji: '🍩',
-      prompt: 'Which ingredient helps puff-puff dough rise?',
-      options: {
-        beginner: ['Yeast', 'Pepper'],
-        growing: ['Yeast', 'Rice', 'Salt'],
-        challenge: ['Yeast', 'Flour', 'Sugar', 'Ground pepper'],
-      },
-      correct: {
-        beginner: ['Yeast'],
-        growing: ['Yeast'],
-        challenge: ['Yeast', 'Flour', 'Sugar'],
-      },
-      multiSelectChallenge: true,
-      fact: 'Puff-puff is made from a soft dough. Yeast helps the dough rise and become fluffy before it is cooked.',
-    },
-    {
-      title: 'Chin Chin',
-      emoji: '🥨',
-      prompt: 'Which ingredient is commonly used to make Chin Chin?',
-      options: {
-        beginner: ['Flour', 'Fish'],
-        growing: ['Flour', 'Cassava leaves', 'Tomatoes'],
-        challenge: ['Flour', 'Sugar', 'Butter or margarine', 'Fresh fish'],
-      },
-      correct: {
-        beginner: ['Flour'],
-        growing: ['Flour'],
-        challenge: ['Flour', 'Sugar', 'Butter or margarine'],
-      },
-      multiSelectChallenge: true,
-      fact: 'Chin chin is a crunchy Nigerian snack made from dough, cut into small pieces and cooked until crisp.',
-    },
-    {
-      title: 'Meat Pie',
-      emoji: '🥟',
-      prompt: 'What can you find inside a Nigerian meat pie?',
-      options: {
-        beginner: ['Meat', 'Ice cream'],
-        growing: ['Meat', 'Chocolate', 'Watermelon'],
-        challenge: ['Minced meat', 'Potatoes', 'Carrots', 'Candy'],
-      },
-      correct: {
-        beginner: ['Meat'],
-        growing: ['Meat'],
-        challenge: ['Minced meat', 'Potatoes', 'Carrots'],
-      },
-      multiSelectChallenge: true,
-      fact: 'Nigerian meat pie has a pastry outside and a savoury filling that often includes minced meat, potatoes and carrots.',
-    },
-    {
-      title: 'Egg Roll',
-      emoji: '🥚',
-      prompt: 'What is wrapped inside the dough of a Nigerian egg roll?',
-      options: {
-        beginner: ['A boiled egg', 'A banana'],
-        growing: ['A boiled egg', 'A piece of fish', 'A mango'],
-        challenge: ['A boiled egg', 'A boiled potato', 'A groundnut', 'A tomato'],
-      },
-      correct: {
-        beginner: ['A boiled egg'],
-        growing: ['A boiled egg'],
-        challenge: ['A boiled egg'],
-      },
-      fact: 'An egg roll is made by wrapping dough around a boiled egg before cooking it.',
-    },
-    {
-      title: 'Buns',
-      emoji: '🟠',
-      prompt: 'Which snack is usually firm and crunchy outside, with a dense inside?',
-      options: {
-        beginner: ['Buns', 'Pap'],
-        growing: ['Buns', 'Yoghurt', 'Soup'],
-        challenge: ['Buns', 'Pounded yam', 'Kunu', 'Eba'],
-      },
-      correct: {
-        beginner: ['Buns'],
-        growing: ['Buns'],
-        challenge: ['Buns'],
-      },
-      fact: 'Nigerian buns are small fried dough snacks. They are usually denser than fluffy puff-puff.',
-    },
-    {
-      title: 'Fish Roll',
-      emoji: '🐟',
-      prompt: 'What is commonly used as the filling in a Nigerian fish roll?',
-      options: {
-        beginner: ['Fish', 'Banana'],
-        growing: ['Fish', 'Chocolate', 'Groundnut'],
-        challenge: ['Seasoned fish', 'Sugar cubes', 'Orange slices', 'Coconut water'],
-      },
-      correct: {
-        beginner: ['Fish'],
-        growing: ['Fish'],
-        challenge: ['Seasoned fish'],
-      },
-      fact: 'Fish roll is a pastry snack with a fish filling. Recipes and seasonings can vary.',
-    },
-    {
-      title: 'Kokoro',
-      emoji: '🌽',
-      prompt: 'Which crop is used to make Kokoro?',
-      options: {
-        beginner: ['Maize', 'Yam'],
-        growing: ['Maize', 'Rice', 'Cassava'],
-        challenge: ['Maize', 'Coconut', 'Beans', 'Potato'],
-      },
-      correct: {
-        beginner: ['Maize'],
-        growing: ['Maize'],
-        challenge: ['Maize'],
-      },
-      fact: 'Kokoro is a crunchy traditional snack made mainly from maize and is especially associated with southwestern Nigeria.',
-    },
-    {
-      title: 'Plantain Chips',
-      emoji: '🍌',
-      prompt: 'Which fruit is sliced to make plantain chips?',
-      options: {
-        beginner: ['Plantain', 'Orange'],
-        growing: ['Plantain', 'Pineapple', 'Pawpaw'],
-        challenge: ['Plantain', 'Cassava', 'Yam', 'Cucumber'],
-      },
-      correct: {
-        beginner: ['Plantain'],
-        growing: ['Plantain'],
-        challenge: ['Plantain'],
-      },
-      fact: 'Plantain chips are made by slicing plantains and cooking the slices until crisp. They can be sweet or savoury.',
-    },
-  ],
 };
 
 const SECTION_INFO: Record<
@@ -375,11 +242,6 @@ const SECTION_INFO: Record<
     label: 'Match Them',
     emoji: '🍽️',
     description: 'Match soups with swallows people commonly enjoy.',
-  },
-  snacks: {
-    label: 'Snacks & Bakery',
-    emoji: '🥟',
-    description: 'Discover Nigerian snacks, bakery treats and their ingredients.',
   },
 };
 
