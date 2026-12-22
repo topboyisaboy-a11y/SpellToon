@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import {
   useGameSettings,
   type GameDifficulty,
@@ -264,6 +264,7 @@ export default function SoupSwallowMatch({
 }: SoupSwallowMatchProps) {
   const difficulty = useGameSettings((state) => state.difficulty);
 
+  const questionRef = useRef<HTMLDivElement | null>(null);
   const [section, setSection] = useState<Section>('soups');
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
@@ -275,6 +276,10 @@ export default function SoupSwallowMatch({
     () => QUESTION_BANK[section],
     [section]
   );
+
+  useEffect(() => {
+    questionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [questionIndex, section]);
 
   const question = questions[questionIndex];
   const options = question.options[difficulty];
@@ -433,7 +438,7 @@ export default function SoupSwallowMatch({
         />
       </div>
 
-      <div className="soup-content">
+      <div className="soup-content" ref={questionRef}>
         {question.image ? (
           <img
             src={question.image}
