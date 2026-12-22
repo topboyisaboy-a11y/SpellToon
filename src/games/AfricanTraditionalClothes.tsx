@@ -198,52 +198,88 @@ const QUESTIONS: ClothingQuestion[] = [
 
 
 function ClothingIllustration({ type }: { type: ClothingQuestion['illustration'] }) {
-  const fabric = type === 'aso-oke' || type === 'george';
-  const woman = type === 'iro' || type === 'george' || type === 'zani';
-  const cap = type === 'hula';
-  const agbada = type === 'agbada' || type === 'babban-riga';
-  const shirt = type === 'isiagu';
+  const palette = {
+    agbada: { main: '#176b55', trim: '#f3d18a', accent: '#d89a36' },
+    iro: { main: '#b33d62', trim: '#f7d88d', accent: '#244f85' },
+    'aso-oke': { main: '#245c9b', trim: '#f4cf69', accent: '#e7e1d1' },
+    isiagu: { main: '#8d2637', trim: '#e9c66c', accent: '#1d332d' },
+    george: { main: '#315d9a', trim: '#e9c66c', accent: '#b83d62' },
+    'babban-riga': { main: '#d6b65d', trim: '#fff0bd', accent: '#315d78' },
+    hula: { main: '#e7e0d0', trim: '#315d78', accent: '#b78a39' },
+    zani: { main: '#6b4b8e', trim: '#f0cf82', accent: '#d66b53' },
+  }[type];
+  const female = type === 'iro' || type === 'george' || type === 'zani';
+  const isFabric = type === 'aso-oke' || type === 'george';
+  const isCap = type === 'hula';
+  const isWideRobe = type === 'agbada' || type === 'babban-riga';
 
   return (
-    <svg className="clothes-illustration" viewBox="0 0 240 180" role="img" aria-label="Illustration of traditional clothing">
+    <svg className="clothes-illustration" viewBox="0 0 320 230" role="img"
+      aria-label={
+        type === 'agbada' ? 'Yoruba man wearing a flowing embroidered agbada and fila cap' :
+        type === 'iro' ? 'Yoruba woman wearing an iro wrapper, buba blouse and gele headwrap' :
+        type === 'aso-oke' ? 'Colourful folded handwoven aso-oke fabric' :
+        type === 'isiagu' ? 'Igbo man wearing a red isiagu shirt and traditional cap' :
+        type === 'george' ? 'Igbo woman wearing a george wrapper and blouse with head tie' :
+        type === 'babban-riga' ? 'Hausa man wearing a flowing babban riga robe' :
+        type === 'hula' ? 'Traditional Hausa embroidered hula cap' :
+        'Hausa woman wearing a zani wrapper, blouse and head covering'
+      }>
       <defs>
-        <linearGradient id="cloth-shade" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0%" stopColor={type === 'isiagu' ? '#8f2029' : type === 'hula' ? '#d9a441' : '#267b58'} />
-          <stop offset="100%" stopColor={type === 'isiagu' ? '#501522' : type === 'hula' ? '#946322' : '#164d42'} />
-        </linearGradient>
-        <pattern id="cloth-pattern" width="12" height="12" patternUnits="userSpaceOnUse">
-          <path d="M0 0L12 12M12 0L0 12" stroke="#f8d98b" strokeWidth="1.5" opacity=".65" />
-          <circle cx="6" cy="6" r="1.5" fill="#fff1c5" />
+        <pattern id={`cloth-weave-${type}`} width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M0 0L10 10M10 0L0 10" stroke={palette.trim} strokeWidth="1.5" opacity=".72"/>
+          <path d="M5 0V10M0 5H10" stroke={palette.accent} strokeWidth=".8" opacity=".55"/>
         </pattern>
+        <linearGradient id={`cloth-gradient-${type}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={palette.main}/>
+          <stop offset="100%" stopColor={palette.accent}/>
+        </linearGradient>
       </defs>
-      <ellipse cx="120" cy="163" rx="73" ry="9" fill="#49362e" opacity=".12" />
-      {fabric ? (
+      <ellipse cx="160" cy="211" rx="94" ry="10" fill="#49362e" opacity=".12"/>
+      {isFabric ? (
         <g>
-          <path d="M55 40 Q120 12 185 40 L174 150 Q120 166 66 150 Z" fill="url(#cloth-shade)" />
-          <path d="M55 40 Q120 12 185 40 L174 150 Q120 166 66 150 Z" fill="url(#cloth-pattern)" />
-          <path d="M83 42 Q120 56 157 42" fill="none" stroke="#ffe6a5" strokeWidth="5" />
-          <path d="M75 145 Q120 132 165 145" fill="none" stroke="#f4c76a" strokeWidth="4" />
+          <path d="M62 63Q160 25 258 63L244 187Q160 207 76 187Z" fill={`url(#cloth-gradient-${type})`}/>
+          <path d="M62 63Q160 25 258 63L244 187Q160 207 76 187Z" fill={`url(#cloth-weave-${type})`}/>
+          <path d="M78 83Q160 112 242 83M76 157Q160 183 244 157" fill="none" stroke={palette.trim} strokeWidth="5"/>
+          <path d="M92 70V180M228 70V180" stroke={palette.trim} strokeWidth="3" opacity=".9"/>
+          <path d="M118 64Q160 88 202 64" fill="none" stroke="#fff1c5" strokeWidth="4"/>
         </g>
-      ) : cap ? (
+      ) : isCap ? (
         <g>
-          <path d="M62 89 Q66 30 120 26 Q174 30 178 89 Q120 104 62 89Z" fill="url(#cloth-shade)" />
-          <path d="M62 89 Q120 106 178 89" fill="none" stroke="#f8e4b4" strokeWidth="6" />
-          <path d="M82 57 Q120 72 158 57" fill="none" stroke="#f8e4b4" strokeWidth="3" />
+          <path d="M75 130Q80 45 160 37Q240 45 245 130Q160 151 75 130Z" fill={palette.main} stroke={palette.accent} strokeWidth="5"/>
+          <path d="M83 119Q160 140 237 119" fill="none" stroke={palette.trim} strokeWidth="8"/>
+          <path d="M106 78Q160 101 214 78M98 96Q160 119 222 96" fill="none" stroke={palette.accent} strokeWidth="4"/>
+          <path d="M160 48V120" stroke={palette.trim} strokeWidth="3"/>
         </g>
       ) : (
         <g>
-          <circle cx="120" cy="30" r="19" fill="#9b6847" />
-          {woman && <path d="M98 27 Q120 -3 144 27 L150 79 L90 79Z" fill="#7a3f76" />}
-          {agbada && <path d="M74 53 Q120 32 166 53 L198 148 Q120 164 42 148Z" fill="url(#cloth-shade)" />}
-          {shirt && <path d="M91 51 L149 51 L169 142 L71 142Z" fill="url(#cloth-shade)" />}
-          {woman && <path d="M91 66 L149 66 L177 151 L63 151Z" fill="url(#cloth-shade)" />}
-          {!agbada && !shirt && !woman && <path d="M88 52 L152 52 L176 151 L64 151Z" fill="url(#cloth-shade)" />}
-          <path d="M120 53 L120 145" stroke="#f4d28c" strokeWidth="3" />
-          <path d="M91 77 Q120 91 149 77" fill="none" stroke="#f4d28c" strokeWidth="3" />
-          {(agbada || shirt) && <path d="M81 64 L159 64 L171 143 L69 143Z" fill="url(#cloth-pattern)" opacity=".45" />}
-          {woman && <path d="M80 49 Q120 71 160 49" fill="none" stroke="#f5d48d" strokeWidth="8" />}
+          <circle cx="160" cy="39" r="24" fill="#9b6847"/>
+          {female ? (
+            <>
+              <path d="M126 42Q111 4 160 5Q209 4 194 42L187 75H133Z" fill={palette.accent}/>
+              <path d="M119 34Q160 -2 201 34L190 53Q160 36 130 54Z" fill={palette.main} stroke={palette.trim} strokeWidth="4"/>
+              <path d="M111 78Q160 58 209 78L239 194H81Z" fill={`url(#cloth-gradient-${type})`} stroke={palette.accent} strokeWidth="3"/>
+              <path d="M92 145Q160 164 228 145" fill="none" stroke={palette.trim} strokeWidth="8"/>
+              <path d="M118 88L202 88L218 190H102Z" fill={`url(#cloth-weave-${type})`} opacity=".7"/>
+              <path d="M129 80L120 122M191 80L200 122" stroke={palette.trim} strokeWidth="5"/>
+            </>
+          ) : (
+            <>
+              <path d={isWideRobe ? "M111 70Q160 47 209 70L270 193Q160 218 50 193Z" : "M119 70L201 70L225 193H95Z"}
+                fill={`url(#cloth-gradient-${type})`} stroke={palette.accent} strokeWidth="3"/>
+              <path d="M133 72L187 72L196 132L124 132Z" fill={`url(#cloth-weave-${type})`} opacity=".85"/>
+              <path d="M145 74V137M175 74V137" stroke={palette.trim} strokeWidth="4"/>
+              <path d="M132 91Q160 107 188 91" fill="none" stroke={palette.trim} strokeWidth="4"/>
+              {type === 'isiagu' && <g fill={palette.trim}><path d="M140 145l7 7-7 7-7-7zM180 145l7 7-7 7-7-7zM160 163l7 7-7 7-7-7z"/></g>}
+              {type === 'agbada' && <path d="M112 71L78 185M208 71L242 185" stroke={palette.trim} strokeWidth="5"/>}
+              {type === 'babban-riga' && <path d="M139 76Q160 91 181 76M127 111Q160 127 193 111M116 150Q160 167 204 150" fill="none" stroke={palette.trim} strokeWidth="4"/>}
+            </>
+          )}
         </g>
       )}
+      <text x="160" y="226" textAnchor="middle" fontSize="10" fontWeight="800" letterSpacing="1.5" fill="#80664e">
+        {type === 'agbada' ? 'AGBADA & FILA' : type === 'iro' ? 'IRO · BUBA · GELE' : type === 'aso-oke' ? 'ASO-OKE' : type === 'isiagu' ? 'ISIAGU' : type === 'george' ? 'GEORGE WRAPPER' : type === 'babban-riga' ? 'BABBAN RIGA' : type === 'hula' ? 'HULA' : 'ZANI'}
+      </text>
     </svg>
   );
 }
