@@ -291,19 +291,20 @@ export default function FoodTest({ onExit }: FoodTestProps) {
           >
             ← Previous
           </button>
-          {!submitted ? (
-            <button
-              className="food-main-button food-nav-check"
-              onClick={checkAnswer}
-              disabled={selected.length === 0}
-            >
-              Check Answer
-            </button>
-          ) : (
-            <button className="food-main-button food-nav-next" onClick={nextQuestion}>
-              {questionIndex === currentQuestions.length - 1 ? 'See My Results →' : 'Next Question →'}
-            </button>
-          )}
+          <button
+            className="food-main-button food-nav-check"
+            onClick={checkAnswer}
+            disabled={selected.length === 0 || submitted}
+          >
+            {submitted ? 'Answer Checked ✓' : 'Check Answer'}
+          </button>
+          <button
+            className="food-main-button food-nav-next"
+            onClick={nextQuestion}
+            disabled={!submitted}
+          >
+            {questionIndex === currentQuestions.length - 1 ? 'See My Results →' : 'Next Question →'}
+          </button>
         </div>
       </div>
     </div>
