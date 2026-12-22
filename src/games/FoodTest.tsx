@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGameSettings, type GameDifficulty, DIFFICULTY_LEVELS } from '../settings/gameSettings';
 import './FoodTest.css';
 
@@ -147,10 +147,15 @@ export default function FoodTest({ onExit }: FoodTestProps) {
   const difficulty = useGameSettings((state) => state.difficulty);
   const levelInfo = DIFFICULTY_LEVELS[difficulty];
   const currentQuestions = questions[difficulty];
+  const questionRef = useRef<HTMLDivElement | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string[]>>({});
   const [checkedQuestions, setCheckedQuestions] = useState<Record<number, boolean>>({});
   const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    questionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [questionIndex]);
 
   const currentQuestion = currentQuestions[questionIndex];
   const selected = answers[questionIndex] ?? [];
@@ -240,7 +245,7 @@ export default function FoodTest({ onExit }: FoodTestProps) {
         <div style={{ width: `${((questionIndex + 1) / currentQuestions.length) * 100}%` }} />
       </div>
 
-      <div className="food-question">
+      <div className="food-question" ref={questionRef}>
         <span className="food-question-count">QUESTION {questionIndex + 1} OF {currentQuestions.length}</span>
         <h1>{currentQuestion.question}</h1>
         {currentQuestion.image && (
