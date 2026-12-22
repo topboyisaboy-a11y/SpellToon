@@ -198,89 +198,55 @@ const QUESTIONS: ClothingQuestion[] = [
 
 
 function ClothingIllustration({ type }: { type: ClothingQuestion['illustration'] }) {
-  const palette = {
-    agbada: { main: '#176b55', trim: '#f3d18a', accent: '#d89a36' },
-    iro: { main: '#b33d62', trim: '#f7d88d', accent: '#244f85' },
-    'aso-oke': { main: '#245c9b', trim: '#f4cf69', accent: '#e7e1d1' },
-    isiagu: { main: '#8d2637', trim: '#e9c66c', accent: '#1d332d' },
-    george: { main: '#315d9a', trim: '#e9c66c', accent: '#b83d62' },
-    'babban-riga': { main: '#d6b65d', trim: '#fff0bd', accent: '#315d78' },
-    hula: { main: '#e7e0d0', trim: '#315d78', accent: '#b78a39' },
-    zani: { main: '#6b4b8e', trim: '#f0cf82', accent: '#d66b53' },
-  }[type];
-  const female = type === 'iro' || type === 'george' || type === 'zani';
-  const isFabric = type === 'aso-oke' || type === 'george';
-  const isCap = type === 'hula';
-  const isWideRobe = type === 'agbada' || type === 'babban-riga';
+  const assets: Record<ClothingQuestion['illustration'], { src: string; alt: string; label: string }> = {
+    agbada: {
+      src: '/assets/traditional-clothes/agbada.png',
+      alt: 'A full traditional blue Yoruba agbada outfit with matching fila cap',
+      label: 'AGBADA & FILA',
+    },
+    iro: {
+      src: '/assets/traditional-clothes/iro-buba-gele.png',
+      alt: 'A Yoruba woman wearing a purple iro and buba wrapper outfit with a gele headwrap',
+      label: 'IRO · BUBA · GELE',
+    },
+    'aso-oke': {
+      src: '/assets/traditional-clothes/aso-oke.png',
+      alt: 'A folded piece of colourful handwoven aso-oke fabric',
+      label: 'ASO-OKE',
+    },
+    isiagu: {
+      src: '/assets/traditional-clothes/isiagu.png',
+      alt: 'A red Igbo isiagu shirt with traditional cap and trousers',
+      label: 'ISIAGU',
+    },
+    george: {
+      src: '/assets/traditional-clothes/george-wrapper.png',
+      alt: 'A woman wearing a colourful traditional blouse and wrapper ensemble',
+      label: 'GEORGE WRAPPER',
+    },
+    'babban-riga': {
+      src: '/assets/traditional-clothes/babban-riga.png',
+      alt: 'A light blue embroidered Hausa babban riga with matching cap',
+      label: 'BABBAN RIGA',
+    },
+    hula: {
+      src: '/assets/traditional-clothes/hula.png',
+      alt: 'A richly embroidered traditional Hausa hula cap',
+      label: 'HULA',
+    },
+    zani: {
+      src: '/assets/traditional-clothes/zani.png',
+      alt: 'A maroon traditional zani wrapper and matching head covering',
+      label: 'ZANI',
+    },
+  };
+  const asset = assets[type];
 
   return (
-    <svg className="clothes-illustration" viewBox="0 0 320 230" role="img"
-      aria-label={
-        type === 'agbada' ? 'Yoruba man wearing a flowing embroidered agbada and fila cap' :
-        type === 'iro' ? 'Yoruba woman wearing an iro wrapper, buba blouse and gele headwrap' :
-        type === 'aso-oke' ? 'Colourful folded handwoven aso-oke fabric' :
-        type === 'isiagu' ? 'Igbo man wearing a red isiagu shirt and traditional cap' :
-        type === 'george' ? 'Igbo woman wearing a george wrapper and blouse with head tie' :
-        type === 'babban-riga' ? 'Hausa man wearing a flowing babban riga robe' :
-        type === 'hula' ? 'Traditional Hausa embroidered hula cap' :
-        'Hausa woman wearing a zani wrapper, blouse and head covering'
-      }>
-      <defs>
-        <pattern id={`cloth-weave-${type}`} width="10" height="10" patternUnits="userSpaceOnUse">
-          <path d="M0 0L10 10M10 0L0 10" stroke={palette.trim} strokeWidth="1.5" opacity=".72"/>
-          <path d="M5 0V10M0 5H10" stroke={palette.accent} strokeWidth=".8" opacity=".55"/>
-        </pattern>
-        <linearGradient id={`cloth-gradient-${type}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={palette.main}/>
-          <stop offset="100%" stopColor={palette.accent}/>
-        </linearGradient>
-      </defs>
-      <ellipse cx="160" cy="211" rx="94" ry="10" fill="#49362e" opacity=".12"/>
-      {isFabric ? (
-        <g>
-          <path d="M62 63Q160 25 258 63L244 187Q160 207 76 187Z" fill={`url(#cloth-gradient-${type})`}/>
-          <path d="M62 63Q160 25 258 63L244 187Q160 207 76 187Z" fill={`url(#cloth-weave-${type})`}/>
-          <path d="M78 83Q160 112 242 83M76 157Q160 183 244 157" fill="none" stroke={palette.trim} strokeWidth="5"/>
-          <path d="M92 70V180M228 70V180" stroke={palette.trim} strokeWidth="3" opacity=".9"/>
-          <path d="M118 64Q160 88 202 64" fill="none" stroke="#fff1c5" strokeWidth="4"/>
-        </g>
-      ) : isCap ? (
-        <g>
-          <path d="M75 130Q80 45 160 37Q240 45 245 130Q160 151 75 130Z" fill={palette.main} stroke={palette.accent} strokeWidth="5"/>
-          <path d="M83 119Q160 140 237 119" fill="none" stroke={palette.trim} strokeWidth="8"/>
-          <path d="M106 78Q160 101 214 78M98 96Q160 119 222 96" fill="none" stroke={palette.accent} strokeWidth="4"/>
-          <path d="M160 48V120" stroke={palette.trim} strokeWidth="3"/>
-        </g>
-      ) : (
-        <g>
-          <circle cx="160" cy="39" r="24" fill="#9b6847"/>
-          {female ? (
-            <>
-              <path d="M126 42Q111 4 160 5Q209 4 194 42L187 75H133Z" fill={palette.accent}/>
-              <path d="M119 34Q160 -2 201 34L190 53Q160 36 130 54Z" fill={palette.main} stroke={palette.trim} strokeWidth="4"/>
-              <path d="M111 78Q160 58 209 78L239 194H81Z" fill={`url(#cloth-gradient-${type})`} stroke={palette.accent} strokeWidth="3"/>
-              <path d="M92 145Q160 164 228 145" fill="none" stroke={palette.trim} strokeWidth="8"/>
-              <path d="M118 88L202 88L218 190H102Z" fill={`url(#cloth-weave-${type})`} opacity=".7"/>
-              <path d="M129 80L120 122M191 80L200 122" stroke={palette.trim} strokeWidth="5"/>
-            </>
-          ) : (
-            <>
-              <path d={isWideRobe ? "M111 70Q160 47 209 70L270 193Q160 218 50 193Z" : "M119 70L201 70L225 193H95Z"}
-                fill={`url(#cloth-gradient-${type})`} stroke={palette.accent} strokeWidth="3"/>
-              <path d="M133 72L187 72L196 132L124 132Z" fill={`url(#cloth-weave-${type})`} opacity=".85"/>
-              <path d="M145 74V137M175 74V137" stroke={palette.trim} strokeWidth="4"/>
-              <path d="M132 91Q160 107 188 91" fill="none" stroke={palette.trim} strokeWidth="4"/>
-              {type === 'isiagu' && <g fill={palette.trim}><path d="M140 145l7 7-7 7-7-7zM180 145l7 7-7 7-7-7zM160 163l7 7-7 7-7-7z"/></g>}
-              {type === 'agbada' && <path d="M112 71L78 185M208 71L242 185" stroke={palette.trim} strokeWidth="5"/>}
-              {type === 'babban-riga' && <path d="M139 76Q160 91 181 76M127 111Q160 127 193 111M116 150Q160 167 204 150" fill="none" stroke={palette.trim} strokeWidth="4"/>}
-            </>
-          )}
-        </g>
-      )}
-      <text x="160" y="226" textAnchor="middle" fontSize="10" fontWeight="800" letterSpacing="1.5" fill="#80664e">
-        {type === 'agbada' ? 'AGBADA & FILA' : type === 'iro' ? 'IRO · BUBA · GELE' : type === 'aso-oke' ? 'ASO-OKE' : type === 'isiagu' ? 'ISIAGU' : type === 'george' ? 'GEORGE WRAPPER' : type === 'babban-riga' ? 'BABBAN RIGA' : type === 'hula' ? 'HULA' : 'ZANI'}
-      </text>
-    </svg>
+    <figure className="clothes-illustration">
+      <img src={asset.src} alt={asset.alt} loading="eager" />
+      <figcaption>{asset.label}</figcaption>
+    </figure>
   );
 }
 
