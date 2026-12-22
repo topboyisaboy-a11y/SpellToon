@@ -5,6 +5,8 @@ import { Bounds, OrbitControls, useGLTF, Html } from '@react-three/drei';
 import PhaserGame from './engine/ehaan/PhaserGame';
 import FoodTest from './games/FoodTest';
 import SoupSwallowMatch from './games/SoupSwallowMatch';
+import NigerianSnacksBakery from './games/NigerianSnacksBakery';
+import AfricanTraditionalClothes from './games/AfricanTraditionalClothes';
 import './App.css';
 
 type Activity = {
@@ -103,6 +105,16 @@ const destinations: Destination[] = [
           'Collect ingredients and prepare Nigerian meals in a fun cooking adventure.',
         emoji: '👩‍🍳',
         comingSoon: true,
+      },
+      {
+        title: 'Nigerian Snacks & Bakery',
+        description: 'Discover puff-puff, chin chin, meat pie and more Nigerian treats.',
+        emoji: '🥟',
+      },
+      {
+        title: 'African Traditional Clothes',
+        description: 'Explore Yoruba, Igbo and Hausa clothing, fabrics and accessories.',
+        emoji: '🧵',
       },
     ],
   },
@@ -339,8 +351,14 @@ export default function App() {
     const isSoupMatch =
       active?.id === 'market' &&
       activity.title === 'Soup and Swallow Match';
+    const isSnacks =
+      active?.id === 'market' &&
+      activity.title === 'Nigerian Snacks & Bakery';
+    const isClothes =
+      active?.id === 'market' &&
+      activity.title === 'African Traditional Clothes';
 
-    if (isFruitAdventure || isFoodTest || isSoupMatch) {
+    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes) {
       setPlayingActivity(activity);
     }
   }
@@ -442,6 +460,10 @@ export default function App() {
               <FoodTest onExit={exitGame} />
             ) : playingActivity.title === 'Soup and Swallow Match' ? (
               <SoupSwallowMatch onExit={exitGame} />
+            ) : playingActivity.title === 'Nigerian Snacks & Bakery' ? (
+              <NigerianSnacksBakery onExit={exitGame} />
+            ) : playingActivity.title === 'African Traditional Clothes' ? (
+              <AfricanTraditionalClothes onExit={exitGame} />
             ) : (
               <PhaserGame onExit={exitGame} />
             )}
@@ -493,7 +515,9 @@ export default function App() {
                   activity.title === 'African Fruits Adventure') ||
                 (active.id === 'market' &&
                   (activity.title === 'The Big Nigerian Food Test' ||
-                    activity.title === 'Soup and Swallow Match'));
+                    activity.title === 'Soup and Swallow Match' ||
+                    activity.title === 'Nigerian Snacks & Bakery' ||
+                    activity.title === 'African Traditional Clothes'));
 
               return (
                 <button
@@ -536,7 +560,9 @@ export default function App() {
                   selectedActivity.title === 'African Fruits Adventure') ||
                 (active.id === 'market' &&
                   (selectedActivity.title === 'The Big Nigerian Food Test' ||
-                    selectedActivity.title === 'Soup and Swallow Match')) ? (
+                    selectedActivity.title === 'Soup and Swallow Match' ||
+                    selectedActivity.title === 'Nigerian Snacks & Bakery' ||
+                    selectedActivity.title === 'African Traditional Clothes')) ? (
                   <button
                     className="explore-button"
                     onClick={() => startActivity(selectedActivity)}
@@ -545,7 +571,11 @@ export default function App() {
                       ? 'Start Food Test →'
                       : selectedActivity.title === 'Soup and Swallow Match'
                         ? 'Start Matching Game →'
-                        : 'Play Adventure →'}
+                        : selectedActivity.title === 'Nigerian Snacks & Bakery'
+                          ? 'Visit the Bakery →'
+                          : selectedActivity.title === 'African Traditional Clothes'
+                            ? 'Explore Clothing →'
+                            : 'Play Adventure →'}
                   </button>
                 ) : selectedActivity.comingSoon ? (
                   <small>
