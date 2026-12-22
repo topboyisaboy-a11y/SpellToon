@@ -418,3 +418,98 @@
     padding: 8px 5px;
   }
 }
+
+
+/* Child-friendly question stage refresh */
+.food-question {
+  max-width: 820px;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid #f1dfc8;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 95% 5%, rgba(255,181,46,.13), transparent 25%),
+    linear-gradient(145deg, #fffefa, #fff8ed);
+  box-shadow: 0 12px 30px rgba(91, 64, 38, .07);
+  scroll-margin-top: 22px;
+}
+.food-question-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: #e7f8ef;
+  color: #08794c;
+}
+.food-question h1 {
+  max-width: 680px;
+  margin: 18px auto 12px;
+  color: #49362e;
+  font-size: clamp(25px, 3.8vw, 36px);
+  line-height: 1.2;
+}
+.food-hint {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: #f3edff;
+  color: #7354b0;
+  font-weight: 750;
+}
+.food-options {
+  counter-reset: food-answer;
+  gap: 14px;
+  margin-top: 24px;
+}
+.food-option {
+  position: relative;
+  min-height: 78px;
+  padding: 16px 18px;
+  border-radius: 19px;
+  box-shadow: 0 4px 0 rgba(73,54,46,.045);
+  line-height: 1.35;
+}
+.food-option::before {
+  counter-increment: food-answer;
+  content: counter(food-answer, upper-alpha);
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #fff0d2;
+  color: #9b6418;
+  font-size: 14px;
+  font-weight: 950;
+}
+.food-option.selected::before { background: #477deb; color: #fff; }
+.food-option.correct::before { background: #16a56b; color: #fff; }
+.food-option.incorrect::before { background: #e45d52; color: #fff; }
+.food-option:focus-visible,
+.food-main-button:focus-visible,
+.food-nav-button:focus-visible {
+  outline: 3px solid #9675d8;
+  outline-offset: 3px;
+}
+.food-question-navigation {
+  position: sticky;
+  bottom: 8px;
+  z-index: 5;
+  backdrop-filter: blur(12px);
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 8px 24px rgba(73,54,46,.13);
+  border-color: #e7d6bd;
+}
+.food-question-navigation .food-nav-next {
+  background: #477deb;
+  box-shadow: 0 5px 0 #315db5;
+}
+.food-question-navigation .food-nav-next:disabled {
+  background: #cbd5e6;
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  .food-question { padding: 17px 12px 20px; border-radius: 20px; }
+  .food-option { min-height: 65px; padding: 12px; font-size: 14px; }
+}
