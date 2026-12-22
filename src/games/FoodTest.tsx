@@ -148,50 +148,57 @@ export default function FoodTest({ onExit }: FoodTestProps) {
   const levelInfo = DIFFICULTY_LEVELS[difficulty];
   const currentQuestions = questions[difficulty];
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [score, setScore] = useState(0);
-  const [submitted, setSubmitted] = useState(false);
+  const [answers, setAnswers] = useState<Record<number, string[]>>({});
+  const [checkedQuestions, setCheckedQuestions] = useState<Record<number, boolean>>({});
   const [finished, setFinished] = useState(false);
 
   const currentQuestion = currentQuestions[questionIndex];
+  const selected = answers[questionIndex] ?? [];
+  const submitted = checkedQuestions[questionIndex] === true;
+  const score = currentQuestions.reduce((total, question, index) => {
+    const answer = answers[index] ?? [];
+    const checked = checkedQuestions[index] === true;
+    const correct =
+      answer.length === question.correct.length &&
+      question.correct.every((item) => answer.includes(item));
+    return total + (checked && correct ? 1 : 0);
+  }, 0);
 
   function toggleAnswer(answer: string) {
     if (submitted) return;
-    if (currentQuestion.multiple) {
-      setSelected((previous) =>
-        previous.includes(answer)
-          ? previous.filter((item) => item !== answer)
-          : [...previous, answer],
-      );
-    } else {
-      setSelected([answer]);
-    }
+    setAnswers((previous) => {
+      const current = previous[questionIndex] ?? [];
+      const next = currentQuestion.multiple
+        ? current.includes(answer)
+          ? current.filter((item) => item !== answer)
+          : [...current, answer]
+        : [answer];
+      return { ...previous, [questionIndex]: next };
+    });
   }
 
   function checkAnswer() {
     if (selected.length === 0 || submitted) return;
-    const correct =
-      selected.length === currentQuestion.correct.length &&
-      currentQuestion.correct.every((answer) => selected.includes(answer));
-    if (correct) setScore((previous) => previous + 1);
-    setSubmitted(true);
+    setCheckedQuestions((previous) => ({ ...previous, [questionIndex]: true }));
+  }
+
+  function previousQuestion() {
+    setQuestionIndex((previous) => Math.max(0, previous - 1));
   }
 
   function nextQuestion() {
+    if (!submitted) return;
     if (questionIndex === currentQuestions.length - 1) {
       setFinished(true);
       return;
     }
-    setQuestionIndex((previous) => previous + 1);
-    setSelected([]);
-    setSubmitted(false);
+    setQuestionIndex((previous) => Math.min(currentQuestions.length - 1, previous + 1));
   }
 
   function restart() {
     setQuestionIndex(0);
-    setSelected([]);
-    setScore(0);
-    setSubmitted(false);
+    setAnswers({});
+    setCheckedQuestions({});
     setFinished(false);
   }
 
@@ -271,13 +278,28 @@ export default function FoodTest({ onExit }: FoodTestProps) {
           </div>
         )}
 
-        {!submitted ? (
-          <button className="food-main-button" onClick={checkAnswer} disabled={selected.length === 0}>Check Answer</button>
-        ) : (
-          <button className="food-main-button" onClick={nextQuestion}>
-            {questionIndex === currentQuestions.length - 1 ? 'See My Results →' : 'Next Question →'}
+        <div className="food-question-navigation">
+          <button
+            className="food-nav-button food-nav-previous"
+            onClick={previousQuestion}
+            disabled={questionIndex === 0}
+          >
+            ← Previous
           </button>
-        )}
+          {!submitted ? (
+            <button
+              className="food-main-button food-nav-check"
+              onClick={checkAnswer}
+              disabled={selected.length === 0}
+            >
+              Check Answer
+            </button>
+          ) : (
+            <button className="food-main-button food-nav-next" onClick={nextQuestion}>
+              {questionIndex === currentQuestions.length - 1 ? 'See My Results →' : 'Next Question →'}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
