@@ -1,0 +1,466 @@
+/* SPELLTUNE learning-island loading screen. Everything is scoped with il- */
+.il-stage {
+  --il-ink: #0e3b5c;
+  --il-sun: #ffc93c;
+  --il-leaf: #16a56b;
+  --il-sky1: #4cc0f5;
+  --il-sky2: #b8ecff;
+  --il-sea: #049acf;
+  --il-cloud: #fff;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  color: var(--il-ink);
+  font: 700 16px/1.45 Nunito, system-ui, sans-serif;
+  background: linear-gradient(180deg, var(--il-sky1) 0%, var(--il-sky2) 58%, var(--il-sea) 58%, var(--il-sea) 100%);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.il-stage *,
+.il-stage *::before,
+.il-stage *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.il-stage.il-leaving {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .il-stage {
+    --il-sky1: #0b1e4a;
+    --il-sky2: #23407a;
+    --il-sea: #03344f;
+    --il-cloud: #4c6aa8;
+  }
+  .il-scene {
+    filter: brightness(0.45) saturate(1.3);
+  }
+  .il-stars {
+    opacity: 0.9;
+  }
+}
+
+/* cartoon waves (Unsplash illustration) along the bottom */
+.il-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  background: url(/loader/sea.webp) center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%);
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+.il-stars {
+  position: absolute;
+  inset: 0 0 40% 0;
+  opacity: 0;
+  pointer-events: none;
+  background-image: radial-gradient(2px 2px at 12% 18%, #fff, transparent), radial-gradient(2px 2px at 32% 9%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 58% 22%, #fff, transparent), radial-gradient(2px 2px at 78% 12%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 88% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 45% 34%, #fff, transparent),
+    radial-gradient(2px 2px at 6% 40%, #fff, transparent);
+}
+
+.il-cloud {
+  position: absolute;
+  z-index: 1;
+  height: 34px;
+  border-radius: 40px;
+  background: var(--il-cloud);
+  border: 3px solid var(--il-ink);
+  will-change: transform;
+  animation: il-drift linear infinite;
+}
+.il-cloud::before,
+.il-cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border: 3px solid var(--il-ink);
+  border-radius: 50%;
+  clip-path: inset(-10px -10px 38% -10px);
+}
+.il-cloud::before {
+  width: 46%;
+  height: 150%;
+  left: 14%;
+  bottom: 30%;
+}
+.il-cloud::after {
+  width: 34%;
+  height: 120%;
+  right: 16%;
+  bottom: 36%;
+}
+@keyframes il-drift {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(130vw);
+  }
+}
+
+/* logo */
+.il-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: max(18px, env(safe-area-inset-top)) 16px 0;
+}
+.il-logo {
+  display: flex;
+  font: 800 clamp(34px, 7vw, 54px) / 1 'Baloo 2', system-ui, sans-serif;
+  letter-spacing: 1px;
+  color: #fff;
+  -webkit-text-stroke: 7px var(--il-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 var(--il-ink);
+}
+.il-logo span {
+  display: inline-block;
+  animation: il-hop 0.7s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.il-logo span:nth-child(n + 6) {
+  color: var(--il-sun);
+}
+@keyframes il-hop {
+  from {
+    transform: translateY(-40px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* island and the ring of places */
+.il-world {
+  position: relative;
+  z-index: 2;
+}
+.il-ring {
+  position: absolute;
+  inset: 6px 0;
+  margin: 0 auto;
+  max-width: 900px;
+}
+.il-island {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  animation: il-bob 5s ease-in-out infinite;
+}
+.il-island img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.il-shadow {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 6%;
+  height: 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgb(8 40 80 / 0.28);
+}
+@keyframes il-bob {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+.il-place {
+  position: absolute;
+  width: var(--il-bw, 80px);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  transform: translate(-50%, -50%) scale(0.75);
+  opacity: 0.55;
+  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.4s;
+}
+.il-badge {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  border: 4px solid var(--il-ink);
+  box-shadow: 0 5px 0 var(--il-ink);
+  overflow: hidden;
+  filter: grayscale(1);
+}
+.il-badge img {
+  width: 96%;
+  height: auto;
+}
+.il-place span {
+  font: 800 13px/1.15 Nunito, system-ui, sans-serif;
+  background: #fff;
+  color: var(--il-ink);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 2.5px solid var(--il-ink);
+  box-shadow: 0 3px 0 var(--il-ink);
+}
+.il-place.on {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.il-place.on .il-badge {
+  filter: none;
+  background: color-mix(in srgb, var(--c) 22%, #fff);
+}
+.il-place.on span {
+  background: var(--c);
+  color: #fff;
+}
+.il-place.now .il-badge {
+  animation: il-pulse 1s ease-in-out infinite;
+}
+@keyframes il-pulse {
+  50% {
+    transform: scale(1.08) rotate(-3deg);
+  }
+}
+
+/* balloons + confetti */
+.il-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.il-balloon {
+  position: absolute;
+  bottom: -120px;
+  width: 68px;
+  height: 96px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+  touch-action: manipulation;
+}
+.il-balloon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.il-balloon:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+.il-pop {
+  position: absolute;
+  pointer-events: none;
+  font: 800 24px/1 'Baloo 2', sans-serif;
+  color: #ffd23f;
+  -webkit-text-stroke: 5px var(--il-ink);
+  paint-order: stroke fill;
+  animation: il-up 0.9s ease-out forwards;
+}
+@keyframes il-up {
+  to {
+    transform: translateY(-60px);
+    opacity: 0;
+  }
+}
+.il-bit {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  border-radius: 3px;
+  border: 2px solid var(--il-ink);
+  background: var(--c);
+}
+
+/* bottom card */
+.il-panel {
+  position: relative;
+  z-index: 6;
+  margin: 0 auto max(16px, env(safe-area-inset-bottom));
+  width: min(100% - 32px, 560px);
+  background: #fff;
+  border-radius: 26px;
+  padding: 16px 18px 18px;
+  border: 4px solid var(--il-ink);
+  box-shadow: 0 8px 0 var(--il-ink);
+}
+.il-parrot {
+  position: absolute;
+  right: 6px;
+  bottom: calc(100% - 22px);
+  width: clamp(92px, 24vw, 128px);
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: il-perch 2.4s ease-in-out infinite;
+}
+@keyframes il-perch {
+  50% {
+    transform: rotate(-4deg) translateY(-3px);
+  }
+}
+.il-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: clamp(84px, 22vw, 116px);
+}
+.il-status {
+  flex: 1;
+  margin: 0;
+  font: 800 18px/1.2 'Baloo 2', Nunito, system-ui, sans-serif;
+}
+.il-count {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffe58a;
+  border: 2.5px solid var(--il-ink);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font: 800 16px/1 Nunito, sans-serif;
+}
+.il-count svg {
+  width: 20px;
+  height: 20px;
+}
+.il-count.bump {
+  animation: il-bump 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes il-bump {
+  50% {
+    transform: scale(1.25);
+  }
+}
+.il-bar {
+  position: relative;
+  height: 26px;
+  margin: 16px 0 4px;
+  border-radius: 999px;
+  background: #dff2ff;
+  border: 3px solid var(--il-ink);
+}
+.il-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(-45deg, #ffd65a 0 12px, var(--il-sun) 12px 24px);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.08);
+}
+.il-rider {
+  position: absolute;
+  top: 50%;
+  width: 30px;
+  transform: translate(-50%, -70%);
+  pointer-events: none;
+}
+.il-pct {
+  font: 800 14px/1 Nunito, sans-serif;
+  opacity: 0.7;
+  text-align: right;
+}
+.il-fact {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #e6f8ee;
+  border: 3px solid var(--il-ink);
+  min-height: 80px;
+}
+.il-tag {
+  flex: none;
+  font: 800 14px/1 'Baloo 2', Nunito, sans-serif;
+  color: #fff;
+  background: var(--il-leaf);
+  border: 2.5px solid var(--il-ink);
+  border-radius: 10px;
+  padding: 6px 8px 4px;
+  transform: rotate(-3deg);
+}
+.il-fact p {
+  margin: 0;
+  font: 700 16px/1.4 Nunito, system-ui, sans-serif;
+  transition: opacity 0.35s;
+}
+.il-go {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  min-height: 56px;
+  border: 4px solid var(--il-ink);
+  border-radius: 18px;
+  cursor: pointer;
+  background: var(--il-leaf);
+  color: #fff;
+  font: 800 24px/1 'Baloo 2', system-ui, sans-serif;
+  -webkit-text-stroke: 5px var(--il-ink);
+  paint-order: stroke fill;
+  box-shadow: 0 6px 0 var(--il-ink);
+  animation: il-ready 1.6s ease-in-out infinite;
+}
+.il-go:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--il-ink);
+  animation: none;
+}
+.il-go:focus-visible {
+  outline: 3px solid var(--il-ink);
+  outline-offset: 3px;
+}
+@keyframes il-ready {
+  50% {
+    transform: scale(1.03);
+  }
+}
+.il-hint {
+  margin: 10px 0 0;
+  font: 700 14px/1.3 Nunito, sans-serif;
+  opacity: 0.75;
+  text-align: center;
+}
+@media (max-height: 640px) {
+  .il-fact {
+    min-height: 0;
+  }
+  .il-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .il-island,
+  .il-cloud,
+  .il-place.now .il-badge,
+  .il-go,
+  .il-parrot,
+  .il-logo span {
+    animation: none;
+  }
+  .il-place,
+  .il-stage {
+    transition: none;
+  }
+}

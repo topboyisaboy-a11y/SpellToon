@@ -1,8 +1,13 @@
 
-import { Suspense, useCallback, useState } from 'react';
+import { Suspense, lazy, useCallback, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Bounds, OrbitControls, useGLTF, Html } from '@react-three/drei';
-import PhaserGame from './engine/ehaan/PhaserGame';
+import { ISLAND_URL, trackIslandDownload } from './components/islandDownload';
+import IslandLoader from './components/IslandLoader';
+import { readStars } from './components/stars';
+
+// Phaser is large and only needed for one activity, so it downloads on demand
+const PhaserGame = lazy(() => import('./engine/ehaan/PhaserGame'));
 import FoodTest from './games/FoodTest';
 import SoupSwallowMatch from './games/SoupSwallowMatch';
 import NigerianSnacksBakery from './games/NigerianSnacksBakery';
@@ -259,7 +264,7 @@ const destinations: Destination[] = [
 ];
 
 function Island() {
-  const { scene } = useGLTF('/models/spelltune_island.glb');
+  const { scene } = useGLTF(ISLAND_URL);
 
   return (
     <Bounds fit clip observe margin={1.25}>
@@ -335,6 +340,8 @@ export default function App() {
     useState<Activity | null>(null);
   const [playingActivity, setPlayingActivity] =
     useState<Activity | null>(null);
+  const [entered, setEntered] = useState(false);
+  const [stars, setStars] = useState(readStars);
 
   function returnToIsland() {
     setPlayingActivity(null);
@@ -395,6 +402,15 @@ export default function App() {
   }, []);
 
   return (
+    <>
+    {!entered && (
+      <IslandLoader
+        onEnter={() => {
+          setStars(readStars());
+          setEntered(true);
+        }}
+      />
+    )}
     <main className="world">
       <header className="topbar">
         <div className="brand">
@@ -515,7 +531,9 @@ export default function App() {
             ) : playingActivity.title === 'Harvest Vegetables' ? (
               <HarvestVegetables onExit={exitGame} />
             ) : (
-              <PhaserGame onExit={exitGame} />
+              <Suspense fallback={null}>
+                <PhaserGame onExit={exitGame} />
+              </Suspense>
             )}
           </div>
         </section>
@@ -716,11 +734,13 @@ export default function App() {
 
       <footer className="bottom-bar">
         <span>🌍 My Island</span>
-        <span>⭐ 0 Stars</span>
+        <span>⭐ {stars} {stars === 1 ? 'Star' : 'Stars'}</span>
         <span>📚 My Learning</span>
       </footer>
     </main>
+    </>
   );
 }
 
-useGLTF.preload('/models/spelltune_island.glb');
+useGLTF.preload(ISLAND_URL);
+trackIslandDownload();

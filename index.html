@@ -4,10 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>spelltune</title>
+    <title>SPELLTUNE</title>
+    <style>
+      /* shown while the app script downloads, before the island loader takes over */
+      html,body{margin:0;height:100%}
+      .boot{position:fixed;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:linear-gradient(180deg,#4cc0f5,#b8ecff 58%,#049acf 58%);font:800 16px/1.3 system-ui,sans-serif;color:#0e3b5c}
+      .boot b{font-size:44px;letter-spacing:1px;color:#fff;-webkit-text-stroke:6px #0e3b5c;paint-order:stroke fill}
+      @media (prefers-color-scheme:dark){.boot{background:linear-gradient(180deg,#0b1e4a,#23407a 58%,#03344f 58%);color:#fff}}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot"><b>SPELLTUNE</b><span>Getting your island ready…</span></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
