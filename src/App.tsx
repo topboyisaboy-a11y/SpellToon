@@ -18,6 +18,7 @@ import FruitCountingChallenge from './games/FruitCountingChallenge';
 import FruitColourDetective from './games/FruitColourDetective';
 import WhereDoFruitsGrow from './games/WhereDoFruitsGrow';
 import PlantASeed from './games/PlantASeed';
+import HarvestVegetables from './games/HarvestVegetables';
 import './App.css';
 
 type Activity = {
@@ -381,8 +382,9 @@ export default function App() {
     const isFruitColour = active?.id === 'farm' && activity.title === 'Fruit Colour Detective';
     const isFruitGrowth = active?.id === 'farm' && activity.title === 'Where Do Fruits Grow?';
     const isPlantASeed = active?.id === 'farm' && activity.title === 'Plant a Seed';
+    const isHarvestVegetables = active?.id === 'farm' && activity.title === 'Harvest Vegetables';
 
-    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins || isFishMeat || isBreakfast || isLittleChef || isAnimalMatch || isNatureExplorer || isFruitCounting || isFruitColour || isFruitGrowth || isPlantASeed) {
+    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins || isFishMeat || isBreakfast || isLittleChef || isAnimalMatch || isNatureExplorer || isFruitCounting || isFruitColour || isFruitGrowth || isPlantASeed || isHarvestVegetables) {
       setPlayingActivity(activity);
     }
   }
@@ -510,6 +512,8 @@ export default function App() {
               <WhereDoFruitsGrow onExit={exitGame} />
             ) : playingActivity.title === 'Plant a Seed' ? (
               <PlantASeed onExit={exitGame} />
+            ) : playingActivity.title === 'Harvest Vegetables' ? (
+              <HarvestVegetables onExit={exitGame} />
             ) : (
               <PhaserGame onExit={exitGame} />
             )}
@@ -577,7 +581,7 @@ export default function App() {
             {active.activities.filter((activity) => !(active.id === 'market' && activity.title === 'African Traditional Clothes')).map((activity) => {
               const playable =
                 (active.id === 'farm' &&
-                  (activity.title === 'African Fruits Adventure' || activity.title === 'Fruit Counting Challenge' || activity.title === 'Fruit Colour Detective' || activity.title === 'Where Do Fruits Grow?' || activity.title === 'Plant a Seed')) ||
+                  (activity.title === 'African Fruits Adventure' || activity.title === 'Fruit Counting Challenge' || activity.title === 'Fruit Colour Detective' || activity.title === 'Where Do Fruits Grow?' || activity.title === 'Plant a Seed' || activity.title === 'Harvest Vegetables')) ||
                 (active.id === 'safari' && (activity.title === 'Animal Match' || activity.title === 'Nature Explorer')) ||
                 (active.id === 'market' &&
                   (activity.title === 'The Big Nigerian Food Test' ||
@@ -637,7 +641,7 @@ export default function App() {
                 <p>{selectedActivity.description}</p>
 
                 {(active.id === 'farm' &&
-                  (selectedActivity.title === 'African Fruits Adventure' || selectedActivity.title === 'Fruit Counting Challenge' || selectedActivity.title === 'Fruit Colour Detective' || selectedActivity.title === 'Where Do Fruits Grow?' || selectedActivity.title === 'Plant a Seed')) ||
+                  (selectedActivity.title === 'African Fruits Adventure' || selectedActivity.title === 'Fruit Counting Challenge' || selectedActivity.title === 'Fruit Colour Detective' || selectedActivity.title === 'Where Do Fruits Grow?' || selectedActivity.title === 'Plant a Seed' || selectedActivity.title === 'Harvest Vegetables')) ||
                 (active.id === 'safari' && (selectedActivity.title === 'Animal Match' || selectedActivity.title === 'Nature Explorer')) ||
                 (active.id === 'market' &&
                   (selectedActivity.title === 'The Big Nigerian Food Test' ||
@@ -683,7 +687,9 @@ export default function App() {
                                               ? 'Explore Fruit Plants →'
                                               : selectedActivity.title === 'Plant a Seed'
                                                 ? 'Start Planting →'
-                                                : 'Play Adventure →'}
+                                                : selectedActivity.title === 'Harvest Vegetables'
+                                                  ? 'Start Harvesting →'
+                                                  : 'Play Adventure →'}
                   </button>
                 ) : selectedActivity.comingSoon ? (
                   <small>
