@@ -26,6 +26,8 @@ import FruitColourDetective from './games/FruitColourDetective';
 import WhereDoFruitsGrow from './games/WhereDoFruitsGrow';
 import PlantASeed from './games/PlantASeed';
 import HarvestVegetables from './games/HarvestVegetables';
+import { SchoolHall, SchoolLesson } from './school/School';
+import { ROOMS } from './school/content';
 import './App.css';
 import './PlacePage.css';
 import './games/games.css';
@@ -51,27 +53,11 @@ const destinations: Destination[] = [
   {
     id: 'knowledge',
     name: 'Knowledge Village',
-    description: 'Discover letters, words, reading and numbers.',
+    description: 'A school for letters, numbers, science and our world.',
     model: '/models/spelltune_KnowledgeVillage.glb',
     color: '#477DEB',
     emoji: '📚',
-    activities: [
-      {
-        title: 'Alphabet Adventure',
-        description: 'Discover letters from A to Z.',
-        emoji: '🔤',
-      },
-      {
-        title: 'Letter Sound Hunt',
-        description: 'Learn the sounds letters make.',
-        emoji: '🔊',
-      },
-      {
-        title: 'Word Builder',
-        description: 'Put letters together to make words.',
-        emoji: '🧩',
-      },
-    ],
+    activities: ROOMS,
   },
   {
     id: 'market',
@@ -281,6 +267,7 @@ export default function App() {
   const [stars, setStars] = useState(readStars);
 
   function returnToIsland() {
+    setStars(readStars());
     setPlayingActivity(null);
     setActive(null);
     setSelected(null);
@@ -336,6 +323,7 @@ export default function App() {
   const exitGame = useCallback(() => {
     setPlayingActivity(null);
     setSelectedActivity(null);
+    setStars(readStars());
   }, []);
 
   return (
@@ -399,7 +387,9 @@ export default function App() {
       ) : (
         <section className="game-stage">
           <div className="game-stage-inner">
-            {playingActivity.title === 'The Big Nigerian Food Test' ? (
+            {active.id === 'knowledge' ? (
+              <SchoolLesson room={ROOMS.find((room) => room.title === playingActivity.title)!.id} onExit={exitGame} />
+            ) : playingActivity.title === 'The Big Nigerian Food Test' ? (
               <FoodTest onExit={exitGame} />
             ) : playingActivity.title === 'Soup and Swallow Match' ? (
               <SoupSwallowMatch onExit={exitGame} />
@@ -463,7 +453,11 @@ export default function App() {
         </section>
       )}
 
-      {active && !playingActivity && (
+      {active?.id === 'knowledge' && !playingActivity && (
+        <SchoolHall onOpen={(id) => setPlayingActivity(ROOMS.find((room) => room.id === id)!)} />
+      )}
+
+      {active && active.id !== 'knowledge' && !playingActivity && (
         <section className="activity-section">
           <div className="activity-heading">
             <div>
