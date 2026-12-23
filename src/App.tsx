@@ -114,7 +114,7 @@ const destinations: Destination[] = [
         description:
           'Collect ingredients and prepare Nigerian meals in a fun cooking adventure.',
         emoji: '👩‍🍳',
-        comingSoon: true,
+        
       },
       {
         title: 'Nigerian Snacks & Bakery',
