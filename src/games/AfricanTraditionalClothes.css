@@ -605,3 +605,41 @@
     width: 100% !important;
   }
 }
+
+
+/* Keep the question controls visible and reserve their height in the
+   actual game scroll container, not inside the question content. */
+.clothes-game {
+  position: relative;
+  display: block !important;
+  min-height: 100%;
+  max-height: 100%;
+  overflow-y: auto !important;
+  box-sizing: border-box;
+  padding-bottom: 150px !important;
+}
+.clothes-content {
+  display: block;
+  flex: none !important;
+  padding-bottom: 0 !important;
+  scroll-padding-bottom: 150px !important;
+}
+.clothes-question-navigation {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  transform: translateX(-50%) !important;
+  z-index: 999 !important;
+  width: min(650px, calc(100vw - 40px)) !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+  background: rgba(255,250,242,.98) !important;
+  box-shadow: 0 8px 28px rgba(73,54,46,.2) !important;
+}
+@media (max-width: 600px) {
+  .clothes-game { padding-bottom: 142px !important; }
+  .clothes-question-navigation {
+    width: calc(100vw - 24px) !important;
+  }
+}
