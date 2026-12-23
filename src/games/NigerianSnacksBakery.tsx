@@ -242,7 +242,7 @@ export default function NigerianSnacksBakery({
   }
 
   return (
-    <div className="soup-game">
+    <div className="soup-game snack-game">
       <div className="soup-header">
         <button className="soup-back" onClick={onExit}>← Back to Market Square</button>
         <strong>⭐ {score}</strong>
@@ -270,7 +270,7 @@ export default function NigerianSnacksBakery({
           <div className="soup-progress">
             <div style={{ width: `${((questionIndex + 1) / QUESTIONS.length) * 100}%` }} />
           </div>
-          <div key={questionIndex} className="soup-content question-enter" ref={questionRef}>
+          <div key={questionIndex} className="soup-content snack-content question-enter" ref={questionRef}>
             {question.image ? (
               <div className="snack-image-frame">
                 <img
@@ -311,7 +311,10 @@ export default function NigerianSnacksBakery({
                 <p>{question.fact}</p>
               </div>
             )}
-            <div className="soup-question-navigation">
+
+          </div>
+          {!finished && (
+            <div className="snack-question-navigation">
               <button className="soup-primary soup-check-button" onClick={checkAnswer} disabled={selected.length === 0 || checked}>
                 {checked ? 'Answer Checked ✓' : 'Check Answer'}
               </button>
@@ -319,7 +322,7 @@ export default function NigerianSnacksBakery({
                 {questionIndex === QUESTIONS.length - 1 ? 'See My Results →' : 'Next Question →'}
               </button>
             </div>
-          </div>
+          )}
         </>
       )}
     </div>
