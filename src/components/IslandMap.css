@@ -1,0 +1,259 @@
+/* The home screen is one continuous sea, in the loading screen's lettering */
+.world.is-home {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: radial-gradient(ellipse 75% 70% at 50% 54%, #5fd0ee 0%, #37b6e6 55%, #1798d6 100%);
+  overflow: hidden;
+}
+
+.island-map {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  /* the map owns every gesture that starts on it: no page scroll, zoom or text selection */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.island-map:active {
+  cursor: grabbing;
+}
+
+.island-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.island-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 13px 4px;
+  border: 3px solid #0e3b5c;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 3px 0 #0e3b5c;
+  color: #0e3b5c;
+  font: 800 16px/1.15 'Baloo 2', 'Nunito', sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.island-label[aria-pressed='true'] {
+  background: var(--c);
+  color: #fff;
+  text-shadow: 0 0 3px #0e3b5c, 0 1px 2px #0e3b5c;
+}
+
+.island-label:focus-visible {
+  outline: 4px solid #ffd84d;
+  outline-offset: 2px;
+}
+
+/* chrome floats over the sea and lets touches through to the map */
+.is-home .topbar,
+.is-home .world-heading,
+.is-home .bottom-bar {
+  position: relative;
+  z-index: 2;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.is-home .topbar {
+  height: 58px;
+  padding: 0 24px;
+}
+
+.is-home .brand,
+.is-home .world-heading h1 {
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-weight: 800;
+  color: #fff;
+  -webkit-text-stroke: 7px #0e3b5c;
+  paint-order: stroke fill;
+}
+
+.is-home .brand {
+  font-size: 26px;
+  letter-spacing: 0.5px;
+}
+
+.is-home .brand-icon {
+  color: #ffd84d;
+}
+
+.is-home .tagline {
+  display: none;
+}
+
+.is-home .world-heading {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  padding: 0;
+}
+
+.is-home .world-heading h1 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 42px);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.is-home .world-heading p {
+  margin: 2px 0 0;
+  color: #0e3b5c;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.is-home .bottom-bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  height: 46px;
+  gap: 26px;
+  padding: 0 24px;
+  border: 3px solid #0e3b5c;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 0 #0e3b5c;
+  color: #0e3b5c;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.is-home .home-button {
+  align-self: stretch;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.is-home .home-button:focus-visible {
+  outline: 4px solid #ffd84d;
+  border-radius: 12px;
+}
+
+.is-home .destination-panel {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: min(560px, calc(100% - 28px));
+  margin: 0;
+  transform: translateX(-50%);
+  border: 3px solid #0e3b5c;
+  border-radius: 24px;
+  box-shadow: 0 5px 0 #0e3b5c;
+  text-align: left;
+}
+
+.is-home .destination-info h2 {
+  color: #0e3b5c;
+  font: 800 23px/1.1 'Baloo 2', 'Nunito', sans-serif;
+  letter-spacing: 0;
+}
+
+.is-home .destination-info p {
+  color: #3f5f75;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.is-home .explore-button {
+  min-height: 48px;
+  border: 3px solid #0e3b5c;
+  border-radius: 16px;
+  box-shadow: 0 3px 0 #0e3b5c;
+  background: #11804f;
+  font: 800 18px/1 'Baloo 2', 'Nunito', sans-serif;
+}
+
+.is-home .explore-button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.is-home .close-button {
+  min-width: 44px;
+  min-height: 44px;
+  color: #0e3b5c;
+}
+
+.is-home .destination-panel button:focus-visible {
+  outline: 4px solid #ffd84d;
+  outline-offset: 2px;
+}
+
+.model-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+@media (max-width: 650px) {
+  .is-home .topbar {
+    height: 50px;
+    justify-content: center;
+  }
+
+  .is-home .world-heading {
+    top: 50px;
+  }
+
+  .is-home .world-heading p {
+    font-size: 15px;
+  }
+
+  .island-label {
+    padding: 2px 9px 3px;
+    border-width: 2.5px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.05;
+  }
+
+  /* long names stack onto two lines so neighbours don't collide */
+  .island-label.is-long {
+    width: min-content;
+    white-space: normal;
+  }
+
+  .is-home .bottom-bar {
+    gap: 16px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  .is-home .destination-panel {
+    gap: 10px;
+    padding: 12px 14px 14px;
+  }
+
+  .is-home .close-button {
+    order: 1;
+  }
+
+  .is-home .explore-button {
+    order: 2;
+  }
+}

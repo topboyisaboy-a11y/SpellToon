@@ -1,9 +1,10 @@
 
 import { Suspense, lazy, useCallback, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Bounds, OrbitControls, useGLTF, Html } from '@react-three/drei';
+import { Bounds, OrbitControls, useGLTF, useProgress } from '@react-three/drei';
 import { ISLAND_URL, trackIslandDownload } from './components/islandDownload';
 import IslandLoader from './components/IslandLoader';
+import IslandMap from './components/IslandMap';
 import { readStars } from './components/stars';
 
 // Phaser is large and only needed for one activity, so it downloads on demand
@@ -38,7 +39,6 @@ type Destination = {
   name: string;
   description: string;
   model: string;
-  position: [number, number, number];
   color: string;
   emoji: string;
   activities: Activity[];
@@ -50,7 +50,6 @@ const destinations: Destination[] = [
     name: 'Knowledge Village',
     description: 'Discover letters, words, reading and numbers.',
     model: '/models/spelltune_KnowledgeVillage.glb',
-    position: [0, 1.5, -6.1],
     color: '#477DEB',
     emoji: '📚',
     activities: [
@@ -77,7 +76,6 @@ const destinations: Destination[] = [
     description:
       'Discover Nigerian meals, soups, swallows, ingredients, fish and meat.',
     model: '/models/spelltune_MarketSquare.glb',
-    position: [5.28, 1.5, -3.05],
     color: '#F47745',
     emoji: '🛍️',
     activities: [
@@ -140,7 +138,6 @@ const destinations: Destination[] = [
     name: 'Safari Land',
     description: 'Explore animals, nature and science.',
     model: '/models/spelltune_SafariLand.glb',
-    position: [5.28, 1.5, 3.05],
     color: '#FFB52E',
     emoji: '🦒',
     activities: [
@@ -166,7 +163,6 @@ const destinations: Destination[] = [
     name: 'Green Farm',
     description: 'Discover fruits, crops, plants and farming.',
     model: '/models/spelltune_GreenFarm.glb',
-    position: [0, 1.5, 6.1],
     color: '#16A56B',
     emoji: '🌱',
     activities: [
@@ -214,7 +210,6 @@ const destinations: Destination[] = [
     name: 'Storyland',
     description: 'Enjoy stories, reading and imagination.',
     model: '/models/spelltune_Storyland.glb',
-    position: [-5.28, 1.5, 3.05],
     color: '#9675D8',
     emoji: '📖',
     activities: [
@@ -240,7 +235,6 @@ const destinations: Destination[] = [
     name: 'Fun Park',
     description: 'Play puzzles, music and exciting challenges.',
     model: '/models/spelltune_FunPark.glb',
-    position: [-5.28, 1.5, -3.05],
     color: '#E95C5C',
     emoji: '🎡',
     activities: [
@@ -263,16 +257,6 @@ const destinations: Destination[] = [
   },
 ];
 
-function Island() {
-  const { scene } = useGLTF(ISLAND_URL);
-
-  return (
-    <Bounds fit clip observe margin={1.25}>
-      <primitive object={scene} />
-    </Bounds>
-  );
-}
-
 function DestinationModel({ model }: { model: string }) {
   const { scene } = useGLTF(model);
 
@@ -283,54 +267,13 @@ function DestinationModel({ model }: { model: string }) {
   );
 }
 
-function DestinationHotspot({
-  destination,
-  selected,
-  onSelect,
-}: {
-  destination: Destination;
-  selected: boolean;
-  onSelect: (destination: Destination) => void;
-}) {
-  const [x, y, z] = destination.position;
-
-  return (
-    <group position={[x, y, z]}>
-      <mesh
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect(destination);
-        }}
-      >
-        <cylinderGeometry args={[1.65, 1.65, 0.3, 32]} />
-        <meshBasicMaterial
-          color={destination.color}
-          transparent
-          opacity={selected ? 0.32 : 0.12}
-          depthWrite={false}
-        />
-      </mesh>
-
-      <Html
-        position={[0, 1.3, 0]}
-        center
-        distanceFactor={16}
-        style={{ pointerEvents: 'none' }}
-      >
-        <div className="destination-label">
-          {destination.emoji} {destination.name}
-        </div>
-      </Html>
-    </group>
-  );
-}
-
-function Loading() {
-  return (
-    <Html center>
-      <div className="loading">Loading SPELLTUNE world...</div>
-    </Html>
-  );
+function ModelLoading() {
+  const { active } = useProgress();
+  return active ? (
+    <div className="model-loading">
+      <div className="loading">Loading...</div>
+    </div>
+  ) : null;
 }
 
 export default function App() {
@@ -341,6 +284,7 @@ export default function App() {
   const [playingActivity, setPlayingActivity] =
     useState<Activity | null>(null);
   const [entered, setEntered] = useState(false);
+  const [homeSignal, setHomeSignal] = useState(0);
   const [stars, setStars] = useState(readStars);
 
   function returnToIsland() {
@@ -411,7 +355,15 @@ export default function App() {
         }}
       />
     )}
-    <main className="world">
+    <main className={`world${active ? '' : ' is-home'}`}>
+      {!active && (
+        <IslandMap
+          places={destinations}
+          selectedId={selected?.id ?? null}
+          homeSignal={homeSignal}
+          onSelect={(id) => setSelected(destinations.find((d) => d.id === id) ?? null)}
+        />
+      )}
       <header className="topbar">
         <div className="brand">
           <span className="brand-icon">✦</span>
@@ -444,11 +396,11 @@ export default function App() {
             ? 'Have fun learning. You can return to your activities whenever you like.'
             : active
               ? active.description
-              : 'Choose a destination and start exploring.'}
+              : 'Tap a place to visit. Drag to look around.'}
         </p>
       </section>
 
-      {!playingActivity ? (
+      {!active ? null : !playingActivity ? (
         <div className="canvas-container">
           <Canvas
             camera={{ position: [18, 16, 18], fov: 45 }}
@@ -459,29 +411,14 @@ export default function App() {
             <ambientLight intensity={1.5} />
             <directionalLight position={[12, 20, 10]} intensity={2} />
 
-            <Suspense fallback={<Loading />}>
-              {active ? (
-                <DestinationModel model={active.model} />
-              ) : (
-                <>
-                  <Island />
-
-                  {destinations.map((destination) => (
-                    <DestinationHotspot
-                      key={destination.id}
-                      destination={destination}
-                      selected={selected?.id === destination.id}
-                      onSelect={setSelected}
-                    />
-                  ))}
-                </>
-              )}
+            <Suspense fallback={null}>
+              <DestinationModel model={active.model} />
             </Suspense>
 
             <OrbitControls
               makeDefault
               enableRotate
-              enablePan
+              enablePan={false}
               enableZoom
               minDistance={8}
               maxDistance={70}
@@ -489,11 +426,11 @@ export default function App() {
               maxPolarAngle={Math.PI / 2.05}
               rotateSpeed={0.7}
               zoomSpeed={0.8}
-              panSpeed={0.7}
               enableDamping
               dampingFactor={0.08}
             />
           </Canvas>
+          <ModelLoading />
         </div>
       ) : (
         <section className="game-stage">
@@ -549,11 +486,12 @@ export default function App() {
           </div>
 
           <button className="explore-button" onClick={enterDestination}>
-            Explore Destination →
+            Explore
           </button>
 
           <button
             className="close-button"
+            aria-label="Close"
             onClick={() => setSelected(null)}
           >
             ×
@@ -732,11 +670,17 @@ export default function App() {
         </section>
       )}
 
-      <footer className="bottom-bar">
-        <span>🌍 My Island</span>
+      {!selected && <footer className="bottom-bar">
+        {active ? (
+          <span>🌍 My Island</span>
+        ) : (
+          <button type="button" className="home-button" onClick={() => setHomeSignal((n) => n + 1)}>
+            🌍 My Island
+          </button>
+        )}
         <span>⭐ {stars} {stars === 1 ? 'Star' : 'Stars'}</span>
         <span>📚 My Learning</span>
-      </footer>
+      </footer>}
     </main>
     </>
   );
