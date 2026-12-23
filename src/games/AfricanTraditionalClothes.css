@@ -470,3 +470,25 @@
   .clothes-game { padding-bottom: 28px !important; }
   .clothes-question-navigation { width: 100% !important; }
 }
+
+
+/* Real individual clothing crops from the supplied reference sheet */
+.clothes-illustration {
+  display: block;
+  width: min(100%, 340px);
+  height: 270px;
+  object-fit: contain;
+  object-position: center;
+  margin: 0 auto 18px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid #f0e3d0;
+  border-radius: 20px;
+  background: #fff;
+}
+@media (max-width: 600px) {
+  .clothes-illustration {
+    width: min(100%, 300px);
+    height: 235px;
+  }
+}
