@@ -1,10 +1,10 @@
 
 import { Suspense, lazy, useCallback, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { Bounds, OrbitControls, useGLTF, useProgress } from '@react-three/drei';
+import { useGLTF, useProgress } from '@react-three/drei';
 import { ISLAND_URL, trackIslandDownload } from './components/islandDownload';
 import IslandLoader from './components/IslandLoader';
 import IslandMap from './components/IslandMap';
+import PlaceScene from './components/PlaceScene';
 import { readStars } from './components/stars';
 
 // Phaser is large and only needed for one activity, so it downloads on demand
@@ -257,16 +257,6 @@ const destinations: Destination[] = [
   },
 ];
 
-function DestinationModel({ model }: { model: string }) {
-  const { scene } = useGLTF(model);
-
-  return (
-    <Bounds fit clip observe margin={0.9}>
-      <primitive object={scene} />
-    </Bounds>
-  );
-}
-
 function ModelLoading() {
   const { active } = useProgress();
   return active ? (
@@ -402,34 +392,7 @@ export default function App() {
 
       {!active ? null : !playingActivity ? (
         <div className="canvas-container">
-          <Canvas
-            camera={{ position: [18, 16, 18], fov: 45 }}
-            dpr={[1, 1.5]}
-            gl={{ antialias: true }}
-          >
-            <color attach="background" args={['#dff3ff']} />
-            <ambientLight intensity={1.5} />
-            <directionalLight position={[12, 20, 10]} intensity={2} />
-
-            <Suspense fallback={null}>
-              <DestinationModel model={active.model} />
-            </Suspense>
-
-            <OrbitControls
-              makeDefault
-              enableRotate
-              enablePan={false}
-              enableZoom
-              minDistance={8}
-              maxDistance={70}
-              minPolarAngle={0.25}
-              maxPolarAngle={Math.PI / 2.05}
-              rotateSpeed={0.7}
-              zoomSpeed={0.8}
-              enableDamping
-              dampingFactor={0.08}
-            />
-          </Canvas>
+          <PlaceScene model={active.model} />
           <ModelLoading />
         </div>
       ) : (

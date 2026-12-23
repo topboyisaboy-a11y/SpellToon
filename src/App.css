@@ -83,7 +83,7 @@ body {
   margin: 8px 3%;
   border-radius: 22px;
   overflow: hidden;
-  background: #dff3ff;
+  background: radial-gradient(ellipse 75% 80% at 50% 54%, #5fd0ee 0%, #37b6e6 60%, #1798d6 100%);
   box-shadow: 0 8px 30px #294c5818;
 }
 

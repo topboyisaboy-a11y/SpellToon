@@ -1,11 +1,14 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
-import type { ComponentRef, CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from 'react';
+import type { ComponentRef, CSSProperties, RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import { MathUtils, Mesh, PerspectiveCamera, Vector3 } from 'three';
 import type { Object3D } from 'three';
 import { ISLAND_URL } from './islandDownload';
 import { PLACE_SPOTS, fromMap } from './islandPlaces';
+import { FOV, calm, fitDistance } from './framing';
+import ToyLights from './ToyLights';
+import { useTap } from './useTap';
 import './IslandMap.css';
 
 export type MapPlace = { id: string; name: string; color: string };
@@ -29,8 +32,6 @@ type Controls = ComponentRef<typeof OrbitControls>;
 
 const PLAZA_Y = 0.4;
 const CENTRE = new Vector3(0.1, 0, 0);
-const TAP_SLOP = { mouse: 5, pen: 9, touch: 14 } as Record<string, number>;
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Outermost points of the country (and the tallest landmarks), used to frame it
 const FRAME = [
@@ -45,26 +46,11 @@ function overview(width: number, height: number) {
   const portrait = width < height;
   const lift = MathUtils.degToRad(portrait ? 62 : 54);
   const dir = new Vector3(0, Math.sin(lift), Math.cos(lift));
-  const cam = new PerspectiveCamera(32, width / height, 0.1, 300);
   // keep clear of the heading above and the bar below
   const top = 1 - (2 * Math.min(128, height * 0.24)) / height;
   const bottom = -1 + (2 * Math.min(84, height * 0.18)) / height;
-  let near = 10;
-  let far = 160;
-  const v = new Vector3();
-  for (let i = 0; i < 20; i++) {
-    const d = (near + far) / 2;
-    cam.position.copy(CENTRE).addScaledVector(dir, d);
-    cam.lookAt(CENTRE);
-    cam.updateMatrixWorld();
-    const fits = FRAME.every((p) => {
-      v.copy(p).project(cam);
-      return Math.abs(v.x) < 0.95 && v.y < top && v.y > bottom;
-    });
-    if (fits) far = d;
-    else near = d;
-  }
-  return { position: CENTRE.clone().addScaledVector(dir, far), distance: far };
+  const distance = fitDistance(FRAME, CENTRE, dir, width / height, { side: 0.95, top, bottom });
+  return { position: CENTRE.clone().addScaledVector(dir, distance), distance };
 }
 
 function IslandModel({ selectedId, shared }: { selectedId: string | null; shared: RefObject<Shared> }) {
@@ -239,8 +225,6 @@ function LabelTracker({ onTrack }: { onTrack: (id: string, spot: Spot, labelX: n
 export default function IslandMap({ places, selectedId, onSelect, homeSignal }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const shared = useRef<Shared>({ spots: {}, labels: {}, hover: null });
-  const fingers = useRef(new Set<number>());
-  const press = useRef<{ x: number; y: number; tap: boolean } | null>(null);
 
   function track(id: string, spot: Spot, x: number, y: number) {
     shared.current.spots[id] = spot;
@@ -271,69 +255,25 @@ export default function IslandMap({ places, selectedId, onSelect, homeSignal }: 
     return best;
   }
 
-  // One finger that barely moves is a tap. Drags and pinches never select.
-  // There is no time limit: small children press slowly.
-  function onPointerDown(e: ReactPointerEvent) {
-    fingers.current.add(e.pointerId);
-    press.current = {
-      x: e.clientX,
-      y: e.clientY,
-      tap: fingers.current.size === 1 && e.button === 0,
-    };
-  }
-
-  function onPointerMove(e: ReactPointerEvent) {
-    const p = press.current;
-    if (p && fingers.current.size) {
-      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > (TAP_SLOP[e.pointerType] ?? 10)) p.tap = false;
-      return;
-    }
-    if (e.pointerType !== 'mouse') return;
-    const id = placeAt(e.clientX, e.clientY, 0);
-    shared.current.hover = id;
-    if (box.current) box.current.style.cursor = id ? 'pointer' : 'grab';
-  }
-
-  function onPointerUp(e: ReactPointerEvent) {
-    fingers.current.delete(e.pointerId);
-    const p = press.current;
-    if (fingers.current.size || !p) return;
-    press.current = null;
-    if (p.tap) {
-      onSelect(placeAt(e.clientX, e.clientY, e.pointerType === 'mouse' ? 0 : 30));
-    }
-  }
-
-  function onPointerCancel(e: ReactPointerEvent) {
-    fingers.current.delete(e.pointerId);
-    press.current = null;
-  }
+  const taps = useTap((x, y, pointerType) => onSelect(placeAt(x, y, pointerType === 'mouse' ? 0 : 30)));
 
   return (
     <div
       className="island-map"
       ref={box}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerCancel}
+      {...taps}
+      onPointerMove={(e) => {
+        if (taps.onPointerMove(e) || e.pointerType !== 'mouse') return;
+        const id = placeAt(e.clientX, e.clientY, 0);
+        shared.current.hover = id;
+        if (box.current) box.current.style.cursor = id ? 'pointer' : 'grab';
+      }}
       onPointerLeave={() => {
         shared.current.hover = null;
       }}
     >
-      <Canvas shadows="percentage" flat dpr={[1, 1.75]} camera={{ position: [0, 34, 26], fov: 32, near: 1, far: 200 }} gl={{ antialias: true, alpha: true }}>
-        <hemisphereLight args={['#f4fbff', '#ffe2b0', 1.9]} />
-        <directionalLight
-          position={[-9, 18, 9]}
-          intensity={2.3}
-          color="#fff1d8"
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-          shadow-bias={-0.0006}
-          shadow-normalBias={0.03}
-        >
-          <orthographicCamera attach="shadow-camera" args={[-13, 13, 12, -12, 1, 45]} />
-        </directionalLight>
+      <Canvas shadows="percentage" flat dpr={[1, 1.75]} camera={{ position: [0, 34, 26], fov: FOV, near: 1, far: 200 }} gl={{ antialias: true, alpha: true }}>
+        <ToyLights reach={13} />
         <Suspense fallback={null}>
           <IslandModel selectedId={selectedId} shared={shared} />
         </Suspense>
