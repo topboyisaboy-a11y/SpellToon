@@ -1,5 +1,5 @@
 
-import { Suspense, lazy, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useGLTF, useProgress } from '@react-three/drei';
 import { ISLAND_URL, trackIslandDownload } from './components/islandDownload';
@@ -8,20 +8,15 @@ import IslandMap from './components/IslandMap';
 import PlaceScene from './components/PlaceScene';
 import { readStars } from './components/stars';
 
-// Phaser is large and only needed for one activity, so it downloads on demand
-const PhaserGame = lazy(() => import('./engine/ehaan/PhaserGame'));
 import AnimalMatch from './games/AnimalMatch';
 import NatureExplorer from './games/NatureExplorer';
-import FruitCountingChallenge from './games/FruitCountingChallenge';
-import FruitColourDetective from './games/FruitColourDetective';
-import WhereDoFruitsGrow from './games/WhereDoFruitsGrow';
-import PlantASeed from './games/PlantASeed';
-import HarvestVegetables from './games/HarvestVegetables';
 import { SchoolHall, SchoolLesson } from './school/School';
 import { ROOMS } from './school/content';
 import { MarketHall, MarketLesson } from './market/Market';
 import { STALLS } from './market/content';
 import { OLD_GAMES } from './market/old';
+import { FarmHall, FarmLesson } from './farm/Farm';
+import { FARM_GAMES } from './farm/content';
 import './App.css';
 import './PlacePage.css';
 import './games/games.css';
@@ -93,49 +88,11 @@ const destinations: Destination[] = [
   {
     id: 'farm',
     name: 'Green Farm',
-    description: 'Discover fruits, crops, plants and farming.',
+    description: 'Plant, pick and care for the animals.',
     model: '/models/spelltune_GreenFarm.glb',
     color: '#16A56B',
     emoji: '🌱',
-    activities: [
-      {
-        title: 'African Fruits Adventure',
-        description:
-          'Identify African fruits, explore their colours and discover what is inside them.',
-        emoji: '🥭',
-      },
-      {
-        title: 'Fruit Counting Challenge',
-        description: 'Count and group different fruits.',
-        emoji: '🍉',
-      },
-      {
-        title: 'Fruit Colour Detective',
-        description: 'Match fruits with their colours and appearances.',
-        emoji: '🍊',
-      },
-      {
-        title: 'Where Do Fruits Grow?',
-        description: 'Discover how fruits grow on trees, vines and plants.',
-        emoji: '🌳',
-      },
-      {
-        title: 'Plant a Seed',
-        description: 'Learn how seeds grow into plants.',
-        emoji: '🌱',
-      },
-      {
-        title: 'Harvest Vegetables',
-        description: 'Discover vegetables grown on farms.',
-        emoji: '🥕',
-      },
-      {
-        title: 'From Farm to Food',
-        description:
-          'Connect crops such as cassava, maize and yam to the foods made from them.',
-        emoji: '🌾',
-      },
-    ],
+    activities: FARM_GAMES,
   },
   {
     id: 'story',
@@ -189,6 +146,9 @@ const destinations: Destination[] = [
   },
 ];
 
+/** Places without their own hall still list their games as cards; these ones are ready. */
+const isPlayable = ({ title }: Activity) => title === 'Animal Match' || title === 'Nature Explorer';
+
 function ModelLoading() {
   const { active } = useProgress();
   return active ? (
@@ -226,21 +186,7 @@ export default function App() {
   }
 
   function startActivity(activity: Activity) {
-    const isFruitAdventure =
-      active?.id === 'farm' &&
-      activity.title === 'African Fruits Adventure';
-
-    const isAnimalMatch = active?.id === 'safari' && activity.title === 'Animal Match';
-    const isNatureExplorer = active?.id === 'safari' && activity.title === 'Nature Explorer';
-    const isFruitCounting = active?.id === 'farm' && activity.title === 'Fruit Counting Challenge';
-    const isFruitColour = active?.id === 'farm' && activity.title === 'Fruit Colour Detective';
-    const isFruitGrowth = active?.id === 'farm' && activity.title === 'Where Do Fruits Grow?';
-    const isPlantASeed = active?.id === 'farm' && activity.title === 'Plant a Seed';
-    const isHarvestVegetables = active?.id === 'farm' && activity.title === 'Harvest Vegetables';
-
-    if (isFruitAdventure || isAnimalMatch || isNatureExplorer || isFruitCounting || isFruitColour || isFruitGrowth || isPlantASeed || isHarvestVegetables) {
-      setPlayingActivity(activity);
-    }
+    if (isPlayable(activity)) setPlayingActivity(activity);
   }
 
   const exitGame = useCallback(() => {
@@ -250,6 +196,8 @@ export default function App() {
   }, []);
 
   const playingStall = active?.id === 'market' ? [...STALLS, ...OLD_GAMES].find((stall) => stall.title === playingActivity?.title) : undefined;
+
+  const playingFarm = active?.id === 'farm' ? FARM_GAMES.find((game) => game.title === playingActivity?.title) : undefined;
 
   return (
     <>
@@ -316,24 +264,12 @@ export default function App() {
               <SchoolLesson room={ROOMS.find((room) => room.title === playingActivity.title)!.id} onExit={exitGame} />
             ) : playingStall ? (
               <MarketLesson stall={playingStall.id} onExit={exitGame} />
+            ) : playingFarm ? (
+              <FarmLesson game={playingFarm.id} onExit={exitGame} />
             ) : playingActivity.title === 'Animal Match' ? (
               <AnimalMatch onExit={exitGame} />
-            ) : playingActivity.title === 'Nature Explorer' ? (
-              <NatureExplorer onExit={exitGame} />
-            ) : playingActivity.title === 'Fruit Colour Detective' ? (
-              <FruitColourDetective onExit={exitGame} />
-            ) : playingActivity.title === 'Fruit Counting Challenge' ? (
-              <FruitCountingChallenge onExit={exitGame} />
-            ) : playingActivity.title === 'Where Do Fruits Grow?' ? (
-              <WhereDoFruitsGrow onExit={exitGame} />
-            ) : playingActivity.title === 'Plant a Seed' ? (
-              <PlantASeed onExit={exitGame} />
-            ) : playingActivity.title === 'Harvest Vegetables' ? (
-              <HarvestVegetables onExit={exitGame} />
             ) : (
-              <Suspense fallback={null}>
-                <PhaserGame />
-              </Suspense>
+              <NatureExplorer onExit={exitGame} />
             )}
           </div>
         </section>
@@ -372,7 +308,11 @@ export default function App() {
         />
       )}
 
-      {active && active.id !== 'knowledge' && active.id !== 'market' && !playingActivity && (
+      {active?.id === 'farm' && !playingActivity && (
+        <FarmHall onOpen={(id) => setPlayingActivity(FARM_GAMES.find((game) => game.id === id)!)} />
+      )}
+
+      {active && !['knowledge', 'market', 'farm'].includes(active.id) && !playingActivity && (
         <section className="activity-section">
           <div className="activity-heading">
             <div>
@@ -389,10 +329,7 @@ export default function App() {
 
           <div className="activity-grid">
             {active.activities.map((activity) => {
-              const playable =
-                (active.id === 'farm' &&
-                  (activity.title === 'African Fruits Adventure' || activity.title === 'Fruit Counting Challenge' || activity.title === 'Fruit Colour Detective' || activity.title === 'Where Do Fruits Grow?' || activity.title === 'Plant a Seed' || activity.title === 'Harvest Vegetables')) ||
-                (active.id === 'safari' && (activity.title === 'Animal Match' || activity.title === 'Nature Explorer'));
+              const playable = isPlayable(activity);
 
               return (
                 <button
@@ -428,28 +365,12 @@ export default function App() {
 
             <p>{selectedActivity.description}</p>
 
-            {(active.id === 'farm' &&
-              (selectedActivity.title === 'African Fruits Adventure' || selectedActivity.title === 'Fruit Counting Challenge' || selectedActivity.title === 'Fruit Colour Detective' || selectedActivity.title === 'Where Do Fruits Grow?' || selectedActivity.title === 'Plant a Seed' || selectedActivity.title === 'Harvest Vegetables')) ||
-            (active.id === 'safari' && (selectedActivity.title === 'Animal Match' || selectedActivity.title === 'Nature Explorer')) ? (
+            {isPlayable(selectedActivity) ? (
               <button
                 className="explore-button"
                 onClick={() => startActivity(selectedActivity)}
               >
-                {selectedActivity.title === 'Animal Match'
-                                  ? 'Start Animal Match'
-                                  : selectedActivity.title === 'Nature Explorer'
-                                    ? 'Explore Nature'
-                                    : selectedActivity.title === 'Fruit Counting Challenge'
-                                      ? 'Start Counting'
-                                      : selectedActivity.title === 'Fruit Colour Detective'
-                                        ? 'Find Fruit Colours'
-                                        : selectedActivity.title === 'Where Do Fruits Grow?'
-                                          ? 'Explore Fruit Plants'
-                                          : selectedActivity.title === 'Plant a Seed'
-                                            ? 'Start Planting'
-                                            : selectedActivity.title === 'Harvest Vegetables'
-                                              ? 'Start Harvesting'
-                                              : 'Play Adventure'}
+                {selectedActivity.title === 'Animal Match' ? 'Start Animal Match' : 'Explore Nature'}
               </button>
             ) : (
               <small>We're still building this one. Come back soon!</small>

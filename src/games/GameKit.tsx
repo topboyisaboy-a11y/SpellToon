@@ -9,16 +9,6 @@ export function IslandArt({ children }: { children: ReactNode }) {
   );
 }
 
-export function FruitPicture({ fruit }: { fruit: { emoji: string; name: string; localName: string } }) {
-  return (
-    <>
-      <span className="game-emoji" aria-hidden="true">{fruit.emoji}</span>
-      <strong>{fruit.name}</strong>
-      <small>{fruit.localName}</small>
-    </>
-  );
-}
-
 export function GameProgress({ label, value, score }: { label: string; value: number; score?: number }) {
   return (
     <div className="game-progress">

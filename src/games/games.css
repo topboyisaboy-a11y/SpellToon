@@ -526,12 +526,6 @@
   padding-bottom: 240px;
 }
 
-/* ---- African Fruits Adventure, drawn by Phaser ---- */
-.phaser-game {
-  height: 100%;
-  overflow: hidden;
-}
-
 @media (hover: hover) {
   .game-option:hover:not(:disabled, .is-selected),
   .game-tile:hover:not([aria-pressed='true']) {

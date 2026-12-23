@@ -22,6 +22,12 @@ Used in Market Square, in `public/assets/market`:
 | cassava.webp | Daniel Dan | images.unsplash.com/photo-1757283961570-682154747d9c |
 | jollof.webp | Keesha's Kitchen | images.unsplash.com/photo-1664992960082-0ea299a9c53e |
 
+## Drawings
+
+The animals, tools and vegetables saved as `.webp` in `public/assets/farm` come from
+[Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT licence).
+The `.svg` pictures in that folder were drawn for SPELLTUNE.
+
 ## Voice
 
 Aunty Ada's clips in `public/assets/audio/school` are a computer voice (Kokoro, Apache 2.0),
