@@ -14,6 +14,14 @@ Used in Knowledge Village, in `public/assets/school`:
 | lagos.jpg | Malik Buraimoh | images.unsplash.com/photo-1765475467677-579353b25ce0 |
 | durbar.jpg | Torben Gettermann | images.unsplash.com/photo-1668246153111-07549350eda7 |
 
+Used in Market Square, in `public/assets/market`:
+
+| File | Photographer | Photo |
+| --- | --- | --- |
+| akara.webp | Samuel Agyeman-Duah | images.unsplash.com/photo-1647162264554-5f60af27f052 |
+| cassava.webp | Daniel Dan | images.unsplash.com/photo-1757283961570-682154747d9c |
+| jollof.webp | Keesha's Kitchen | images.unsplash.com/photo-1664992960082-0ea299a9c53e |
+
 ## Voice
 
 Aunty Ada's clips in `public/assets/audio/school` are a computer voice (Kokoro, Apache 2.0),

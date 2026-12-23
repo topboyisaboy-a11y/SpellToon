@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { buzz, chime } from '../engine/ehaan/shell/audio/feedback';
+import { useLater, useOpening } from './hooks';
+import type { StepActions } from './Lesson';
 import Trace from './Trace';
 import {
   COUNT_AGAIN, EXPERIMENTS, FLAG, FLAG_DONE, FLAG_HINT, GUESSED, NEED_MORE, NOT_THAT, PATH_DONE, SURPRISE, TOO_MANY,
@@ -8,15 +10,8 @@ import {
 } from './content';
 import type { Fact, Letter, Step } from './content';
 
-export interface StepProps<K extends Step['kind']> {
+export interface StepProps<K extends Step['kind']> extends StepActions {
   step: Extract<Step, { kind: K }>;
-  done: boolean;
-  /** Aunty Ada says this, and it shows in her speech bubble. */
-  tell: (...lines: string[]) => void;
-  /** Says something quickly without changing the bubble. */
-  voice: (...lines: string[]) => void;
-  /** The step is finished; the Next button appears. */
-  win: (...lines: string[]) => void;
 }
 
 const photo = (name: string) => `${import.meta.env.BASE_URL}assets/school/${name}.jpg`;
@@ -24,21 +19,6 @@ const Picture = ({ of }: { of: string }) => (of.endsWith('.svg')
   ? <img className="drawing" src={`${import.meta.env.BASE_URL}assets/school/${of}`} alt="" />
   : of);
 const delay = (i: number) => ({ '--i': i }) as CSSProperties;
-
-function useOpening(tell: (...lines: string[]) => void, ...lines: string[]) {
-  const opening = useRef({ tell, lines });
-  useEffect(() => opening.current.tell(...opening.current.lines), []);
-}
-
-/** Runs something later, unless the child has already moved on. */
-function useLater() {
-  const timers = useRef<number[]>([]);
-  useEffect(() => {
-    const list = timers.current;
-    return () => list.forEach(clearTimeout);
-  }, []);
-  return (run: () => void, ms: number) => timers.current.push(window.setTimeout(run, ms));
-}
 
 /* ---- ABC ---- */
 export function PathStep({ step, done, tell, win }: StepProps<'path'>) {
@@ -82,13 +62,13 @@ export function LetterStep({ step, done, tell, win }: StepProps<'letter'>) {
   );
 }
 
-function Choices({ choices, done, onRight, onWrong }: {
+export function Choices({ choices, done, onRight, onWrong }: {
   choices: Fact['choices']; done: boolean; onRight: () => void; onWrong: () => void;
 }) {
   const [order] = useState(() => [...choices].sort(() => Math.random() - 0.5));
   const [ruledOut, setRuledOut] = useState<string[]>([]);
   return (
-    <div className={`picks${order.every((c) => !c.photo && !c.emoji) ? ' is-text' : ''}`}>
+    <div className={`picks${order.every((c) => !c.photo && !c.emoji && !c.image) ? ' is-text' : ''}`}>
       {order.map((choice, i) => {
         const right = choice.label === choices[0].label;
         const out = ruledOut.includes(choice.label);
@@ -108,6 +88,7 @@ function Choices({ choices, done, onRight, onWrong }: {
             }}
           >
             {choice.photo && <img src={photo(choice.photo)} alt="" />}
+            {choice.image && <img className="pick-item" src={choice.image} alt="" />}
             {choice.emoji && <span className="room-emoji"><Picture of={choice.emoji} /></span>}
             <span>{choice.label}</span>
           </button>

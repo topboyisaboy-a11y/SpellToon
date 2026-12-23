@@ -127,7 +127,7 @@ export const EXPERIMENTS: Experiment[] = [
 export interface Fact {
   photo: string; title: string; fact: string; ask: string;
   /** The first choice is the right one; they are shuffled when shown. */
-  choices: { label: string; emoji?: string; photo?: string }[];
+  choices: { label: string; emoji?: string; photo?: string; /** a cut-out picture, by its address */ image?: string }[];
 }
 const place = (label: string, photo: string) => ({ label, photo });
 const DANFO = place('Danfo', 'danfo');

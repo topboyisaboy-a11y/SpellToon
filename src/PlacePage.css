@@ -191,8 +191,7 @@
   gap: 14px;
 }
 
-.activity-card,
-.market-clothes-feature {
+.activity-card {
   border: 3px solid var(--ink);
   border-radius: 22px;
   background: #fff;
@@ -218,8 +217,7 @@
   margin-bottom: 4px;
 }
 
-.activity-emoji,
-.market-clothes-feature-icon {
+.activity-emoji {
   display: grid;
   flex: none;
   place-items: center;
@@ -231,13 +229,11 @@
   line-height: 1;
 }
 
-.activity-card strong,
-.market-clothes-feature strong {
+.activity-card strong {
   font: 800 19px/1.15 'Baloo 2', 'Nunito', sans-serif;
 }
 
-.activity-description,
-.market-clothes-feature-copy > span {
+.activity-description {
   color: #3f5f75;
   font-size: 14.5px;
   font-weight: 700;
@@ -252,8 +248,7 @@
   font: 800 14px/1.1 'Baloo 2', 'Nunito', sans-serif;
 }
 
-.is-playable .activity-status,
-.market-clothes-feature .activity-status {
+.is-playable .activity-status {
   background: #11804f;
   color: #fff;
 }
@@ -269,40 +264,20 @@
   background: #ffffff99;
 }
 
-.activity-card:active,
-.market-clothes-feature:active {
+.activity-card:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--ink);
 }
 
-.activity-card.activity-selected,
-.market-clothes-feature.activity-selected {
+.activity-card.activity-selected {
   border-color: var(--ink);
   background: color-mix(in srgb, var(--c) 26%, #fff);
 }
 
 @media (hover: hover) {
-  .activity-card:hover,
-  .market-clothes-feature:hover {
+  .activity-card:hover {
     background: color-mix(in srgb, var(--c) 14%, #fff);
   }
-}
-
-.market-clothes-feature {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  margin-bottom: 14px;
-  padding: 14px;
-}
-
-.market-clothes-feature-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
 }
 
 /* the chosen activity, with its start button always in reach */
@@ -463,15 +438,13 @@
     border-radius: 18px;
   }
 
-  .activity-emoji,
-  .market-clothes-feature-icon {
+  .activity-emoji {
     width: 44px;
     height: 44px;
     font-size: 25px;
   }
 
-  .activity-card strong,
-  .market-clothes-feature strong {
+  .activity-card strong {
     font-size: 17px;
   }
 
@@ -494,13 +467,6 @@
 
   .activity-detail .explore-button {
     width: 100%;
-  }
-
-  .market-clothes-feature {
-    gap: 10px;
-    margin-bottom: 10px;
-    padding: 11px;
-    border-radius: 18px;
   }
 
   .is-place .bottom-bar {

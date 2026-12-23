@@ -28,6 +28,8 @@ import PlantASeed from './games/PlantASeed';
 import HarvestVegetables from './games/HarvestVegetables';
 import { SchoolHall, SchoolLesson } from './school/School';
 import { ROOMS } from './school/content';
+import { MarketHall, MarketLesson } from './market/Market';
+import { STALLS } from './market/content';
 import './App.css';
 import './PlacePage.css';
 import './games/games.css';
@@ -62,17 +64,12 @@ const destinations: Destination[] = [
   {
     id: 'market',
     name: 'Market Square',
-    description:
-      'Discover Nigerian meals, soups, swallows, ingredients, fish and meat.',
+    description: 'Shop, measure and cook, just like at a real market.',
     model: '/models/spelltune_MarketSquare.glb',
     color: '#F47745',
     emoji: '🛍️',
     activities: [
-      {
-        title: 'African Traditional Clothes',
-        description: 'Explore Yoruba, Igbo and Hausa clothing, fabrics and accessories.',
-        emoji: '🧵',
-      },
+      ...STALLS,
       {
         title: 'Nigerian Food Explorer',
         description: 'Recognise popular Nigerian foods, soups and swallows.',
@@ -287,26 +284,6 @@ export default function App() {
       active?.id === 'farm' &&
       activity.title === 'African Fruits Adventure';
 
-    const isFoodTest =
-      active?.id === 'market' &&
-      activity.title === 'The Big Nigerian Food Test';
-
-    const isSoupMatch =
-      active?.id === 'market' &&
-      activity.title === 'Soup and Swallow Match';
-    const isSnacks =
-      active?.id === 'market' &&
-      activity.title === 'Nigerian Snacks & Bakery';
-    const isClothes =
-      active?.id === 'market' &&
-      activity.title === 'African Traditional Clothes';
-    const isFoodExplorer =
-      active?.id === 'market' &&
-      activity.title === 'Nigerian Food Explorer';
-    const isFoodOrigins = active?.id === 'market' && activity.title === 'Food Origins';
-    const isFishMeat = active?.id === 'market' && activity.title === 'Fish and Meat Discovery';
-    const isBreakfast = active?.id === 'market' && activity.title === 'Breakfast Explorer';
-    const isLittleChef = active?.id === 'market' && activity.title === 'Little Chef';
     const isAnimalMatch = active?.id === 'safari' && activity.title === 'Animal Match';
     const isNatureExplorer = active?.id === 'safari' && activity.title === 'Nature Explorer';
     const isFruitCounting = active?.id === 'farm' && activity.title === 'Fruit Counting Challenge';
@@ -315,7 +292,7 @@ export default function App() {
     const isPlantASeed = active?.id === 'farm' && activity.title === 'Plant a Seed';
     const isHarvestVegetables = active?.id === 'farm' && activity.title === 'Harvest Vegetables';
 
-    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins || isFishMeat || isBreakfast || isLittleChef || isAnimalMatch || isNatureExplorer || isFruitCounting || isFruitColour || isFruitGrowth || isPlantASeed || isHarvestVegetables) {
+    if (isFruitAdventure || isAnimalMatch || isNatureExplorer || isFruitCounting || isFruitColour || isFruitGrowth || isPlantASeed || isHarvestVegetables) {
       setPlayingActivity(activity);
     }
   }
@@ -325,6 +302,8 @@ export default function App() {
     setSelectedActivity(null);
     setStars(readStars());
   }, []);
+
+  const playingStall = active?.id === 'market' ? STALLS.find((stall) => stall.title === playingActivity?.title) : undefined;
 
   return (
     <>
@@ -389,13 +368,15 @@ export default function App() {
           <div className="game-stage-inner">
             {active.id === 'knowledge' ? (
               <SchoolLesson room={ROOMS.find((room) => room.title === playingActivity.title)!.id} onExit={exitGame} />
+            ) : playingStall && playingStall.id !== 'cloth' ? (
+              <MarketLesson stall={playingStall.id} onExit={exitGame} />
             ) : playingActivity.title === 'The Big Nigerian Food Test' ? (
               <FoodTest onExit={exitGame} />
             ) : playingActivity.title === 'Soup and Swallow Match' ? (
               <SoupSwallowMatch onExit={exitGame} />
             ) : playingActivity.title === 'Nigerian Snacks & Bakery' ? (
               <NigerianSnacksBakery onExit={exitGame} />
-            ) : playingActivity.title === 'African Traditional Clothes' ? (
+            ) : playingStall?.id === 'cloth' ? (
               <AfricanTraditionalClothes onExit={exitGame} />
             ) : playingActivity.title === 'Nigerian Food Explorer' ? (
               <NigerianFoodExplorer />
@@ -457,7 +438,14 @@ export default function App() {
         <SchoolHall onOpen={(id) => setPlayingActivity(ROOMS.find((room) => room.id === id)!)} />
       )}
 
-      {active && active.id !== 'knowledge' && !playingActivity && (
+      {active?.id === 'market' && !playingActivity && (
+        <MarketHall
+          games={active.activities.slice(STALLS.length)}
+          onOpen={(title) => setPlayingActivity(active.activities.find((item) => item.title === title)!)}
+        />
+      )}
+
+      {active && active.id !== 'knowledge' && active.id !== 'market' && !playingActivity && (
         <section className="activity-section">
           <div className="activity-heading">
             <div>
@@ -472,42 +460,12 @@ export default function App() {
             </span>
           </div>
 
-          {active.id === 'market' && (
-            <button
-              type="button"
-              aria-pressed={selectedActivity?.title === 'African Traditional Clothes'}
-              className={`market-clothes-feature ${selectedActivity?.title === 'African Traditional Clothes' ? 'activity-selected' : ''}`}
-              onClick={() =>
-                setSelectedActivity(
-                  active.activities.find((item) => item.title === 'African Traditional Clothes') ?? null
-                )
-              }
-            >
-              <span className="market-clothes-feature-icon">🧵</span>
-              <span className="market-clothes-feature-copy">
-                <strong>African Traditional Clothes</strong>
-                <span>Explore Yoruba, Igbo and Hausa outfits, fabrics and accessories.</span>
-                </span>
-              <span className="activity-status">Play</span>
-            </button>
-          )}
-
           <div className="activity-grid">
-            {active.activities.filter((activity) => !(active.id === 'market' && activity.title === 'African Traditional Clothes')).map((activity) => {
+            {active.activities.map((activity) => {
               const playable =
                 (active.id === 'farm' &&
                   (activity.title === 'African Fruits Adventure' || activity.title === 'Fruit Counting Challenge' || activity.title === 'Fruit Colour Detective' || activity.title === 'Where Do Fruits Grow?' || activity.title === 'Plant a Seed' || activity.title === 'Harvest Vegetables')) ||
-                (active.id === 'safari' && (activity.title === 'Animal Match' || activity.title === 'Nature Explorer')) ||
-                (active.id === 'market' &&
-                  (activity.title === 'The Big Nigerian Food Test' ||
-                    activity.title === 'Soup and Swallow Match' ||
-                    activity.title === 'Nigerian Snacks & Bakery' ||
-                    activity.title === 'African Traditional Clothes' ||
-                    activity.title === 'Nigerian Food Explorer' ||
-                    activity.title === 'Food Origins' ||
-                    activity.title === 'Fish and Meat Discovery' ||
-                    activity.title === 'Breakfast Explorer' ||
-                    activity.title === 'Little Chef'));
+                (active.id === 'safari' && (activity.title === 'Animal Match' || activity.title === 'Nature Explorer'));
 
               return (
                 <button
@@ -545,40 +503,12 @@ export default function App() {
 
             {(active.id === 'farm' &&
               (selectedActivity.title === 'African Fruits Adventure' || selectedActivity.title === 'Fruit Counting Challenge' || selectedActivity.title === 'Fruit Colour Detective' || selectedActivity.title === 'Where Do Fruits Grow?' || selectedActivity.title === 'Plant a Seed' || selectedActivity.title === 'Harvest Vegetables')) ||
-            (active.id === 'safari' && (selectedActivity.title === 'Animal Match' || selectedActivity.title === 'Nature Explorer')) ||
-            (active.id === 'market' &&
-              (selectedActivity.title === 'The Big Nigerian Food Test' ||
-                selectedActivity.title === 'Soup and Swallow Match' ||
-                selectedActivity.title === 'Nigerian Snacks & Bakery' ||
-                selectedActivity.title === 'African Traditional Clothes' ||
-                selectedActivity.title === 'Nigerian Food Explorer' ||
-                selectedActivity.title === 'Food Origins' ||
-                selectedActivity.title === 'Fish and Meat Discovery' ||
-                selectedActivity.title === 'Breakfast Explorer' ||
-                selectedActivity.title === 'Little Chef')) ? (
+            (active.id === 'safari' && (selectedActivity.title === 'Animal Match' || selectedActivity.title === 'Nature Explorer')) ? (
               <button
                 className="explore-button"
                 onClick={() => startActivity(selectedActivity)}
               >
-                {selectedActivity.title === 'The Big Nigerian Food Test'
-                  ? 'Start Food Test'
-                  : selectedActivity.title === 'Soup and Swallow Match'
-                    ? 'Start Matching Game'
-                    : selectedActivity.title === 'Nigerian Snacks & Bakery'
-                      ? 'Visit the Bakery'
-                      : selectedActivity.title === 'African Traditional Clothes'
-                        ? 'Explore Clothing'
-                        : selectedActivity.title === 'Nigerian Food Explorer'
-                          ? 'Explore Nigerian Food'
-                          : selectedActivity.title === 'Food Origins'
-                          ? 'Discover Food Origins'
-                          : selectedActivity.title === 'Fish and Meat Discovery'
-                            ? 'Discover Fish & Meat'
-                            : selectedActivity.title === 'Breakfast Explorer'
-                              ? 'Explore Breakfast'
-                              : selectedActivity.title === 'Little Chef'
-                                ? 'Start Cooking'
-                                : selectedActivity.title === 'Animal Match'
+                {selectedActivity.title === 'Animal Match'
                                   ? 'Start Animal Match'
                                   : selectedActivity.title === 'Nature Explorer'
                                     ? 'Explore Nature'

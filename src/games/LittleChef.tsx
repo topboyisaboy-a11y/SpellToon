@@ -26,7 +26,7 @@ const RECIPES: Recipe[] = [
     name: 'Jollof Rice',
     image: '/assets/market-square/ingredients/crops-and-staples/rice-sack.png',
     description: 'Gather the ingredients for a colourful rice dish.',
-    ingredients: ['Rice', 'Tomatoes', 'Pepper', 'Onion', 'Palm oil'],
+    ingredients: ['Rice', 'Tomatoes', 'Pepper', 'Onion', 'Groundnut oil'],
     extras: ['Beans', 'Yam', 'Banana'],
     steps: ['Wash the rice.', 'Prepare a tomato, pepper and onion mixture.', 'Combine the rice with the prepared sauce.', 'Ask a grown-up to cook it until the rice is tender.'],
     fact: 'Jollof rice is a much-loved West African dish. Families have their own ways of seasoning and preparing it.',
