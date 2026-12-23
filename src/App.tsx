@@ -12,6 +12,7 @@ import FoodOrigins from './games/FoodOrigins';
 import FishMeatDiscovery from './games/FishMeatDiscovery';
 import BreakfastExplorer from './games/BreakfastExplorer';
 import LittleChef from './games/LittleChef';
+import AnimalMatch from './games/AnimalMatch';
 import './App.css';
 
 type Activity = {
@@ -369,8 +370,9 @@ export default function App() {
     const isFishMeat = active?.id === 'market' && activity.title === 'Fish and Meat Discovery';
     const isBreakfast = active?.id === 'market' && activity.title === 'Breakfast Explorer';
     const isLittleChef = active?.id === 'market' && activity.title === 'Little Chef';
+    const isAnimalMatch = active?.id === 'safari' && activity.title === 'Animal Match';
 
-    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins || isFishMeat || isBreakfast || isLittleChef) {
+    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins || isFishMeat || isBreakfast || isLittleChef || isAnimalMatch) {
       setPlayingActivity(activity);
     }
   }
@@ -486,6 +488,8 @@ export default function App() {
               <BreakfastExplorer onExit={exitGame} />
             ) : playingActivity.title === 'Little Chef' ? (
               <LittleChef onExit={exitGame} />
+            ) : playingActivity.title === 'Animal Match' ? (
+              <AnimalMatch onExit={exitGame} />
             ) : (
               <PhaserGame onExit={exitGame} />
             )}
@@ -554,6 +558,7 @@ export default function App() {
               const playable =
                 (active.id === 'farm' &&
                   activity.title === 'African Fruits Adventure') ||
+                (active.id === 'safari' && activity.title === 'Animal Match') ||
                 (active.id === 'market' &&
                   (activity.title === 'The Big Nigerian Food Test' ||
                     activity.title === 'Soup and Swallow Match' ||
@@ -613,6 +618,7 @@ export default function App() {
 
                 {(active.id === 'farm' &&
                   selectedActivity.title === 'African Fruits Adventure') ||
+                (active.id === 'safari' && selectedActivity.title === 'Animal Match') ||
                 (active.id === 'market' &&
                   (selectedActivity.title === 'The Big Nigerian Food Test' ||
                     selectedActivity.title === 'Soup and Swallow Match' ||
@@ -645,7 +651,9 @@ export default function App() {
                                   ? 'Explore Breakfast →'
                                   : selectedActivity.title === 'Little Chef'
                                     ? 'Start Cooking →'
-                                    : 'Play Adventure →'}
+                                    : selectedActivity.title === 'Animal Match'
+                                      ? 'Start Animal Match →'
+                                      : 'Play Adventure →'}
                   </button>
                 ) : selectedActivity.comingSoon ? (
                   <small>
