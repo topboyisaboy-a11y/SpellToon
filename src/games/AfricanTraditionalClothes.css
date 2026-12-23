@@ -492,3 +492,53 @@
     height: 235px;
   }
 }
+
+/* Persistent navigation footer, rendered outside the question card */
+.clothes-game {
+  min-height: 100%;
+  padding-bottom: 132px !important;
+}
+.clothes-content {
+  padding-bottom: 24px;
+}
+.clothes-question {
+  padding-bottom: 32px;
+}
+.clothes-question-navigation {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  transform: translateX(-50%) !important;
+  z-index: 100 !important;
+  width: min(650px, calc(100vw - 40px)) !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #eadfce;
+  border-radius: 18px;
+  background: rgba(255, 250, 242, .98);
+  box-shadow: 0 8px 28px rgba(73,54,46,.2);
+  backdrop-filter: blur(12px);
+}
+.clothes-question-navigation .clothes-primary {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  margin: 0;
+}
+.clothes-question-navigation .clothes-check-button:disabled {
+  background: #e8e2d8 !important;
+  color: #66594d !important;
+}
+.clothes-question-navigation .clothes-next-button:disabled {
+  background: #e3e8f1 !important;
+  color: #52617a !important;
+}
+@media (max-width: 600px) {
+  .clothes-game { padding-bottom: 124px !important; }
+  .clothes-question-navigation { width: calc(100vw - 24px) !important; gap: 8px; padding: 9px; }
+  .clothes-question-navigation .clothes-primary { min-height: 54px; padding: 10px 7px; font-size: 13px; }
+}
