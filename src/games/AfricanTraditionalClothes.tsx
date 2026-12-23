@@ -198,14 +198,15 @@ const QUESTIONS: ClothingQuestion[] = [
 
 
 const CLOTHING_IMAGE_PATHS: Record<ClothingQuestion['illustration'], string> = {
-  agbada: '/assets/traditional-clothes/agbada.png',
-  iro: '/assets/traditional-clothes/iro-buba-gele.png',
-  'aso-oke': '/assets/traditional-clothes/aso-oke.png',
-  isiagu: '/assets/traditional-clothes/isiagu.png',
-  george: '/assets/traditional-clothes/george-wrapper.png',
-  'babban-riga': '/assets/traditional-clothes/babban-riga.png',
-  hula: '/assets/traditional-clothes/hula.png',
-  zani: '/assets/traditional-clothes/zani.png',
+  // These point to the ten individual crops made from the supplied reference sheet.
+  agbada: '/assets/traditional-clothes/individual/02-mens-red-outfit.png',
+  iro: '/assets/traditional-clothes/individual/06-womens-blue-outfit.png',
+  'aso-oke': '/assets/traditional-clothes/individual/01-mens-blue-outfit.png',
+  isiagu: '/assets/traditional-clothes/individual/03-mens-black-red-outfit.png',
+  george: '/assets/traditional-clothes/individual/07-womens-red-outfit.png',
+  'babban-riga': '/assets/traditional-clothes/individual/05-mens-cream-outfit.png',
+  hula: '/assets/traditional-clothes/individual/04-mens-blue-kaftan.png',
+  zani: '/assets/traditional-clothes/individual/10-womens-yellow-green-outfit.png',
 };
 
 function ClothingIllustration({ type }: { type: ClothingQuestion['illustration'] }) {
