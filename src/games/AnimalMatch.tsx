@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useGameSettings, type GameDifficulty } from '../settings/gameSettings';
+import { useGameSettings } from '../settings/gameSettings';
 import './AnimalMatch.css';
 
 type Animal = {
