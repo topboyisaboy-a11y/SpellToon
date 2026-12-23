@@ -562,7 +562,8 @@ export default function App() {
                     activity.title === 'Nigerian Food Explorer' ||
                     activity.title === 'Food Origins' ||
                     activity.title === 'Fish and Meat Discovery' ||
-                    activity.title === 'Breakfast Explorer'));
+                    activity.title === 'Breakfast Explorer' ||
+                    activity.title === 'Little Chef'));
 
               return (
                 <button
