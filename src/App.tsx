@@ -71,6 +71,11 @@ const destinations: Destination[] = [
     activities: [
       ...STALLS,
       {
+        title: 'African Traditional Clothes',
+        description: 'Discover the clothes people wear in Nigeria.',
+        emoji: '👗',
+      },
+      {
         title: 'Nigerian Food Explorer',
         description: 'Recognise popular Nigerian foods, soups and swallows.',
         emoji: '🍲',
@@ -368,7 +373,7 @@ export default function App() {
           <div className="game-stage-inner">
             {active.id === 'knowledge' ? (
               <SchoolLesson room={ROOMS.find((room) => room.title === playingActivity.title)!.id} onExit={exitGame} />
-            ) : playingStall && playingStall.id !== 'cloth' ? (
+            ) : playingStall ? (
               <MarketLesson stall={playingStall.id} onExit={exitGame} />
             ) : playingActivity.title === 'The Big Nigerian Food Test' ? (
               <FoodTest onExit={exitGame} />
@@ -376,7 +381,7 @@ export default function App() {
               <SoupSwallowMatch onExit={exitGame} />
             ) : playingActivity.title === 'Nigerian Snacks & Bakery' ? (
               <NigerianSnacksBakery onExit={exitGame} />
-            ) : playingStall?.id === 'cloth' ? (
+            ) : playingActivity.title === 'African Traditional Clothes' ? (
               <AfricanTraditionalClothes onExit={exitGame} />
             ) : playingActivity.title === 'Nigerian Food Explorer' ? (
               <NigerianFoodExplorer />

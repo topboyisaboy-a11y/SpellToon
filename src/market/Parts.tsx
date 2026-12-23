@@ -23,9 +23,10 @@ export const Go = ({ label, done, disabled, onClick }: { label: string; done: bo
 );
 
 type CarryProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'onDrop'> & {
-  /** Where it can be dropped, as a CSS selector inside the board. */
+  /** Where it can be dropped, as a CSS selector inside the board. There can be several places. */
   to: string;
-  onDrop: () => void;
+  /** Gives the place it was dropped on, or nothing when it was tapped. */
+  onDrop: (place?: HTMLElement) => void;
 };
 
 /** Something a child can drag to its place, or simply tap. */
@@ -47,9 +48,12 @@ export function Carry({ to, onDrop, className = '', ...rest }: CarryProps) {
     if (!dragged.current) return;
     // the click that follows a drag must not count as a tap as well
     window.setTimeout(() => { dragged.current = false; });
-    const place = e.currentTarget.closest('.room-board')?.querySelector(to)?.getBoundingClientRect();
-    if (e.type === 'pointerup' && place
-      && e.clientX >= place.left && e.clientX <= place.right && e.clientY >= place.top && e.clientY <= place.bottom) onDrop();
+    if (e.type !== 'pointerup') return;
+    const place = [...e.currentTarget.closest('.room-board')!.querySelectorAll<HTMLElement>(to)].find((spot) => {
+      const box = spot.getBoundingClientRect();
+      return e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+    });
+    if (place) onDrop(place);
   }
 
   return (

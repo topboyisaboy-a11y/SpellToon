@@ -1,5 +1,5 @@
-import { dishFor, shoppingList } from './content';
-import type { ItemId } from './content';
+import { dishFor, shoppingList, vegetables } from './content';
+import type { ItemId, StallId } from './content';
 
 // Today's shopping trip: which dish it is for, and what is in the basket. Kept on this device.
 const KEY = 'spelltune-market';
@@ -37,5 +37,8 @@ export function today() {
   const { number, basket } = readTrip();
   const dish = dishFor(number);
   const list = shoppingList(dish);
-  return { dish, list, basket, full: list.every((item) => basket.includes(item)) };
+  const have = (items: ItemId[]) => items.every((item) => basket.includes(item));
+  // the stall that glows, so that a child who cannot read the list still knows where to go
+  const next: StallId = !have(vegetables(dish)) ? 'veg' : !have(dish.shop) ? 'naira' : !have([dish.grain]) ? 'measure' : 'kitchen';
+  return { dish, list, basket, full: have(list), next };
 }

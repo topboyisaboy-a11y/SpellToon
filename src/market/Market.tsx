@@ -6,12 +6,15 @@ import Lesson from '../school/Lesson';
 import type { StepActions } from '../school/Lesson';
 import { readVisits, visitsTo } from '../school/progress';
 import { hush, say } from '../school/voice';
-import { FILL_BASKET, ITEMS, LETS_COOK, STALLS, TAKE_HOME, buildStall, welcome } from './content';
+import { FILL_BASKET, ITEMS, LETS_COOK, STALLS, TAKE_HOME, buildStall, vegetables, welcome } from './content';
 import type { MarketStep, StallId } from './content';
+import { DesignStep, DressStep, MirrorStep, SameStep } from './cloth';
 import { AskStep, MixStep, OrderStep, ServeStep, StirStep, WashStep } from './kitchen';
 import { FillStep, HowManyStep, JarsStep, ScaleStep } from './measuring';
+import { MissingStep, RecallStep } from './memory';
 import { ChangeStep, MatchStep, PayStep, PriceStep, TotalStep } from './money';
 import { Pic } from './Parts';
+import { CountStep, GatherStep, PatternStep, SortStep, StacksStep, TensStep } from './peppers';
 import { buy, nextTrip, today } from './trip';
 import './market.css';
 
@@ -21,7 +24,7 @@ interface Game { title: string; emoji: string }
 export function MarketHall({ games, onOpen }: { games: Game[]; onOpen: (title: string) => void }) {
   const level = useLevel();
   const [visits] = useState(readVisits);
-  const [{ dish, list, basket, full }] = useState(today);
+  const [{ dish, list, basket, full, next }] = useState(today);
   const [lines] = useState(() => (full ? [LETS_COOK] : basket.length ? [FILL_BASKET] : [welcome(dish), FILL_BASKET]));
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export function MarketHall({ games, onOpen }: { games: Game[]; onOpen: (title: s
           <button
             type="button"
             key={stall.id}
-            className={`stall${full && stall.id === 'kitchen' ? ' is-next' : ''}`}
+            className={`stall${stall.id === next ? ' is-next' : ''}`}
             style={{ '--stall': stall.color } as CSSProperties}
             onClick={() => onOpen(stall.title)}
           >
@@ -61,7 +64,7 @@ export function MarketHall({ games, onOpen }: { games: Game[]; onOpen: (title: s
           </button>
         ))}
       </div>
-      <h2 className="more-title">More food games</h2>
+      <h2 className="more-title">More market games</h2>
       <div className="more-games">
         {games.map((game) => (
           <button type="button" key={game.title} onClick={() => onOpen(game.title)}><span aria-hidden="true">{game.emoji}</span>{game.title}</button>
@@ -88,6 +91,18 @@ function renderStep(step: MarketStep, actions: StepActions) {
     case 'order': return <OrderStep {...actions} step={step} />;
     case 'ask': return <AskStep {...actions} step={step} />;
     case 'serve': return <ServeStep {...actions} step={step} />;
+    case 'sort': return <SortStep {...actions} step={step} />;
+    case 'gather': return <GatherStep {...actions} step={step} />;
+    case 'count': return <CountStep {...actions} step={step} />;
+    case 'tens': return <TensStep {...actions} step={step} />;
+    case 'stacks': return <StacksStep {...actions} step={step} />;
+    case 'pattern': return <PatternStep {...actions} step={step} />;
+    case 'same': return <SameStep {...actions} step={step} />;
+    case 'dress': return <DressStep {...actions} step={step} />;
+    case 'mirror': return <MirrorStep {...actions} step={step} />;
+    case 'design': return <DesignStep {...actions} step={step} />;
+    case 'recall': return <RecallStep {...actions} step={step} />;
+    case 'missing': return <MissingStep {...actions} step={step} />;
   }
 }
 
@@ -97,9 +112,10 @@ export function MarketLesson({ stall, onExit }: { stall: StallId; onExit: () => 
 
   function finish() {
     const { dish } = today();
-    if (stall === 'naira') buy(...dish.shop);
+    if (stall === 'veg') buy(...vegetables(dish));
+    else if (stall === 'naira') buy(...dish.shop);
     else if (stall === 'measure') buy(dish.grain);
-    else nextTrip();
+    else if (stall === 'kitchen') nextTrip();
   }
 
   return (
@@ -107,8 +123,8 @@ export function MarketLesson({ stall, onExit }: { stall: StallId; onExit: () => 
       id={stall}
       level={level}
       build={(visit) => {
-        const { dish, full } = today();
-        return buildStall(stall, level, visit, dish, full);
+        const { dish, basket } = today();
+        return buildStall(stall, level, visit, dish, basket);
       }}
       renderStep={renderStep}
       takeHome={TAKE_HOME[stall][level]}

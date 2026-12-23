@@ -2,27 +2,24 @@
 // Clips are looked up by their text, so after changing a sentence run tools/school-voice.py.
 import { NOT_THAT, Word, countSay, word } from '../school/content.ts';
 import type { Fact, Level } from '../school/content.ts';
+import { ITEMS, mixedUp, shuffle } from './goods.ts';
+import type { Card, ItemId } from './goods.ts';
+import { TAKE_HOME_MORE, buildMore, moreLines } from './more.ts';
+import type { MoreStallId, MoreStep } from './more.ts';
 
-export type StallId = 'naira' | 'measure' | 'kitchen';
+export type StallId = 'naira' | 'measure' | 'kitchen' | MoreStallId;
 
-export const STALLS: { id: StallId | 'cloth'; title: string; emoji: string; description: string; color: string }[] = [
+export const STALLS: { id: StallId; title: string; emoji: string; description: string; color: string }[] = [
+  { id: 'veg', title: 'Pepper and Tomato', emoji: '🍅', description: 'Sort and count the vegetables.', color: '#e8483f' },
   { id: 'naira', title: 'Naira Shop', emoji: '₦', description: 'Buy food and pay with naira.', color: '#16a56b' },
   { id: 'measure', title: 'Measuring Stall', emoji: '⚖️', description: 'Pour, fill and weigh.', color: '#37a6e6' },
   { id: 'kitchen', title: "Mama's Kitchen", emoji: '🍲', description: 'Cook what you bought.', color: '#f47745' },
-  { id: 'cloth', title: 'Cloth Stall', emoji: '🧵', description: 'Yoruba, Igbo and Hausa clothes.', color: '#9675d8' },
+  { id: 'cloth', title: 'Cloth Stall', emoji: '🧵', description: 'Patterns and dressing up.', color: '#9675d8' },
+  { id: 'list', title: 'Remember My List', emoji: '📝', description: 'A game for your memory.', color: '#f2b632' },
 ];
 
-/* ---- things in the market ---- */
-export type ItemId = keyof typeof ITEMS;
-export const ITEMS = {
-  tomatoes: 'tomatoes', peppers: 'peppers', onions: 'onions', leaves: 'green leaves', fish: 'fish',
-  'palm-oil': 'palm oil', 'groundnut-oil': 'groundnut oil',
-  rice: 'rice', beans: 'beans', garri: 'garri',
-  bananas: 'bananas', coconut: 'coconut', 'puff-puff': 'puff-puff', 'chin-chin': 'chin chin', 'meat-pie': 'meat pie',
-  yam: 'yam', ginger: 'ginger',
-};
-
-export interface Card { picture: string; label: string }
+export { ITEMS };
+export type { Card, ItemId };
 export interface Dish {
   name: string;
   /** Pictures of the finished meal. */
@@ -101,6 +98,8 @@ export const DISHES: Dish[] = [
   },
 ];
 export const dishFor = (trip: number) => DISHES[trip % DISHES.length];
+/** The things on the list that the vegetable stall sells. The Naira Shop sells the rest. */
+export const vegetables = (dish: Dish) => dish.shop.slice(0, 2).filter((item) => item !== 'palm-oil');
 export const shoppingList = (dish: Dish): ItemId[] => [...dish.shop, dish.grain];
 
 const TREATS: ItemId[] = ['puff-puff', 'bananas', 'chin-chin', 'meat-pie', 'coconut'];
@@ -120,18 +119,8 @@ export type MarketStep =
   | { kind: 'wash' }
   | { kind: 'mix'; dish: Dish; table: ItemId[]; named: boolean; brought: boolean }
   | { kind: 'stir'; dish: Dish }
-  | { kind: 'order'; say: string; cards: Card[]; done: string; start: number[] }
-  | { kind: 'ask'; ask: Ask }
-  | { kind: 'serve'; dish: Dish };
-
-function shuffle<T>(items: T[]): T[] {
-  const list = [...items];
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
-}
+  | { kind: 'serve'; dish: Dish }
+  | MoreStep;
 
 const HUNDREDS = (n: number): NoteValue[] => Array(n).fill(1);
 
@@ -146,11 +135,16 @@ export const WEIGH: { heavy: Card; light: Card; why: string }[] = [
   { heavy: { picture: 'coconut.webp', label: 'Coconut' }, light: { picture: 'leaves.webp', label: 'Green leaves' }, why: 'The coconut goes down. It is heavier.' },
 ];
 
-export function buildStall(stall: StallId, level: Level, visit: number, dish: Dish, haveAll: boolean): MarketStep[] {
+export function buildStall(stall: StallId, level: Level, visit: number, dish: Dish, basket: ItemId[]): MarketStep[] {
+  if (stall === 'veg' || stall === 'cloth' || stall === 'list') return buildMore(stall, level, visit);
   const { grain } = dish;
-  const treat = (n: number) => TREATS[(visit * 2 + n) % TREATS.length];
   if (stall === 'naira') {
-    const [a, b, c] = dish.shop;
+    // what the vegetable stall already sold is not bought again: a treat takes its place
+    const needed = dish.shop.filter((item) => !basket.includes(item));
+    const treats = TREATS.map((_, n) => TREATS[(visit * 2 + n) % TREATS.length]);
+    const goods = [...(needed.length ? needed : dish.shop), ...treats];
+    const [a, b, c] = goods;
+    const treat = (n: number) => goods[3 + n];
     const p = PRICES[visit % PRICES.length];
     const pay = (item: ItemId, price: number, slots = false): MarketStep => (
       { kind: 'pay', item, price, slots, purse: HUNDREDS(slots ? price : price + 2) });
@@ -191,7 +185,7 @@ export function buildStall(stall: StallId, level: Level, visit: number, dish: Di
     ];
   }
   const wrong = TREATS.slice(0, level === 0 ? 1 : 3);
-  const mix: MarketStep = { kind: 'mix', dish, table: shuffle([...dish.mix, ...wrong]), named: level < 2, brought: !haveAll };
+  const mix: MarketStep = { kind: 'mix', dish, table: shuffle([...dish.mix, ...wrong]), named: level < 2, brought: !shoppingList(dish).every((item) => basket.includes(item)) };
   const order = (o: Dish['order'], count = 4): MarketStep => ({ kind: 'order', ...o, start: mixedUp(count) });
   return [
     ...(level === 0 ? [{ kind: 'wash' } as MarketStep] : []),
@@ -200,12 +194,6 @@ export function buildStall(stall: StallId, level: Level, visit: number, dish: Di
     ...(level === 2 ? [order(dish.journey), { kind: 'ask', ask: dish.asks[1] } as MarketStep] : []),
     { kind: 'serve', dish },
   ];
-}
-
-/** Card places in a mixed order, never already right. */
-function mixedUp(count: number): number[] {
-  const order = shuffle(Array.from({ length: count }, (_, i) => i));
-  return order.every((n, i) => n === i) ? order.reverse() : order;
 }
 
 /* ---- what Aunty Ada says ---- */
@@ -258,6 +246,7 @@ export const serveSay = 'The food is ready. Tap the lid!';
 export const served = (dish: Dish) => `We made ${dish.name}!`;
 
 export const TAKE_HOME: Record<StallId, [string, string, string]> = {
+  ...TAKE_HOME_MORE,
   naira: ['Ask a grown-up to show you a naira note.', 'Next time you go shopping, find a price and read it.', 'Help someone at home count the change.'],
   measure: ['Fill a cup with water, then pour it out.', 'Count how many cups of water fill a bowl.', 'Hold two things at home. Which one is heavier?'],
   kitchen: ['Help someone wash the vegetables.', 'Ask someone at home how they cook your favourite food.', 'Ask someone at home where your food comes from.'],
@@ -265,6 +254,7 @@ export const TAKE_HOME: Record<StallId, [string, string, string]> = {
 
 export function allLines(): string[] {
   const lines = new Set<string>([
+    ...moreLines(),
     FILL_BASKET, LETS_COOK, SAME_NOTE, TOO_LITTLE, TOO_MUCH, TOTAL, TOTAL_HINT, GIVE_CHANGE, POUR_MORE, POUR_LESS, HOW_MANY, HOW_MANY_NOW,
     HEAVIER, WASH, WASH_DONE, BROUGHT, NOT_IN_THIS, NOT_YET, NOT_THAT, serveSay, stirSay('pot'), stirSay('bowl'),
     ...Object.values(JARS).flatMap((j) => [j.say, j.done]), ...WEIGH.map((w) => w.why), ...Object.values(TAKE_HOME).flat(),
@@ -277,7 +267,7 @@ export function allLines(): string[] {
     for (const dish of DISHES) {
       for (const level of [0, 1, 2] as Level[]) {
         for (const stall of ['naira', 'measure'] as StallId[]) {
-          for (const s of buildStall(stall, level, visit, dish, true)) {
+          for (const s of [...buildStall(stall, level, visit, dish, []), ...buildStall(stall, level, visit, dish, vegetables(dish))]) {
             if (s.kind === 'match') [buySay(s.item), paid(s.note)].forEach((l) => lines.add(l));
             if (s.kind === 'pay') [buySay(s.item), priceSay(s.price), paid(s.price)].forEach((l) => lines.add(l));
             if (s.kind === 'price') lines.add(findPrice(s.cost)).add(paid(s.cost));
