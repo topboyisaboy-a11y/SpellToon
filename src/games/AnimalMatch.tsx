@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGameSettings } from '../settings/gameSettings';
-import './AnimalMatch.css';
+import { GameResult, QuizBoard } from './GameKit';
 
 type Animal = {
   name: string;
@@ -61,46 +61,44 @@ export default function AnimalMatch({ onExit }: AnimalMatchProps) {
     setIndex(0); setChoice(''); setChecked(false); setScore(0); setComplete(false);
   }
 
+  if (complete) {
+    return (
+      <GameResult
+        emoji="🏆"
+        title="Safari Explorer!"
+        score={score}
+        total={ANIMALS.length}
+        againLabel="Explore again"
+        onAgain={restart}
+        exitLabel="Back to Safari Land"
+        onExit={onExit}
+      >
+        <p>You met eight amazing African animals and learned about their homes.</p>
+      </GameResult>
+    );
+  }
+
   return (
-    <div className="animal-match">
-      <div className="animal-match-top">
-        <button onClick={onExit}>← Back to Safari Land</button>
-        <span>⭐ {score}</span>
-      </div>
-      {complete ? (
-        <div className="animal-match-result">
-          <div className="animal-match-big-emoji">🏆</div>
-          <p className="animal-match-eyebrow">SAFARI LAND ADVENTURE</p>
-          <h1>Safari Explorer!</h1>
-          <strong className="animal-match-score">{score} / {ANIMALS.length}</strong>
-          <p>You met eight amazing African animals and learned about their homes.</p>
-          <button className="animal-match-primary" onClick={restart}>Explore Again ↻</button>
-          <button className="animal-match-secondary" onClick={onExit}>Return to Safari Land</button>
-        </div>
-      ) : (
-        <>
-          <div className="animal-match-progress-label"><span>ANIMAL {index + 1} OF {ANIMALS.length}</span><span>{Math.round(((index + 1) / ANIMALS.length) * 100)}%</span></div>
-          <div className="animal-match-progress"><div style={{ width: `${((index + 1) / ANIMALS.length) * 100}%` }} /></div>
-          <div className="animal-match-card">
-            <p className="animal-match-eyebrow">WHO AM I?</p>
-            <div className="animal-match-illustration" role="img" aria-label={animal.name}>{animal.emoji}</div>
-            <h1>Can you name this animal?</h1>
-            <p className="animal-match-clue">{difficulty === 'beginner' ? 'Look at the animal and choose its name.' : animal.clue}</p>
-            <div className="animal-match-options">
-              {options.map((option) => (
-                <button key={option} disabled={checked} className={`animal-match-option ${choice === option ? 'is-selected' : ''} ${checked && option === animal.name ? 'is-correct' : ''} ${checked && choice === option && choice !== animal.name ? 'is-wrong' : ''}`} onClick={() => setChoice(option)}>
-                  {option}{checked && option === animal.name ? ' ✓' : checked && choice === option ? ' ✕' : ''}
-                </button>
-              ))}
-            </div>
-            {checked && <div className="animal-match-fact"><strong>{choice === animal.name ? '🎉 You got it!' : `🌟 This is a ${animal.name}!`}</strong><p>{animal.fact}</p><span>🏡 Habitat: {animal.habitat}</span></div>}
-            <div className="animal-match-actions">
-              <button className="animal-match-primary" onClick={checkAnswer} disabled={!choice || checked}>Check Answer</button>
-              <button className="animal-match-primary" onClick={nextAnimal} disabled={!checked}>{index === ANIMALS.length - 1 ? 'Finish Safari →' : 'Next Animal →'}</button>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
+    <QuizBoard
+      noun="Animal"
+      index={index}
+      total={ANIMALS.length}
+      score={score}
+      art={<span className="game-emoji" role="img" aria-label={checked ? animal.name : 'Mystery animal'}>{animal.emoji}</span>}
+      title="Can you name this animal?"
+      prompt={difficulty === 'beginner' ? 'Look at the animal and choose its name.' : animal.clue}
+      options={options}
+      selected={choice ? [choice] : []}
+      correct={[animal.name]}
+      checked={checked}
+      onChoose={setChoice}
+      onCheck={checkAnswer}
+      onNext={nextAnimal}
+      nextLabel={index === ANIMALS.length - 1 ? 'Finish safari' : 'Next animal'}
+      feedbackTitle={choice === animal.name ? '🎉 You got it!' : `🌟 This is a ${animal.name}!`}
+    >
+      <p>{animal.fact}</p>
+      <p>🏡 Home: {animal.habitat}</p>
+    </QuizBoard>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FRUITS, type Fruit } from '../engine/ehaan/games/fruits/fruitData';
 import { useGameSettings, type GameDifficulty } from '../settings/gameSettings';
-import './FruitColourDetective.css';
+import { FruitPicture, GameResult, QuizBoard } from './GameKit';
 
 type FruitRound = {
   fruit: Fruit;
@@ -83,7 +83,6 @@ export default function FruitColourDetective({ onExit }: FruitColourDetectivePro
     setComplete(false);
   }
 
-  const progress = complete ? 100 : ((round + 1) / ROUND_COUNT) * 100;
   const swatch = (colour: string) => {
     const key = colour.toLowerCase();
     if (key.includes('reddish')) return '#a64b32';
@@ -102,73 +101,44 @@ export default function FruitColourDetective({ onExit }: FruitColourDetectivePro
     return '#b7b7b7';
   };
 
+  if (complete) {
+    return (
+      <GameResult
+        emoji={score === ROUND_COUNT ? '🏆' : '🎨'}
+        title="Colour Detective complete!"
+        score={score}
+        total={ROUND_COUNT}
+        againLabel="Play again"
+        onAgain={restart}
+        exitLabel="Back to Green Farm"
+        onExit={onExit}
+      >
+        <p>{score === ROUND_COUNT ? 'Brilliant detective work! You spotted every colour.' : 'Great exploring! You learned more about fruit colours.'}</p>
+      </GameResult>
+    );
+  }
+
   return (
-    <div className="fruit-colour-game">
-      <div className="fruit-colour-top">
-        <button type="button" onClick={onExit}>← Back to Green Farm</button>
-        <span>⭐ {score}</span>
-      </div>
-
-      {complete ? (
-        <section className="fruit-colour-result">
-          <div className="fruit-colour-result-icon">{score === ROUND_COUNT ? '🏆' : '🎨'}</div>
-          <p className="fruit-colour-eyebrow">GREEN FARM ADVENTURE</p>
-          <h1>Colour Detective complete!</h1>
-          <strong className="fruit-colour-final-score">{score} / {ROUND_COUNT}</strong>
-          <p>{score === ROUND_COUNT ? 'Brilliant detective work! You spotted every colour.' : 'Great exploring! You learned more about fruit colours.'}</p>
-          <button className="fruit-colour-primary" type="button" onClick={restart}>Play Again ↻</button>
-          <button className="fruit-colour-secondary" type="button" onClick={onExit}>Return to Green Farm</button>
-        </section>
-      ) : (
-        <>
-          <div className="fruit-colour-progress-label">
-            <span>ROUND {round + 1} OF {ROUND_COUNT}</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
-          <div className="fruit-colour-progress"><div style={{ width: progress + '%' }} /></div>
-
-          <section className="fruit-colour-card">
-            <p className="fruit-colour-eyebrow">FRUIT COLOUR DETECTIVE</p>
-            <h1>What colour is the {current.part} of this fruit?</h1>
-            <p className="fruit-colour-instruction">Look at the fruit, then choose a colour.</p>
-
-            <div className="fruit-colour-fruit">
-              <span aria-hidden="true">{current.fruit.emoji}</span>
-              <strong>{current.fruit.name}</strong>
-              <small>{current.fruit.localName}</small>
-            </div>
-
-            <div className="fruit-colour-options">
-              {current.options.map((colour) => (
-                <button
-                  type="button"
-                  key={colour}
-                  disabled={checked}
-                  className={`fruit-colour-option ${selected === colour ? 'is-selected' : ''} ${checked && colour === current.answer ? 'is-correct' : ''} ${checked && selected === colour && selected !== current.answer ? 'is-wrong' : ''}`}
-                  onClick={() => setSelected(colour)}
-                >
-                  <span className="fruit-colour-swatch" style={{ backgroundColor: swatch(colour) }} />
-                  {colour}
-                  {checked && colour === current.answer ? ' ✓' : checked && selected === colour ? ' ✕' : ''}
-                </button>
-              ))}
-            </div>
-
-            {checked && (
-              <div className={`fruit-colour-feedback ${selected === current.answer ? 'feedback-correct' : 'feedback-try-again'}`}>
-                <strong>{selected === current.answer ? '🎉 You found the colour!' : `🌱 The answer is ${current.answer}.`}</strong>
-                <p>{current.fruit.name}: outside — {current.fruit.outsideColor}; inside — {current.fruit.insideColor}.</p>
-                <p>{current.fruit.fact}</p>
-              </div>
-            )}
-
-            <div className="fruit-colour-actions">
-              <button className="fruit-colour-primary" type="button" onClick={checkAnswer} disabled={!selected || checked}>Check Answer</button>
-              <button className="fruit-colour-primary" type="button" onClick={nextRound} disabled={!checked}>{round === ROUND_COUNT - 1 ? 'Finish Adventure →' : 'Next Fruit →'}</button>
-            </div>
-          </section>
-        </>
-      )}
-    </div>
+    <QuizBoard
+      noun="Fruit"
+      index={round}
+      total={ROUND_COUNT}
+      score={score}
+      art={<FruitPicture fruit={current.fruit} />}
+      title={`What colour is the ${current.part} of this fruit?`}
+      optionArt={(colour) => <span className="game-swatch" style={{ backgroundColor: swatch(colour) }} />}
+      options={current.options}
+      selected={selected ? [selected] : []}
+      correct={[current.answer]}
+      checked={checked}
+      onChoose={setSelected}
+      onCheck={checkAnswer}
+      onNext={nextRound}
+      nextLabel={round === ROUND_COUNT - 1 ? 'Finish' : 'Next fruit'}
+      feedbackTitle={selected === current.answer ? '🎉 You found the colour!' : `🌱 The answer is ${current.answer}.`}
+    >
+      <p>Outside: {current.fruit.outsideColor}. Inside: {current.fruit.insideColor}.</p>
+      <p>{current.fruit.fact}</p>
+    </QuizBoard>
   );
 }

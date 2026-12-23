@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FRUITS } from '../engine/ehaan/games/fruits/fruitData';
 import { useGameSettings, type GameDifficulty } from '../settings/gameSettings';
-import './FruitCountingChallenge.css';
+import { GameResult, QuizBoard } from './GameKit';
 
 type FruitRound = {
   emoji: string;
@@ -76,73 +76,50 @@ export default function FruitCountingChallenge({ onExit }: FruitCountingChalleng
     setComplete(false);
   }
 
-  const progress = complete ? 100 : ((round + 1) / ROUND_COUNT) * 100;
+
+  if (complete) {
+    return (
+      <GameResult
+        emoji={score === ROUND_COUNT ? '🏆' : '🍉'}
+        title="Fruit Counting complete!"
+        score={score}
+        total={ROUND_COUNT}
+        againLabel="Play again"
+        onAgain={restart}
+        exitLabel="Back to Green Farm"
+        onExit={onExit}
+      >
+        <p>{score === ROUND_COUNT ? 'Amazing counting! You got every answer right.' : 'Well done! Every round is a chance to practise counting.'}</p>
+      </GameResult>
+    );
+  }
 
   return (
-    <div className="fruit-count-game">
-      <div className="fruit-count-top">
-        <button type="button" onClick={onExit}>← Back to Green Farm</button>
-        <span>⭐ {score}</span>
-      </div>
-
-      {complete ? (
-        <section className="fruit-count-result">
-          <div className="fruit-count-result-icon">{score === ROUND_COUNT ? '🏆' : '🍉'}</div>
-          <p className="fruit-count-eyebrow">GREEN FARM ADVENTURE</p>
-          <h1>Fruit Counting complete!</h1>
-          <strong className="fruit-count-final-score">{score} / {ROUND_COUNT}</strong>
-          <p>{score === ROUND_COUNT ? 'Amazing counting! You got every answer right.' : 'Well done! Every round is a chance to practise counting.'}</p>
-          <button className="fruit-count-primary" type="button" onClick={restart}>Play Again ↻</button>
-          <button className="fruit-count-secondary" type="button" onClick={onExit}>Return to Green Farm</button>
-        </section>
-      ) : (
-        <>
-          <div className="fruit-count-progress-label">
-            <span>ROUND {round + 1} OF {ROUND_COUNT}</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
-          <div className="fruit-count-progress"><div style={{ width: progress + '%' }} /></div>
-
-          <section className="fruit-count-card">
-            <p className="fruit-count-eyebrow">COUNT THE FRUIT</p>
-            <h1>How many {current.name.toLowerCase()} can you see?</h1>
-            <p className="fruit-count-instruction">Look carefully. Count each fruit one time.</p>
-
-            <div className="fruit-count-fruits" aria-label={current.count + ' ' + current.name + ' fruits'}>
-              {Array.from({ length: current.count }, (_, index) => (
-                <span className="fruit-count-fruit" key={index} aria-hidden="true">{current.emoji}</span>
-              ))}
-            </div>
-
-            <div className="fruit-count-options" aria-label="Choose the number">
-              {current.options.map((number) => (
-                <button
-                  type="button"
-                  key={number}
-                  disabled={checked}
-                  className={`fruit-count-option ${selected === number ? 'is-selected' : ''} ${checked && number === current.count ? 'is-correct' : ''} ${checked && selected === number && selected !== current.count ? 'is-wrong' : ''}`}
-                  onClick={() => setSelected(number)}
-                >
-                  {number}
-                  {checked && number === current.count ? ' ✓' : checked && selected === number ? ' ✕' : ''}
-                </button>
-              ))}
-            </div>
-
-            {checked && (
-              <div className={`fruit-count-feedback ${selected === current.count ? 'feedback-correct' : 'feedback-try-again'}`}>
-                <strong>{selected === current.count ? '🎉 That’s right!' : `🌱 There are ${current.count} fruits.`}</strong>
-                <p>{current.name} is one of the fruits you can discover in Nigeria and across Africa.</p>
-              </div>
-            )}
-
-            <div className="fruit-count-actions">
-              <button className="fruit-count-primary" type="button" onClick={checkAnswer} disabled={selected === null || checked}>Check Answer</button>
-              <button className="fruit-count-primary" type="button" onClick={nextRound} disabled={!checked}>{round === ROUND_COUNT - 1 ? 'Finish Adventure →' : 'Next Round →'}</button>
-            </div>
-          </section>
-        </>
-      )}
-    </div>
+    <QuizBoard
+      noun="Round"
+      index={round}
+      total={ROUND_COUNT}
+      score={score}
+      art={
+        <div className="game-count" role="img" aria-label={`Some ${current.name} fruits to count`}>
+          {Array.from({ length: current.count }, (_, index) => (
+            <span key={index}>{current.emoji}</span>
+          ))}
+        </div>
+      }
+      title="How many fruits can you see?"
+      prompt="Look carefully. Count each fruit one time."
+      options={current.options.map(String)}
+      selected={selected === null ? [] : [String(selected)]}
+      correct={[String(current.count)]}
+      checked={checked}
+      onChoose={(number) => setSelected(Number(number))}
+      onCheck={checkAnswer}
+      onNext={nextRound}
+      nextLabel={round === ROUND_COUNT - 1 ? 'Finish' : 'Next round'}
+      feedbackTitle={selected === current.count ? '🎉 That’s right!' : `🌱 There are ${current.count} fruits.`}
+    >
+      <p>{current.name} is one of the fruits you can discover in Nigeria and across Africa.</p>
+    </QuizBoard>
   );
 }

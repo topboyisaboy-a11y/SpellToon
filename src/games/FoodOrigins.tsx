@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useGameSettings, DIFFICULTY_LEVELS } from '../settings/gameSettings';
-import './FoodOrigins.css';
+import { useGameSettings } from '../settings/gameSettings';
 
 type Origin = {
   id: string;
@@ -53,65 +52,53 @@ const ORIGINS: Origin[] = [
   },
 ];
 
-interface FoodOriginsProps { onExit: () => void; }
-
-export default function FoodOrigins({ onExit }: FoodOriginsProps) {
+export default function FoodOrigins() {
   const difficulty = useGameSettings((state) => state.difficulty);
   const [selected, setSelected] = useState<string | null>(null);
   const [showJourney, setShowJourney] = useState(false);
   const active = ORIGINS.find((item) => item.id === selected) ?? null;
 
   return (
-    <main className="food-origins">
-      <header className="food-origins-top">
-        <button onClick={onExit} className="food-origins-back">← Back to Market Square</button>
-        <span>🌱 {DIFFICULTY_LEVELS[difficulty].label}</span>
-      </header>
-      <section className="food-origins-hero">
-        <span aria-hidden="true">🌾</span>
-        <div>
-          <p>GREEN FARM MEETS MARKET SQUARE</p>
-          <h1>Where Does Our Food Come From?</h1>
-          <div>Discover how crops become some of our favourite Nigerian foods.</div>
-        </div>
-      </section>
-      <p className="food-origins-instruction">Choose a crop to explore the foods it can become.</p>
-      <section className="food-origins-crops">
+    <div className="explorer">
+      <p className="game-intro">Crops grow on farms, and people turn them into food. Tap a crop to see what it can become.</p>
+
+      <section className="game-tiles" aria-label="Crops">
         {ORIGINS.map((origin) => (
-          <button key={origin.id} className={selected === origin.id ? 'origin-crop origin-crop-active' : 'origin-crop'} onClick={() => { setSelected(origin.id); setShowJourney(false); }} aria-pressed={selected === origin.id}>
+          <button type="button" key={origin.id} className="game-tile" aria-pressed={selected === origin.id} onClick={() => { setSelected(origin.id); setShowJourney(false); }}>
             <img src={origin.cropImage} alt={origin.cropAlt} />
             <strong>{origin.crop}</strong>
-            <span>Explore crop →</span>
           </button>
         ))}
       </section>
+
       {active && (
-        <section className="origin-discovery" aria-live="polite">
-          <div className="origin-discovery-heading">
-            <div><p>FROM THE FARM</p><h2>{active.crop} can become…</h2></div>
-            <button onClick={() => setSelected(null)}>Close ×</button>
-          </div>
-          <div className="origin-foods">
-            {active.foods.map((food) => (
-              <article className="origin-food" key={food.name}>
-                <img src={food.image} alt={food.name} />
-                <h3>{food.name}</h3>
-                {difficulty !== 'beginner' && <p>{food.fact}</p>}
-              </article>
-            ))}
-          </div>
-          {difficulty === 'challenge' && (
-            <div className="origin-journey">
-              <button onClick={() => setShowJourney((value) => !value)} aria-expanded={showJourney}>
-                {showJourney ? 'Hide the food journey' : 'Show the food journey'} {showJourney ? '↑' : '↓'}
-              </button>
-              {showJourney && <ol>{active.journey.map((step) => <li key={step}>{step}</li>)}</ol>}
+        <section className="game-detail" aria-live="polite">
+          <div>
+            <h2>{active.crop} can become…</h2>
+            <div className="game-foods">
+              {active.foods.map((food) => (
+                <figure key={food.name}>
+                  <img src={food.image} alt="" />
+                  <figcaption>
+                    <strong>{food.name}</strong>
+                    {difficulty !== 'beginner' && <p>{food.fact}</p>}
+                  </figcaption>
+                </figure>
+              ))}
             </div>
-          )}
-          <p className="origin-clue">💡 {active.clue}</p>
+            {difficulty === 'challenge' && (
+              <>
+                <button type="button" className="game-button is-quiet" onClick={() => setShowJourney((value) => !value)} aria-expanded={showJourney}>
+                  {showJourney ? 'Hide the food journey' : 'Show the food journey'}
+                </button>
+                {showJourney && <ol>{active.journey.map((step) => <li key={step}>{step}</li>)}</ol>}
+              </>
+            )}
+            <p>💡 {active.clue}</p>
+          </div>
+          <button type="button" className="close-button" aria-label="Close" onClick={() => setSelected(null)}>×</button>
         </section>
       )}
-      <footer>🌻 Crops grow on farms. People turn them into foods we enjoy!</footer>
-    </main>
+    </div>
   );
 }

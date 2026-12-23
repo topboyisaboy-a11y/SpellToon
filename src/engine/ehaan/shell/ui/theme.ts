@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 
 // Shared design tokens and drawing helpers for all game scenes.
 
-export const FONT = 'Fredoka, "Baloo 2", "Trebuchet MS", system-ui, sans-serif';
+export const FONT = '"Baloo 2", Fredoka, "Trebuchet MS", system-ui, sans-serif';
 export const BG_HEX = '#fff7ed';
 export const BG_NUM = 0xfff7ed;
 
@@ -16,6 +16,9 @@ export const PALETTE = {
   sky:    { color: 0x56b4e9, tint: 0xdaf0fc },
 } as const;
 
+// The island look: ink outlines on white tiles, floating in the sea.
+export const INK       = '#0e3b5c';
+export const INK_NUM   = 0x0e3b5c;
 export const TEXT_DARK = '#6b4f3a';
 export const ACCENT    = '#e8590c';
 

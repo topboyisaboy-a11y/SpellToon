@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useGameSettings, DIFFICULTY_LEVELS } from '../settings/gameSettings';
-import './FishMeatDiscovery.css';
+import { useGameSettings } from '../settings/gameSettings';
 
 type FoodGroup = 'all' | 'fish' | 'meat';
 type DiscoveryItem = {
@@ -63,9 +62,7 @@ const FILTERS: { id: FoodGroup; label: string; emoji: string }[] = [
   { id: 'meat', label: 'Meat & Poultry', emoji: '🍗' },
 ];
 
-interface FishMeatDiscoveryProps { onExit: () => void; }
-
-export default function FishMeatDiscovery({ onExit }: FishMeatDiscoveryProps) {
+export default function FishMeatDiscovery() {
   const difficulty = useGameSettings((state) => state.difficulty);
   const [group, setGroup] = useState<FoodGroup>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -80,66 +77,46 @@ export default function FishMeatDiscovery({ onExit }: FishMeatDiscoveryProps) {
   };
 
   return (
-    <main className="fish-meat-discovery">
-      <header className="fmd-header">
-        <button className="fmd-back" onClick={onExit}>← Back to Market Square</button>
-        <span className="fmd-level">⭐ {DIFFICULTY_LEVELS[difficulty].label}</span>
-      </header>
+    <div className="explorer">
+      <p className="game-intro">Tap a picture to discover fish, meat and poultry.</p>
 
-      <section className="fmd-hero">
-        <span aria-hidden="true">🐟</span>
-        <div>
-          <p className="fmd-eyebrow">MARKET SQUARE DISCOVERY</p>
-          <h1>Fish & Meat Discovery</h1>
-          <p>Explore foods from fish, farm animals and poultry. Tap a picture to learn more.</p>
-        </div>
-      </section>
-
-      <nav className="fmd-filters" aria-label="Filter foods">
+      <nav className="game-tabs" aria-label="Filter foods">
         {FILTERS.map((filter) => (
-          <button key={filter.id} className={group === filter.id ? 'fmd-filter fmd-filter-active' : 'fmd-filter'} onClick={() => selectGroup(filter.id)} aria-pressed={group === filter.id}>
+          <button type="button" key={filter.id} aria-pressed={group === filter.id} onClick={() => selectGroup(filter.id)}>
             <span aria-hidden="true">{filter.emoji}</span> {filter.label}
           </button>
         ))}
       </nav>
 
-      <p className="fmd-count">Choose a food to discover more · {visibleItems.length} pictures</p>
-
-      <section className="fmd-grid" aria-label="Fish and meat foods">
+      <section className="game-tiles" aria-label="Fish and meat foods">
         {visibleItems.map((item) => (
-          <button key={item.id} className={selectedId === item.id ? 'fmd-card fmd-card-selected' : 'fmd-card'} onClick={() => { setSelectedId(item.id); setShowClue(false); }} aria-pressed={selectedId === item.id}>
-            <span className="fmd-image"><img src={item.image} alt={item.alt} loading="lazy" /></span>
+          <button type="button" key={item.id} className="game-tile" aria-pressed={selectedId === item.id} onClick={() => { setSelectedId(item.id); setShowClue(false); }}>
+            <img src={item.image} alt="" loading="lazy" />
             <strong>{item.name}</strong>
-            <span className="fmd-type">{item.group === 'fish' ? 'FISH' : 'MEAT & POULTRY'}</span>
+            <span>{item.group === 'fish' ? 'Fish' : 'Meat and poultry'}</span>
           </button>
         ))}
       </section>
 
       {selected && (
-        <section className="fmd-detail" aria-live="polite">
+        <section className="game-detail" aria-live="polite">
           <img src={selected.image} alt={selected.alt} />
-          <div className="fmd-detail-copy">
-            <p className="fmd-eyebrow">LET'S LEARN</p>
+          <div>
             <h2>{selected.name}</h2>
             <p>{selected.simple}</p>
             {difficulty !== 'beginner' && <p>{selected.detail}</p>}
             {difficulty === 'challenge' && (
-              <div className="fmd-clue-area">
-                <button onClick={() => setShowClue((value) => !value)} aria-expanded={showClue}>
-                  {showClue ? 'Hide my clue' : 'Show me a clue'} {showClue ? '↑' : '↓'}
+              <>
+                <button type="button" className="game-button is-quiet" onClick={() => setShowClue((value) => !value)} aria-expanded={showClue}>
+                  {showClue ? 'Hide my clue' : 'Show me a clue'}
                 </button>
-                {showClue && <p className="fmd-clue">💡 {selected.clue}</p>}
-              </div>
+                {showClue && <p>💡 {selected.clue}</p>}
+              </>
             )}
-            <button className="fmd-close" onClick={() => setSelectedId(null)}>Back to all pictures</button>
           </div>
+          <button type="button" className="close-button" aria-label="Close" onClick={() => setSelectedId(null)}>×</button>
         </section>
       )}
-
-      <footer className="fmd-footer">
-        <span>🌟 Every food has a story!</span>
-        <span>{DIFFICULTY_LEVELS[difficulty].description}</span>
-      </footer>
-    </main>
+    </div>
   );
 }

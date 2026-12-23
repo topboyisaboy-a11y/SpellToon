@@ -1,0 +1,867 @@
+/* Every game shares this look: the picture sits on its own little sand island in
+   the sea, answers are toy tiles, and one big button moves things along.
+   The page frame (sea, header, --ink and --c) comes from PlacePage.css. */
+.world.is-game {
+  grid-template: 'top' auto 'stage' minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+/* ---- header: the game's name sits between the brand and the way back ---- */
+.is-game .world-heading {
+  grid-area: top;
+  place-self: center;
+  padding: 0;
+  pointer-events: none;
+}
+
+.is-game .world-heading h1 {
+  font-size: 30px;
+}
+
+.game-stage {
+  grid-area: stage;
+  min-height: 0;
+  padding: 4px 28px max(22px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.game-stage-inner {
+  height: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.game-stage h2 {
+  margin: 0;
+  font: 800 clamp(26px, 3.1vw, 40px)/1.12 'Baloo 2', 'Nunito', sans-serif;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.quiz-ask h2,
+.game-result h2 {
+  color: #fff;
+  -webkit-text-stroke: 7px var(--ink);
+  paint-order: stroke fill;
+}
+
+.game-stage p {
+  margin: 0;
+}
+
+/* ---- quiz: picture on the left, question on the right ---- */
+.quiz {
+  height: 100%;
+  display: grid;
+  grid-template:
+    'bar bar' auto
+    'tabs tabs' auto
+    'art ask' minmax(0, 1fr)
+    'art dock' auto / minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 32px;
+}
+
+.game-progress {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.game-progress-track {
+  flex: 1;
+  height: 18px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.game-progress-track > div {
+  height: 100%;
+  border-radius: 999px;
+  background: #ffc933;
+  transition: width 0.4s ease-out;
+}
+
+.game-art {
+  grid-area: art;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+
+.game-island {
+  position: relative;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(80cqw, 88cqh);
+  height: min(70cqw, 77cqh);
+  border-radius: 52% 48% 55% 45% / 50% 54% 46% 50%;
+  background: #ffe9b8;
+  /* foam, then two bands of shallow water, as on the map */
+  box-shadow:
+    0 0 0 2cqmin #fff,
+    0 0 0 5cqmin #a9f3ee,
+    0 0 0 8.5cqmin #7fe3ea;
+  color: var(--ink);
+}
+
+.game-island img {
+  width: auto;
+  height: auto;
+  max-width: 80%;
+  max-height: 88%;
+  /* some photos have a white background, which this melts into the sand */
+  mix-blend-mode: multiply;
+}
+
+.game-emoji {
+  font-size: 50cqmin;
+  line-height: 1.15;
+}
+
+.game-island strong {
+  font: 800 max(18px, 9cqmin)/1.1 'Baloo 2', 'Nunito', sans-serif;
+}
+
+.game-island small {
+  font-size: max(14px, 6cqmin);
+  font-weight: 700;
+}
+
+.game-sun {
+  position: absolute;
+  top: 9%;
+  right: 17%;
+  font-size: 17cqmin;
+  line-height: 1;
+}
+
+.game-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqmin 4cqmin;
+  max-width: 84%;
+  font-size: 23cqmin;
+  line-height: 1.1;
+}
+
+.quiz-ask {
+  grid-area: ask;
+  display: grid;
+  align-content: safe center;
+  gap: 8px;
+  min-height: 0;
+  padding: 10px 4px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.quiz-prompt,
+.game-intro {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.quiz-hint {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.game-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.game-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 10px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font: 800 19px/1.2 'Baloo 2', 'Nunito', sans-serif;
+  cursor: pointer;
+}
+
+/* an odd one out gets the whole row */
+.game-option:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.game-option.is-selected {
+  background: #ffd84d;
+}
+
+.game-option:disabled {
+  cursor: default;
+}
+
+/* once checked, the answer stands out and the rest step back */
+.game-option:disabled:not(.is-correct, .is-wrong) {
+  background: #ffffffa6;
+  box-shadow: none;
+}
+
+.game-option.is-correct {
+  background: #11804f;
+  color: #fff;
+}
+
+.game-option.is-wrong {
+  background: #ffd2c9;
+}
+
+.game-swatch {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+.game-step {
+  padding: 18px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: #fff;
+  color: var(--ink);
+  font: 800 23px/1.3 'Baloo 2', 'Nunito', sans-serif;
+}
+
+/* ---- the dock: what you learned, and the button that moves on ---- */
+.game-dock {
+  grid-area: dock;
+  padding: 0 4px 6px;
+}
+
+.game-feedback {
+  max-height: 34dvh;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  overflow-y: auto;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: #fff3cf;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.game-feedback.is-right {
+  background: #dcf7e4;
+}
+
+.game-feedback strong {
+  font: 800 20px/1.2 'Baloo 2', 'Nunito', sans-serif;
+}
+
+.game-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.game-button {
+  flex: 1;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: #11804f;
+  box-shadow: 0 4px 0 var(--ink);
+  color: #fff;
+  font: 800 21px/1.1 'Baloo 2', 'Nunito', sans-serif;
+  cursor: pointer;
+}
+
+.game-button.is-quiet {
+  flex: none;
+  background: #fff;
+  color: var(--ink);
+}
+
+.game-button:disabled {
+  border-color: #0e3b5c80;
+  background: #ffffff8c;
+  box-shadow: none;
+  color: #0e3b5cb3;
+  cursor: default;
+}
+
+.game-option:active:not(:disabled),
+.game-button:active:not(:disabled),
+.game-tile:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* ---- the end of a game ---- */
+.game-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 10px;
+  min-height: 100%;
+}
+
+.game-result .game-art {
+  flex: none;
+  width: min(340px, 74vw);
+  height: min(270px, 38dvh);
+  margin-bottom: 8px;
+}
+
+.game-score {
+  color: var(--ink);
+  font: 800 28px/1.2 'Baloo 2', 'Nunito', sans-serif;
+}
+
+.game-result-text {
+  display: grid;
+  gap: 12px;
+  max-width: 46ch;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.game-growth {
+  font-size: 32px;
+}
+
+.game-result .game-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.game-result .game-button {
+  flex: none;
+}
+
+/* ---- games where you pick a picture to learn about it ---- */
+.explorer {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.game-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.quiz .game-tabs {
+  grid-area: tabs;
+  padding-top: 10px;
+}
+
+.game-tabs button {
+  min-height: 46px;
+  padding: 0 16px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: 800 17px/1 'Baloo 2', 'Nunito', sans-serif;
+  cursor: pointer;
+}
+
+.game-tabs button[aria-pressed='true'] {
+  background: #ffd84d;
+}
+
+.game-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 230px));
+  justify-content: center;
+  gap: 16px;
+  padding-bottom: 8px;
+}
+
+.game-tiles.is-wide {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 320px));
+}
+
+.game-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 12px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.game-tile img {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.game-tile strong {
+  font: 800 20px/1.15 'Baloo 2', 'Nunito', sans-serif;
+}
+
+.game-tile span {
+  color: #3f5f75;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.game-tile[aria-pressed='true'] {
+  background: #ffe68a;
+}
+
+.game-detail {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(760px, 100% - 28px);
+  max-height: 62dvh;
+  margin: 0 auto;
+  padding: 16px 60px 18px 18px;
+  overflow-y: auto;
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--ink);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.game-detail > div {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+
+.game-detail > img {
+  flex: none;
+  width: 170px;
+  height: 150px;
+  object-fit: contain;
+}
+
+.game-detail h2 {
+  color: var(--ink);
+  font-size: 27px;
+}
+
+.game-detail .close-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.game-detail ol {
+  margin: 0;
+  padding-left: 24px;
+}
+
+.game-foods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.game-foods figure {
+  width: 130px;
+  margin: 0;
+  text-align: center;
+}
+
+.game-foods img {
+  width: 100%;
+  height: 90px;
+  object-fit: contain;
+}
+
+/* room to scroll the last pictures clear of the panel */
+.explorer:has(.game-detail) {
+  padding-bottom: 240px;
+}
+
+/* ---- African Fruits Adventure, drawn by Phaser ---- */
+.phaser-game {
+  height: 100%;
+  overflow: hidden;
+}
+
+@media (hover: hover) {
+  .game-option:hover:not(:disabled, .is-selected),
+  .game-tile:hover:not([aria-pressed='true']) {
+    background: color-mix(in srgb, var(--c) 16%, #fff);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quiz .game-island {
+    animation: game-arrive 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  @keyframes game-arrive {
+    from {
+      transform: scale(0.8);
+    }
+  }
+}
+
+/* ---- phones and upright tablets: stacked ---- */
+@media (max-width: 899px), (orientation: portrait) {
+  .quiz {
+    grid-template:
+      'bar' auto
+      'tabs' auto
+      'art' 34dvh
+      'ask' minmax(0, 1fr)
+      'dock' auto / minmax(0, 1fr);
+  }
+
+  .quiz-ask {
+    align-content: safe start;
+  }
+}
+
+@media (max-width: 650px), (max-height: 500px) {
+  .is-game .brand,
+  .is-game .back-rest {
+    display: none;
+  }
+
+  .is-game .topbar {
+    justify-content: flex-end;
+  }
+
+  .is-game .world-heading {
+    justify-self: start;
+    max-width: calc(100% - 100px);
+    padding-left: 14px;
+    text-align: left;
+  }
+
+  .is-game .world-heading h1 {
+    font-size: 21px;
+    line-height: 1.05;
+    -webkit-text-stroke-width: 5px;
+  }
+
+  .game-stage {
+    padding: 2px 12px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .game-stage h2 {
+    font-size: 24px;
+  }
+
+  .quiz {
+    grid-template-rows: auto auto 32dvh minmax(0, 1fr) auto;
+    transition: grid-template-rows 0.25s ease-out;
+  }
+
+  /* the picture makes room for what you just learned */
+  .quiz:has(.game-feedback) {
+    grid-template-rows: auto auto 17dvh minmax(0, 1fr) auto;
+  }
+
+  :is(.quiz, .game-result) .game-tabs {
+    flex-wrap: nowrap;
+    padding-top: 6px;
+  }
+
+  :is(.quiz, .game-result) .game-tabs button {
+    flex: 1;
+    padding: 0 6px;
+    font-size: 14px;
+    line-height: 1.05;
+  }
+
+  .quiz-ask {
+    gap: 4px;
+    padding: 4px 2px 10px;
+  }
+
+  .game-progress {
+    font-size: 14px;
+    gap: 10px;
+  }
+
+  .game-progress-track {
+    height: 15px;
+  }
+
+  .quiz-prompt,
+  .game-intro {
+    font-size: 16px;
+  }
+
+  .quiz-hint {
+    font-size: 14.5px;
+  }
+
+  .game-options {
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .game-option {
+    min-height: 54px;
+    padding: 6px 8px;
+    gap: 6px;
+    border-radius: 17px;
+    font-size: clamp(15px, 4.5vw, 17px);
+  }
+
+  .game-swatch {
+    width: 26px;
+    height: 26px;
+  }
+
+  .game-result {
+    gap: 7px;
+  }
+
+  .game-result .game-art {
+    height: 26dvh;
+  }
+
+  .game-result-text {
+    font-size: 16px;
+  }
+
+  .game-score {
+    font-size: 23px;
+  }
+
+  .game-step {
+    padding: 12px 14px;
+    font-size: 19px;
+  }
+
+  .game-feedback {
+    max-height: 30dvh;
+    margin-bottom: 9px;
+    padding: 9px 13px;
+    font-size: 15px;
+  }
+
+  .game-feedback strong {
+    font-size: 18px;
+  }
+
+  .game-button {
+    min-height: 52px;
+    padding: 0 16px;
+    font-size: 19px;
+  }
+
+  .explorer {
+    gap: 12px;
+  }
+
+  .game-tabs {
+    gap: 6px;
+  }
+
+  .game-tabs button {
+    min-height: 44px;
+    padding: 0 11px;
+    font-size: 15px;
+  }
+
+  .game-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .game-tiles.is-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .game-tile {
+    padding: 8px 8px 11px;
+    border-radius: 20px;
+  }
+
+  .game-tile img {
+    height: 112px;
+  }
+
+  .game-tile strong {
+    font-size: 17px;
+  }
+
+  .game-detail {
+    gap: 12px;
+    padding: 13px 48px 14px 13px;
+    font-size: 15.5px;
+  }
+
+  .game-detail > img {
+    width: 96px;
+    height: 96px;
+  }
+
+  .game-detail h2 {
+    font-size: 22px;
+  }
+
+  .game-foods figure {
+    width: 104px;
+  }
+}
+
+/* ---- short screens ---- */
+@media (max-width: 650px) and (max-height: 600px), (max-height: 500px) and (orientation: landscape) {
+  /* no room for extras once there is something to learn */
+  .quiz:has(.game-feedback) :is(.game-tabs, .quiz-prompt, .quiz-hint) {
+    display: none;
+  }
+}
+
+/* ---- small, short phones ---- */
+@media (max-width: 650px) and (max-height: 600px) {
+  .game-result .game-art {
+    height: 17dvh;
+  }
+
+  .game-result .game-button {
+    min-height: 46px;
+  }
+
+  /* the soup game offers its other sections here too */
+  .game-result:has(.game-tabs) .game-art {
+    display: none;
+  }
+
+  .quiz {
+    grid-template-rows: auto auto 24dvh minmax(0, 1fr) auto;
+  }
+
+  .quiz:has(.game-feedback) {
+    grid-template-rows: auto auto 13dvh minmax(0, 1fr) auto;
+  }
+}
+
+/* ---- phones held sideways: side by side again ---- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .quiz,
+  .quiz:has(.game-feedback) {
+    grid-template:
+      'bar bar' auto
+      'tabs tabs' auto
+      'art ask' minmax(0, 1fr)
+      'art dock' auto / minmax(0, 0.8fr) minmax(0, 1fr);
+    column-gap: 18px;
+  }
+
+  .game-stage h2 {
+    font-size: 21px;
+  }
+
+  .game-option {
+    min-height: 46px;
+  }
+
+  .game-button {
+    min-height: 46px;
+  }
+
+  .game-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .game-tiles.is-wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .game-tile img {
+    height: 90px;
+  }
+
+  .game-feedback {
+    max-height: 27dvh;
+    padding: 6px 12px;
+    line-height: 1.3;
+  }
+
+  .game-result {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    align-content: center;
+    gap: 8px 18px;
+  }
+
+  .game-result .game-art {
+    grid-row: 1 / span 4;
+    grid-column: 1;
+    width: 100%;
+    height: 66dvh;
+    margin: 0;
+  }
+
+  .game-result > :not(.game-art) {
+    grid-column: 2;
+    justify-self: center;
+  }
+
+  .game-result .game-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .game-result .game-button {
+    padding: 0 12px;
+    font-size: 17px;
+  }
+
+  .game-result-text {
+    gap: 6px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+}

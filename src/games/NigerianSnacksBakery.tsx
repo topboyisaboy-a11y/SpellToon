@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   useGameSettings,
   type GameDifficulty,
 } from '../settings/gameSettings';
-import './SoupSwallowMatch.css';
+import { GameResult, QuizBoard } from './GameKit';
 
 type SnackQuestion = {
   title: string;
@@ -180,16 +180,11 @@ export default function NigerianSnacksBakery({
   onExit,
 }: NigerianSnacksBakeryProps) {
   const difficulty = useGameSettings((state) => state.difficulty);
-  const questionRef = useRef<HTMLDivElement | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-
-  useEffect(() => {
-    questionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [questionIndex]);
 
   const question = QUESTIONS[questionIndex];
   const options = question.options[difficulty];
@@ -241,90 +236,50 @@ export default function NigerianSnacksBakery({
     setFinished(false);
   }
 
+  if (finished) {
+    return (
+      <GameResult
+        emoji={score === QUESTIONS.length ? '🏆' : '🥟'}
+        title="Bakery adventure complete!"
+        score={score}
+        total={QUESTIONS.length}
+        againLabel="Play again"
+        onAgain={restart}
+        exitLabel="Back to Market Square"
+        onExit={onExit}
+      >
+        <p>{score === QUESTIONS.length ? 'Fantastic! You know your Nigerian snacks!' : 'Well done! You discovered more about Nigerian snacks and bakery treats.'}</p>
+      </GameResult>
+    );
+  }
+
   return (
-    <div className="soup-game snack-game">
-      <div className="soup-header">
-        <button className="soup-back" onClick={onExit}>← Back to Market Square</button>
-        <strong>⭐ {score}</strong>
-      </div>
-
-      {finished ? (
-        <div className="soup-result">
-          <span className="soup-big-emoji">{score === QUESTIONS.length ? '🏆' : '🥟'}</span>
-          <h1>Bakery Adventure Complete!</h1>
-          <div className="soup-score">{score} / {QUESTIONS.length}</div>
-          <p>
-            {score === QUESTIONS.length
-              ? 'Fantastic! You know your Nigerian snacks!'
-              : 'Well done! You discovered more about Nigerian snacks and bakery treats.'}
-          </p>
-          <button className="soup-primary" onClick={restart}>Play Again ↻</button>
-          <button className="soup-secondary" onClick={onExit}>Return to Market Square</button>
-        </div>
-      ) : (
-        <>
-          <div className="soup-header">
-            <span>QUESTION {questionIndex + 1} / {QUESTIONS.length}</span>
-            <strong>⭐ {score}</strong>
-          </div>
-          <div className="soup-progress">
-            <div style={{ width: `${((questionIndex + 1) / QUESTIONS.length) * 100}%` }} />
-          </div>
-          <div key={questionIndex} className="soup-content snack-content question-enter" ref={questionRef}>
-            {question.image ? (
-              <div className="snack-image-frame">
-                <img
-                  className="snack-question-image"
-                  src={question.image}
-                  alt={question.title}
-                />
-              </div>
-            ) : (
-              <span className="soup-big-emoji">{question.emoji}</span>
-            )}
-            <p className="soup-label">NIGERIAN SNACKS & BAKERY</p>
-            <h1>{question.title}</h1>
-            <p className="soup-instruction">{question.prompt}</p>
-            <p className="soup-select-hint">
-              {multiSelect ? 'Select all the correct answers.' : 'Choose the best answer.'}
-            </p>
-            <div className="soup-options">
-              {options.map((option) => {
-                const isSelected = selected.includes(option);
-                const isCorrectOption = correctAnswers.includes(option);
-                let className = 'soup-option';
-                if (isSelected) className += ' soup-selected';
-                if (checked && isCorrectOption) className += ' soup-correct';
-                if (checked && isSelected && !isCorrectOption) className += ' soup-incorrect';
-                return (
-                  <button key={option} className={className} onClick={() => chooseOption(option)} disabled={checked}>
-                    {option}
-                    {checked && isCorrectOption ? ' ✓' : ''}
-                    {checked && isSelected && !isCorrectOption ? ' ✕' : ''}
-                  </button>
-                );
-              })}
-            </div>
-            {checked && (
-              <div className="soup-fact">
-                <strong>{isCorrect() ? '🎉 Well done!' : '🌟 Keep learning!'}</strong>
-                <p>{question.fact}</p>
-              </div>
-            )}
-
-          </div>
-          {!finished && (
-            <div className="snack-question-navigation">
-              <button className="soup-primary soup-check-button" onClick={checkAnswer} disabled={selected.length === 0 || checked}>
-                {checked ? 'Answer Checked ✓' : 'Check Answer'}
-              </button>
-              <button className="soup-primary soup-next-button" onClick={nextQuestion} disabled={!checked}>
-                {questionIndex === QUESTIONS.length - 1 ? 'See My Results →' : 'Next Question →'}
-              </button>
-            </div>
-          )}
-        </>
-      )}
-    </div>
+    <QuizBoard
+      noun="Question"
+      index={questionIndex}
+      total={QUESTIONS.length}
+      score={score}
+      art={
+        question.image ? (
+          <img src={question.image} alt={question.title} />
+        ) : (
+          <span className="game-emoji" aria-hidden="true">{question.emoji}</span>
+        )
+      }
+      title={question.title}
+      prompt={question.prompt}
+      hint={multiSelect ? 'Select all the correct answers.' : 'Choose the best answer.'}
+      options={options}
+      selected={selected}
+      correct={correctAnswers}
+      checked={checked}
+      onChoose={chooseOption}
+      onCheck={checkAnswer}
+      onNext={nextQuestion}
+      nextLabel={questionIndex === QUESTIONS.length - 1 ? 'See my results' : 'Next question'}
+      feedbackTitle={isCorrect() ? '🎉 Well done!' : '🌟 Keep learning!'}
+    >
+      <p>{question.fact}</p>
+    </QuizBoard>
   );
 }

@@ -28,6 +28,7 @@ import PlantASeed from './games/PlantASeed';
 import HarvestVegetables from './games/HarvestVegetables';
 import './App.css';
 import './PlacePage.css';
+import './games/games.css';
 
 type Activity = {
   title: string;
@@ -347,7 +348,7 @@ export default function App() {
         }}
       />
     )}
-    <main className={`world${!active ? ' is-home' : playingActivity ? '' : ' is-place'}`}
+    <main className={`world${!active ? ' is-home' : playingActivity ? ' is-place is-game' : ' is-place'}`}
       style={active ? ({ '--c': active.color } as CSSProperties) : undefined}
     >
       {!active && (
@@ -371,7 +372,7 @@ export default function App() {
             className="back-button"
             onClick={playingActivity ? exitGame : returnToIsland}
           >
-            {playingActivity ? '← Back to Activities' : 'Back to island'}
+            {playingActivity ? <>Back<span className="back-rest"> to activities</span></> : 'Back to island'}
           </button>
         )}
       </header>
@@ -385,13 +386,9 @@ export default function App() {
               : 'Welcome to your world!'}
         </h1>
 
-        <p>
-          {playingActivity
-            ? 'Have fun learning. You can return to your activities whenever you like.'
-            : active
-              ? active.description
-              : 'Tap a place to visit. Drag to look around.'}
-        </p>
+        {!playingActivity && (
+          <p>{active ? active.description : 'Tap a place to visit. Drag to look around.'}</p>
+        )}
       </section>
 
       {!active ? null : !playingActivity ? (
@@ -411,15 +408,15 @@ export default function App() {
             ) : playingActivity.title === 'African Traditional Clothes' ? (
               <AfricanTraditionalClothes onExit={exitGame} />
             ) : playingActivity.title === 'Nigerian Food Explorer' ? (
-              <NigerianFoodExplorer onExit={exitGame} />
+              <NigerianFoodExplorer />
             ) : playingActivity.title === 'Food Origins' ? (
-              <FoodOrigins onExit={exitGame} />
+              <FoodOrigins />
             ) : playingActivity.title === 'Fish and Meat Discovery' ? (
-              <FishMeatDiscovery onExit={exitGame} />
+              <FishMeatDiscovery />
             ) : playingActivity.title === 'Breakfast Explorer' ? (
               <BreakfastExplorer onExit={exitGame} />
             ) : playingActivity.title === 'Little Chef' ? (
-              <LittleChef onExit={exitGame} />
+              <LittleChef />
             ) : playingActivity.title === 'Animal Match' ? (
               <AnimalMatch onExit={exitGame} />
             ) : playingActivity.title === 'Nature Explorer' ? (
@@ -436,7 +433,7 @@ export default function App() {
               <HarvestVegetables onExit={exitGame} />
             ) : (
               <Suspense fallback={null}>
-                <PhaserGame onExit={exitGame} />
+                <PhaserGame />
               </Suspense>
             )}
           </div>
@@ -618,7 +615,7 @@ export default function App() {
         </div>
       )}
 
-      {!selected && <footer className="bottom-bar">
+      {!selected && !playingActivity && <footer className="bottom-bar">
         <button
           type="button"
           className="home-button"

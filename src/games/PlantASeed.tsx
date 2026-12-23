@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGameSettings, type GameDifficulty } from '../settings/gameSettings';
-import './PlantASeed.css';
+import { GameResult, QuizBoard } from './GameKit';
 
 type PlantingStep = {
   title: string;
@@ -43,7 +43,6 @@ export default function PlantASeed({ onExit }: PlantASeedProps) {
   const [complete, setComplete] = useState(false);
   const step = STEPS[stepIndex];
   const options = optionsFor(step, difficulty);
-  const progress = complete ? 100 : ((stepIndex + 1) / STEPS.length) * 100;
 
   function checkAnswer() {
     if (!selected || checked) return;
@@ -69,77 +68,49 @@ export default function PlantASeed({ onExit }: PlantASeedProps) {
     setComplete(false);
   }
 
+  if (complete) {
+    return (
+      <GameResult
+        emoji="🌻"
+        title="You grew a little plant!"
+        score={score}
+        total={STEPS.length}
+        againLabel="Plant again"
+        onAgain={restart}
+        exitLabel="Back to Green Farm"
+        onExit={onExit}
+      >
+        <p>{score === STEPS.length ? 'Amazing work, little gardener! You know what a seed needs.' : 'Lovely learning! Keep practising and caring for plants.'}</p>
+        <p className="game-growth" role="img" aria-label="A seed growing into a plant">🌰 🌱 🌿 🌻</p>
+      </GameResult>
+    );
+  }
+
   return (
-    <div className="plant-seed-game">
-      <div className="plant-seed-top">
-        <button type="button" onClick={onExit}>← Back to Green Farm</button>
-        <span>⭐ {score}</span>
-      </div>
-
-      {complete ? (
-        <section className="plant-seed-result">
-          <div className="plant-seed-result-art" aria-hidden="true">🌻</div>
-          <p className="plant-seed-eyebrow">GREEN FARM ADVENTURE</p>
-          <h1>You grew a little plant!</h1>
-          <strong className="plant-seed-score">{score} / {STEPS.length}</strong>
-          <p>{score === STEPS.length ? 'Amazing work, little gardener! You know what a seed needs.' : 'Lovely learning! Keep practising and caring for plants.'}</p>
-          <div className="plant-seed-growth-strip" aria-label="Seed growing into a plant">
-            <span>🌰</span><span>→</span><span>🌱</span><span>→</span><span>🌿</span><span>→</span><span>🌻</span>
-          </div>
-          <button className="plant-seed-primary" type="button" onClick={restart}>Plant Again ↻</button>
-          <button className="plant-seed-secondary" type="button" onClick={onExit}>Return to Green Farm</button>
-        </section>
-      ) : (
+    <QuizBoard
+      noun="Step"
+      index={stepIndex}
+      total={STEPS.length}
+      score={score}
+      art={
         <>
-          <div className="plant-seed-progress-label">
-            <span>PLANTING STEP {stepIndex + 1} OF {STEPS.length}</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
-          <div className="plant-seed-progress"><div style={{ width: progress + '%' }} /></div>
-
-          <section className="plant-seed-card">
-            <p className="plant-seed-eyebrow">LET'S GROW A PLANT</p>
-            <h1>{step.title}</h1>
-            <div className="plant-seed-scene" aria-hidden="true">
-              <span className="plant-seed-sun">☀️</span>
-              <span className="plant-seed-cloud">☁️</span>
-              <span className="plant-seed-illustration">{step.emoji}</span>
-              <span className="plant-seed-ground">━━━━━━━━━━━━━━━━</span>
-            </div>
-            <h2>{step.question}</h2>
-            <p className="plant-seed-instruction">Choose the best answer to help your plant.</p>
-
-            <div className="plant-seed-options" aria-label="Choose an answer">
-              {options.map((option) => (
-                <button
-                  type="button"
-                  key={option}
-                  disabled={checked}
-                  className={`plant-seed-option ${selected === option ? 'is-selected' : ''} ${checked && option === step.answer ? 'is-correct' : ''} ${checked && selected === option && selected !== step.answer ? 'is-wrong' : ''}`}
-                  onClick={() => setSelected(option)}
-                >
-                  {option}
-                  {checked && option === step.answer ? ' ✓' : checked && selected === option ? ' ✕' : ''}
-                </button>
-              ))}
-            </div>
-
-            {checked && (
-              <div className={`plant-seed-feedback ${selected === step.answer ? 'feedback-correct' : 'feedback-try-again'}`}>
-                <strong>{selected === step.answer ? '🌟 Well done!' : `🌱 The answer is: ${step.answer}.`}</strong>
-                <p>{step.fact}</p>
-              </div>
-            )}
-
-            <div className="plant-seed-actions">
-              <button className="plant-seed-primary" type="button" onClick={checkAnswer} disabled={!selected || checked}>Check Answer</button>
-              <button className="plant-seed-primary" type="button" onClick={nextStep} disabled={!checked}>
-                {stepIndex === STEPS.length - 1 ? 'Finish Planting →' : 'Next Step →'}
-              </button>
-            </div>
-          </section>
+          <span className="game-emoji" aria-hidden="true">{step.emoji}</span>
+          <span className="game-sun" aria-hidden="true">☀️</span>
         </>
-      )}
-    </div>
+      }
+      title={step.title}
+      prompt={step.question}
+      options={options}
+      selected={selected ? [selected] : []}
+      correct={[step.answer]}
+      checked={checked}
+      onChoose={setSelected}
+      onCheck={checkAnswer}
+      onNext={nextStep}
+      nextLabel={stepIndex === STEPS.length - 1 ? 'Finish planting' : 'Next step'}
+      feedbackTitle={selected === step.answer ? '🌟 Well done!' : `🌱 The answer is: ${step.answer}.`}
+    >
+      <p>{step.fact}</p>
+    </QuizBoard>
   );
 }

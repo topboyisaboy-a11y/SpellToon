@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGameSettings } from '../settings/gameSettings';
-import './NatureExplorer.css';
+import { GameResult, QuizBoard } from './GameKit';
 
 type Habitat = {
   name: string;
@@ -56,46 +56,44 @@ export default function NatureExplorer({ onExit }: NatureExplorerProps) {
     setIndex(0); setChoice(''); setChecked(false); setScore(0); setComplete(false);
   }
 
+  if (complete) {
+    return (
+      <GameResult
+        emoji="🌍"
+        title="Nature Explorer!"
+        score={score}
+        total={HABITATS.length}
+        againLabel="Explore again"
+        onAgain={restart}
+        exitLabel="Back to Safari Land"
+        onExit={onExit}
+      >
+        <p>You explored eight natural places and learned why they matter.</p>
+      </GameResult>
+    );
+  }
+
   return (
-    <div className="nature-explorer">
-      <div className="nature-explorer-top">
-        <button onClick={onExit}>← Back to Safari Land</button>
-        <span>⭐ {score}</span>
-      </div>
-      {complete ? (
-        <div className="nature-explorer-result">
-          <div className="nature-explorer-big-emoji">🌍</div>
-          <p className="nature-explorer-eyebrow">SAFARI LAND DISCOVERY</p>
-          <h1>Nature Explorer!</h1>
-          <strong className="nature-explorer-score">{score} / {HABITATS.length}</strong>
-          <p>You explored eight natural places and learned why they matter.</p>
-          <button className="nature-explorer-primary" onClick={restart}>Explore Again ↻</button>
-          <button className="nature-explorer-secondary" onClick={onExit}>Return to Safari Land</button>
-        </div>
-      ) : (
-        <>
-          <div className="nature-explorer-progress-label"><span>DISCOVERY {index + 1} OF {HABITATS.length}</span><span>{Math.round(((index + 1) / HABITATS.length) * 100)}%</span></div>
-          <div className="nature-explorer-progress"><div style={{ width: `${((index + 1) / HABITATS.length) * 100}%` }} /></div>
-          <div className="nature-explorer-card">
-            <p className="nature-explorer-eyebrow">WHERE AM I?</p>
-            <div className="nature-explorer-illustration" role="img" aria-label={habitat.name}>{habitat.emoji}</div>
-            <h1>Which natural place is this?</h1>
-            <p className="nature-explorer-clue">{difficulty === 'beginner' ? 'Look at the picture and choose the place.' : habitat.clue}</p>
-            <div className="nature-explorer-options">
-              {options.map((option) => (
-                <button key={option} disabled={checked} className={`nature-explorer-option ${choice === option ? 'is-selected' : ''} ${checked && option === habitat.name ? 'is-correct' : ''} ${checked && choice === option && choice !== habitat.name ? 'is-wrong' : ''}`} onClick={() => setChoice(option)}>
-                  {option}{checked && option === habitat.name ? ' ✓' : checked && choice === option ? ' ✕' : ''}
-                </button>
-              ))}
-            </div>
-            {checked && <div className="nature-explorer-fact"><strong>{choice === habitat.name ? '🎉 That is right!' : `🌟 This is a ${habitat.name}!`}</strong><p>{habitat.fact}</p><span>📍 Example: {habitat.example}</span></div>}
-            <div className="nature-explorer-actions">
-              <button className="nature-explorer-primary" onClick={checkAnswer} disabled={!choice || checked}>Check Answer</button>
-              <button className="nature-explorer-primary" onClick={nextHabitat} disabled={!checked}>{index === HABITATS.length - 1 ? 'Finish Discovery →' : 'Next Place →'}</button>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
+    <QuizBoard
+      noun="Place"
+      index={index}
+      total={HABITATS.length}
+      score={score}
+      art={<span className="game-emoji" role="img" aria-label={checked ? habitat.name : 'Mystery place'}>{habitat.emoji}</span>}
+      title="Which natural place is this?"
+      prompt={difficulty === 'beginner' ? 'Look at the picture and choose the place.' : habitat.clue}
+      options={options}
+      selected={choice ? [choice] : []}
+      correct={[habitat.name]}
+      checked={checked}
+      onChoose={setChoice}
+      onCheck={checkAnswer}
+      onNext={nextHabitat}
+      nextLabel={index === HABITATS.length - 1 ? 'Finish' : 'Next place'}
+      feedbackTitle={choice === habitat.name ? '🎉 That is right!' : `🌟 This is a ${habitat.name}!`}
+    >
+      <p>{habitat.fact}</p>
+      <p>📍 Example: {habitat.example}</p>
+    </QuizBoard>
   );
 }

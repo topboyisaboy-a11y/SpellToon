@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useGameSettings, type GameDifficulty } from '../settings/gameSettings';
-import './HarvestVegetables.css';
+import { GameResult, QuizBoard } from './GameKit';
 
 type Vegetable = {
   name: string;
@@ -89,7 +89,6 @@ export default function HarvestVegetables({ onExit }: HarvestVegetablesProps) {
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
   const round = rounds[roundIndex];
-  const progress = finished ? 100 : ((roundIndex + 1) / rounds.length) * 100;
 
   function checkAnswer() {
     if (!selected || checked) return;
@@ -115,72 +114,45 @@ export default function HarvestVegetables({ onExit }: HarvestVegetablesProps) {
     setFinished(false);
   }
 
+  if (finished) {
+    return (
+      <GameResult
+        emoji="🧺"
+        title="Wonderful harvesting!"
+        score={score}
+        total={rounds.length}
+        againLabel="Harvest again"
+        onAgain={restart}
+        exitLabel="Back to Green Farm"
+        onExit={onExit}
+      >
+        <p>You explored six crops and learned which parts of the plants we eat.</p>
+      </GameResult>
+    );
+  }
+
   return (
-    <div className="harvest-game">
-      <header className="harvest-topbar">
-        <button type="button" onClick={onExit}>← Back to Green Farm</button>
-        <span>⭐ {score}</span>
-      </header>
-
-      {finished ? (
-        <section className="harvest-finish">
-          <div className="harvest-finish-art" aria-hidden="true">🧺🥬🍅</div>
-          <p className="harvest-kicker">GREEN FARM HARVEST</p>
-          <h1>Wonderful harvesting!</h1>
-          <strong className="harvest-final-score">{score} / {rounds.length}</strong>
-          <p>You explored six crops and learned which parts of the plants we eat.</p>
-          <button className="harvest-primary" type="button" onClick={restart}>Harvest Again ↻</button>
-          <button className="harvest-secondary" type="button" onClick={onExit}>Return to Green Farm</button>
-        </section>
-      ) : (
-        <>
-          <div className="harvest-progress-label">
-            <span>CROP {roundIndex + 1} OF {rounds.length}</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
-          <div className="harvest-progress"><div style={{ width: progress + '%' }} /></div>
-
-          <section className="harvest-card">
-            <p className="harvest-kicker">LET'S HARVEST THE FARM</p>
-            <h1>Find the right crop!</h1>
-            <div className="harvest-picture">
-              <img src={round.vegetable.image} alt={round.vegetable.name} />
-            </div>
-            <h2>{round.vegetable.clue}</h2>
-            <p className="harvest-hint">Look closely at the crop, then choose its name.</p>
-
-            <div className="harvest-options">
-              {round.options.map((option) => (
-                <button
-                  type="button"
-                  key={option}
-                  disabled={checked}
-                  className={`harvest-option ${selected === option ? 'is-selected' : ''} ${checked && option === round.vegetable.name ? 'is-correct' : ''} ${checked && selected === option && selected !== round.vegetable.name ? 'is-wrong' : ''}`}
-                  onClick={() => setSelected(option)}
-                >
-                  {option}
-                  {checked && option === round.vegetable.name ? ' ✓' : checked && selected === option ? ' ✕' : ''}
-                </button>
-              ))}
-            </div>
-
-            {checked && (
-              <div className={`harvest-feedback ${selected === round.vegetable.name ? 'feedback-good' : 'feedback-help'}`}>
-                <strong>{selected === round.vegetable.name ? '🌟 Great harvest!' : `🌱 This is ${round.vegetable.name}.`}</strong>
-                <p>{round.vegetable.fact}</p>
-                <small>Part we eat: {round.vegetable.part}</small>
-              </div>
-            )}
-
-            <div className="harvest-actions">
-              <button className="harvest-primary" type="button" onClick={checkAnswer} disabled={!selected || checked}>Check Crop</button>
-              <button className="harvest-primary" type="button" onClick={nextRound} disabled={!checked}>
-                {roundIndex === rounds.length - 1 ? 'Finish Harvest →' : 'Next Crop →'}
-              </button>
-            </div>
-          </section>
-        </>
-      )}
-    </div>
+    <QuizBoard
+      noun="Crop"
+      index={roundIndex}
+      total={rounds.length}
+      score={score}
+      art={<img src={round.vegetable.image} alt={checked ? round.vegetable.name : 'Mystery crop'} />}
+      title={round.vegetable.clue}
+      prompt="Look closely at the crop, then choose its name."
+      checkLabel="Check crop"
+      options={round.options}
+      selected={selected ? [selected] : []}
+      correct={[round.vegetable.name]}
+      checked={checked}
+      onChoose={setSelected}
+      onCheck={checkAnswer}
+      onNext={nextRound}
+      nextLabel={roundIndex === rounds.length - 1 ? 'Finish harvest' : 'Next crop'}
+      feedbackTitle={selected === round.vegetable.name ? '🌟 Great harvest!' : `🌱 This is ${round.vegetable.name}.`}
+    >
+      <p>{round.vegetable.fact}</p>
+      <p>Part we eat: {round.vegetable.part}</p>
+    </QuizBoard>
   );
 }

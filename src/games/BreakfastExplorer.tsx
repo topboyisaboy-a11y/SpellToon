@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGameSettings, type GameDifficulty } from '../settings/gameSettings';
-import './BreakfastExplorer.css';
+import { GameResult, QuizBoard } from './GameKit';
 
 type BreakfastCard = {
   name: string;
@@ -97,46 +97,43 @@ export default function BreakfastExplorer({ onExit }: BreakfastExplorerProps) {
     setIndex(0); setChoice(''); setChecked(false); setScore(0); setComplete(false);
   }
 
+  if (complete) {
+    return (
+      <GameResult
+        emoji={score === BREAKFASTS.length ? '🏆' : '🍽️'}
+        title="Breakfast Explorer complete!"
+        score={score}
+        total={BREAKFASTS.length}
+        againLabel="Play again"
+        onAgain={restart}
+        exitLabel="Back to Market Square"
+        onExit={onExit}
+      >
+        <p>You explored Nigerian breakfast foods and the ingredients used to make them.</p>
+      </GameResult>
+    );
+  }
+
   return (
-    <div className="breakfast-game">
-      <div className="breakfast-top">
-        <button onClick={onExit}>← Back to Market Square</button>
-        <span>⭐ {score}</span>
-      </div>
-      {complete ? (
-        <div className="breakfast-result">
-          <div className="breakfast-result-icon">{score === BREAKFASTS.length ? '🏆' : '🍽️'}</div>
-          <p className="breakfast-eyebrow">MARKET SQUARE ADVENTURE</p>
-          <h1>Breakfast Explorer complete!</h1>
-          <strong className="breakfast-final-score">{score} / {BREAKFASTS.length}</strong>
-          <p>You explored Nigerian breakfast foods and the ingredients used to make them.</p>
-          <button className="breakfast-primary" onClick={restart}>Play Again ↻</button>
-          <button className="breakfast-secondary" onClick={onExit}>Return to Market Square</button>
-        </div>
-      ) : (
-        <>
-          <div className="breakfast-progress-label"><span>FOOD {index + 1} OF {BREAKFASTS.length}</span><span>{Math.round(((index + 1) / BREAKFASTS.length) * 100)}%</span></div>
-          <div className="breakfast-progress"><div style={{ width: `${((index + 1) / BREAKFASTS.length) * 100}%` }} /></div>
-          <div className="breakfast-card">
-            <img src={item.image} alt={item.imageAlt} />
-            <p className="breakfast-eyebrow">NIGERIAN BREAKFAST DISCOVERY</p>
-            <h1>{item.name}</h1>
-            <p className="breakfast-question">{item.question}</p>
-            <div className="breakfast-options">
-              {item.choices[difficulty].map((option) => (
-                <button key={option} disabled={checked} className={`breakfast-option ${choice === option ? 'is-selected' : ''} ${checked && option === item.answer ? 'is-correct' : ''} ${checked && choice === option && choice !== item.answer ? 'is-wrong' : ''}`} onClick={() => setChoice(option)}>
-                  {option}{checked && option === item.answer ? ' ✓' : checked && choice === option ? ' ✕' : ''}
-                </button>
-              ))}
-            </div>
-            {checked && <div className="breakfast-fact"><strong>{choice === item.answer ? '🎉 Correct!' : '🌟 Let’s learn!'}</strong><p>{item.fact}</p></div>}
-            <div className="breakfast-actions">
-              <button className="breakfast-primary" onClick={check} disabled={!choice || checked}>Check Answer</button>
-              <button className="breakfast-primary" onClick={next} disabled={!checked}>{index === BREAKFASTS.length - 1 ? 'Finish Adventure →' : 'Next Food →'}</button>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
+    <QuizBoard
+      noun="Food"
+      index={index}
+      total={BREAKFASTS.length}
+      score={score}
+      art={<img src={item.image} alt={item.imageAlt} />}
+      title={item.name}
+      prompt={item.question}
+      options={item.choices[difficulty]}
+      selected={choice ? [choice] : []}
+      correct={[item.answer]}
+      checked={checked}
+      onChoose={setChoice}
+      onCheck={check}
+      onNext={next}
+      nextLabel={index === BREAKFASTS.length - 1 ? 'Finish' : 'Next food'}
+      feedbackTitle={choice === item.answer ? '🎉 Correct!' : '🌟 Let’s learn!'}
+    >
+      <p>{item.fact}</p>
+    </QuizBoard>
   );
 }

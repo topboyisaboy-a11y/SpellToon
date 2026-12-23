@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FRUITS, type Fruit } from '../engine/ehaan/games/fruits/fruitData';
 import { useGameSettings, type GameDifficulty } from '../settings/gameSettings';
-import './WhereDoFruitsGrow.css';
+import { FruitPicture, GameResult, QuizBoard } from './GameKit';
 
 type Round = {
   fruit: Fruit;
@@ -30,6 +30,14 @@ function makeRound(difficulty: GameDifficulty, usedIds: string[]): Round {
 
 interface WhereDoFruitsGrowProps {
   onExit: () => void;
+}
+
+function plantEmoji(plant: string): string {
+  const name = plant.toLowerCase();
+  if (name.includes('vine')) return '🌿';
+  if (name.includes('palm')) return '🌴';
+  if (name.includes('tree')) return '🌳';
+  return '🪴';
 }
 
 export default function WhereDoFruitsGrow({ onExit }: WhereDoFruitsGrowProps) {
@@ -71,74 +79,45 @@ export default function WhereDoFruitsGrow({ onExit }: WhereDoFruitsGrowProps) {
     setComplete(false);
   }
 
-  const progress = complete ? 100 : ((round + 1) / ROUND_COUNT) * 100;
+
+  if (complete) {
+    return (
+      <GameResult
+        emoji={score === ROUND_COUNT ? '🏆' : '🌳'}
+        title="You found where fruits grow!"
+        score={score}
+        total={ROUND_COUNT}
+        againLabel="Play again"
+        onAgain={restart}
+        exitLabel="Back to Green Farm"
+        onExit={onExit}
+      >
+        <p>{score === ROUND_COUNT ? 'Wonderful work! You know where these fruits grow.' : 'Great exploring! Keep discovering how fruit plants grow.'}</p>
+      </GameResult>
+    );
+  }
 
   return (
-    <div className="fruit-growth-game">
-      <div className="fruit-growth-top">
-        <button type="button" onClick={onExit}>← Back to Green Farm</button>
-        <span>⭐ {score}</span>
-      </div>
-
-      {complete ? (
-        <section className="fruit-growth-result">
-          <div className="fruit-growth-result-icon">{score === ROUND_COUNT ? '🏆' : '🌳'}</div>
-          <p className="fruit-growth-eyebrow">GREEN FARM ADVENTURE</p>
-          <h1>Fruit growing adventure complete!</h1>
-          <strong className="fruit-growth-final-score">{score} / {ROUND_COUNT}</strong>
-          <p>{score === ROUND_COUNT ? 'Wonderful work! You know where these fruits grow.' : 'Great exploring! Keep discovering how fruit plants grow.'}</p>
-          <button className="fruit-growth-primary" type="button" onClick={restart}>Play Again ↻</button>
-          <button className="fruit-growth-secondary" type="button" onClick={onExit}>Return to Green Farm</button>
-        </section>
-      ) : (
-        <>
-          <div className="fruit-growth-progress-label">
-            <span>DISCOVERY {round + 1} OF {ROUND_COUNT}</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
-          <div className="fruit-growth-progress"><div style={{ width: progress + '%' }} /></div>
-
-          <section className="fruit-growth-card">
-            <p className="fruit-growth-eyebrow">WHERE DOES IT GROW?</p>
-            <h1>Where does this fruit grow?</h1>
-            <p className="fruit-growth-instruction">Look at the fruit. Choose the plant it grows on.</p>
-
-            <div className="fruit-growth-fruit">
-              <span aria-hidden="true">{current.fruit.emoji}</span>
-              <strong>{current.fruit.name}</strong>
-              <small>{current.fruit.localName}</small>
-            </div>
-
-            <div className="fruit-growth-options" aria-label="Choose where the fruit grows">
-              {current.options.map((option) => (
-                <button
-                  type="button"
-                  key={option}
-                  disabled={checked}
-                  className={`fruit-growth-option ${selected === option ? 'is-selected' : ''} ${checked && option === current.fruit.growsOn ? 'is-correct' : ''} ${checked && selected === option && selected !== current.fruit.growsOn ? 'is-wrong' : ''}`}
-                  onClick={() => setSelected(option)}
-                >
-                  <span aria-hidden="true">{option.toLowerCase().includes('vine') ? '🌿' : option.toLowerCase().includes('palm') ? '🌴' : option.toLowerCase().includes('tree') ? '🌳' : '🪴'}</span>
-                  {option}
-                  {checked && option === current.fruit.growsOn ? ' ✓' : checked && selected === option ? ' ✕' : ''}
-                </button>
-              ))}
-            </div>
-
-            {checked && (
-              <div className={`fruit-growth-feedback ${selected === current.fruit.growsOn ? 'feedback-correct' : 'feedback-try-again'}`}>
-                <strong>{selected === current.fruit.growsOn ? '🎉 That’s right!' : `🌱 It grows on ${current.fruit.growsOn.toLowerCase()}.`}</strong>
-                <p>{current.fruit.fact}</p>
-              </div>
-            )}
-
-            <div className="fruit-growth-actions">
-              <button className="fruit-growth-primary" type="button" onClick={checkAnswer} disabled={!selected || checked}>Check Answer</button>
-              <button className="fruit-growth-primary" type="button" onClick={nextRound} disabled={!checked}>{round === ROUND_COUNT - 1 ? 'Finish Adventure →' : 'Next Fruit →'}</button>
-            </div>
-          </section>
-        </>
-      )}
-    </div>
+    <QuizBoard
+      noun="Fruit"
+      index={round}
+      total={ROUND_COUNT}
+      score={score}
+      art={<FruitPicture fruit={current.fruit} />}
+      title="Where does this fruit grow?"
+      prompt="Choose the plant it grows on."
+      optionArt={(plant) => <span aria-hidden="true">{plantEmoji(plant)}</span>}
+      options={current.options}
+      selected={selected ? [selected] : []}
+      correct={[current.fruit.growsOn]}
+      checked={checked}
+      onChoose={setSelected}
+      onCheck={checkAnswer}
+      onNext={nextRound}
+      nextLabel={round === ROUND_COUNT - 1 ? 'Finish' : 'Next fruit'}
+      feedbackTitle={selected === current.fruit.growsOn ? '🎉 That’s right!' : `🌱 It grows on ${current.fruit.growsOn.toLowerCase()}.`}
+    >
+      <p>{current.fruit.fact}</p>
+    </QuizBoard>
   );
 }

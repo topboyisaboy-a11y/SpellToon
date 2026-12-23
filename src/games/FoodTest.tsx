@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { useGameSettings, type GameDifficulty, DIFFICULTY_LEVELS } from '../settings/gameSettings';
-import './FoodTest.css';
+import { useState } from 'react';
+import { useGameSettings, type GameDifficulty } from '../settings/gameSettings';
+import { GameResult, QuizBoard } from './GameKit';
 
 type Question = {
   question: string;
@@ -145,17 +145,11 @@ interface FoodTestProps {
 
 export default function FoodTest({ onExit }: FoodTestProps) {
   const difficulty = useGameSettings((state) => state.difficulty);
-  const levelInfo = DIFFICULTY_LEVELS[difficulty];
   const currentQuestions = questions[difficulty];
-  const questionRef = useRef<HTMLDivElement | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string[]>>({});
   const [checkedQuestions, setCheckedQuestions] = useState<Record<number, boolean>>({});
   const [finished, setFinished] = useState(false);
-
-  useEffect(() => {
-    questionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [questionIndex]);
 
   const currentQuestion = currentQuestions[questionIndex];
   const selected = answers[questionIndex] ?? [];
@@ -210,22 +204,18 @@ export default function FoodTest({ onExit }: FoodTestProps) {
   if (finished) {
     const percentage = Math.round((score / currentQuestions.length) * 100);
     return (
-      <div className="food-test">
-        <div className="food-test-result">
-          <span className="food-test-icon">{percentage >= 80 ? '🏆' : percentage >= 40 ? '🌟' : '👏'}</span>
-          <h1>Food Test Complete!</h1>
-          <p>Great job exploring Nigerian food!</p>
-          <div className="food-score">
-            <strong>{score}/{currentQuestions.length}</strong>
-            <span>{percentage}% correct</span>
-          </div>
-          <p>{percentage === 100 ? 'Amazing! You got every question right!' : percentage >= 60 ? 'Well done! You are learning so much.' : 'Good effort! Keep practising and you will get better.'}</p>
-          <div className="food-result-actions">
-            <button onClick={restart}>Try Again ↻</button>
-            <button onClick={onExit}>Return to Market Square</button>
-          </div>
-        </div>
-      </div>
+      <GameResult
+        emoji={percentage >= 80 ? '🏆' : percentage >= 40 ? '🌟' : '👏'}
+        title="Food Test complete!"
+        score={score}
+        total={currentQuestions.length}
+        againLabel="Try again"
+        onAgain={restart}
+        exitLabel="Back to Market Square"
+        onExit={onExit}
+      >
+        <p>{percentage === 100 ? 'Amazing! You got every question right!' : percentage >= 60 ? 'Well done! You are learning so much.' : 'Good effort! Keep practising and you will get better.'}</p>
+      </GameResult>
     );
   }
 
@@ -234,79 +224,32 @@ export default function FoodTest({ onExit }: FoodTestProps) {
     currentQuestion.correct.every((answer) => selected.includes(answer));
 
   return (
-    <div className="food-test">
-      <div className="food-test-topbar">
-        <button className="food-test-back" onClick={onExit}>← Exit Test</button>
-        <span>{levelInfo.label}</span>
-        <strong>⭐ {score}</strong>
-      </div>
-
-      <div className="food-progress">
-        <div style={{ width: `${((questionIndex + 1) / currentQuestions.length) * 100}%` }} />
-      </div>
-
-      <div key={questionIndex} className="food-question question-enter" ref={questionRef}>
-        <span className="food-question-count">QUESTION {questionIndex + 1} OF {currentQuestions.length}</span>
-        <h1>{currentQuestion.question}</h1>
-        {currentQuestion.image && (
-          <div className="food-image-frame">
-            <img
-              className="food-question-image"
-              src={currentQuestion.image}
-              alt={currentQuestion.imageAlt ?? ''}
-            />
-          </div>
-        )}
-        {currentQuestion.multiple && <p className="food-hint">You can select more than one answer.</p>}
-
-        <div className="food-options">
-          {currentQuestion.options.map((option) => {
-            const isSelected = selected.includes(option);
-            const isAnswer = currentQuestion.correct.includes(option);
-            let className = 'food-option';
-            if (isSelected) className += ' selected';
-            if (submitted && isAnswer) className += ' correct';
-            if (submitted && isSelected && !isAnswer) className += ' incorrect';
-            return (
-              <button key={option} className={className} onClick={() => toggleAnswer(option)} disabled={submitted}>
-                <span>{isSelected ? '✓' : '○'}</span>
-                {option}
-              </button>
-            );
-          })}
-        </div>
-
-        {submitted && (
-          <div className={`food-feedback ${isCorrect ? 'feedback-correct' : 'feedback-incorrect'}`}>
-            <strong>{isCorrect ? '🎉 Correct answer!' : '💡 Not quite!'}</strong>
-            <p>{currentQuestion.explanation}</p>
-          </div>
-        )}
-
-        <div className="food-question-navigation">
-          <button
-            className="food-nav-button food-nav-previous"
-            onClick={previousQuestion}
-            disabled={questionIndex === 0}
-          >
-            ← Previous
-          </button>
-          <button
-            className="food-main-button food-nav-check"
-            onClick={checkAnswer}
-            disabled={selected.length === 0 || submitted}
-          >
-            {submitted ? 'Answer Checked ✓' : 'Check Answer'}
-          </button>
-          <button
-            className="food-main-button food-nav-next"
-            onClick={nextQuestion}
-            disabled={!submitted}
-          >
-            {questionIndex === currentQuestions.length - 1 ? 'See My Results →' : 'Next Question →'}
-          </button>
-        </div>
-      </div>
-    </div>
+    <QuizBoard
+      noun="Question"
+      index={questionIndex}
+      total={currentQuestions.length}
+      score={score}
+      art={
+        currentQuestion.image ? (
+          <img src={currentQuestion.image} alt={currentQuestion.imageAlt ?? ''} />
+        ) : (
+          <span className="game-emoji" aria-hidden="true">🍲</span>
+        )
+      }
+      title={currentQuestion.question}
+      hint={currentQuestion.multiple ? 'You can select more than one answer.' : undefined}
+      onPrevious={previousQuestion}
+      options={currentQuestion.options}
+      selected={selected}
+      correct={currentQuestion.correct}
+      checked={submitted}
+      onChoose={toggleAnswer}
+      onCheck={checkAnswer}
+      onNext={nextQuestion}
+      nextLabel={questionIndex === currentQuestions.length - 1 ? 'See my results' : 'Next question'}
+      feedbackTitle={isCorrect ? '🎉 Correct answer!' : '💡 Not quite!'}
+    >
+      <p>{currentQuestion.explanation}</p>
+    </QuizBoard>
   );
 }

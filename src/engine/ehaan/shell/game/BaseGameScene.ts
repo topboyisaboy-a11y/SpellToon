@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
-import { FONT, ACCENT, TEXT_DARK } from '../ui/theme';
+import { FONT, INK } from '../ui/theme';
 import { speakAfterCurrent, fanfare } from '../audio/feedback';
 
 // Abstract base for all mini-game scenes. Subclasses call super('SceneKey') and implement
-// buildLayout() to populate the board. Everything else (Back button, celebrate, drag wiring)
+// buildLayout() to populate the board. Everything else (celebrate, drag wiring)
 // is provided here.
 
 export abstract class BaseGameScene extends Phaser.Scene {
@@ -30,12 +30,11 @@ export abstract class BaseGameScene extends Phaser.Scene {
     this.tweens.killAll();
     this.children.removeAll(true);
     this.buildLayout();
-    this._addChrome();
     this.builtW = this.scale.width;
     this.builtH = this.scale.height;
   }
 
-  /** Start a fresh round: clears the scene and re-runs buildLayout + chrome. */
+  /** Start a fresh round: clears the scene and re-runs buildLayout. */
   protected rebuild(): void {
     this.doBuild();
   }
@@ -46,64 +45,22 @@ export abstract class BaseGameScene extends Phaser.Scene {
     this.rebuildTimer = this.time.delayedCall(120, () => this.doBuild());
   }
 
-  // ── shared chrome ────────────────────────────────────────────────────────
-
-  private _addChrome(): void {
-    const W = this.scale.width;
-    const H = this.scale.height;
-    const min = Math.min(W, H);
-
-    // Back button — top-left rounded pill.
-    const btnW = Math.round(min * 0.22);
-    const btnH = Math.round(min * 0.1);
-    const btnX = btnW / 2 + 16;
-    const btnY = btnH / 2 + 16;
-    const r    = btnH / 2;
-
-    const btnBg = this.add.graphics();
-    btnBg.fillStyle(0xfedcc8, 1);
-    btnBg.fillRoundedRect(-btnW / 2, -btnH / 2, btnW, btnH, r);
-    btnBg.lineStyle(3, 0xe8590c, 1);
-    btnBg.strokeRoundedRect(-btnW / 2, -btnH / 2, btnW, btnH, r);
-
-    const btnLabel = this.add
-      .text(0, 0, '← Back', {
-        fontFamily: FONT,
-        fontSize: `${Math.round(min * 0.045)}px`,
-        color: '#e8590c',
-        fontStyle: '600',
-      })
-      .setOrigin(0.5);
-
-    const btn = this.add.container(btnX, btnY, [btnBg, btnLabel]);
-    btn.setSize(btnW, btnH);
-    btn.setInteractive({ useHandCursor: true });
-    btn.on('pointerdown', () => {
-      this.tweens.add({
-        targets: btn, scale: 0.9, duration: 80, yoyo: true,
-        onComplete: () => this.game.events.emit('spelltune:game-exit'),
-      });
-    });
-    btn.on('pointerover',  () => btnBg.setAlpha(0.8));
-    btn.on('pointerout',   () => btnBg.setAlpha(1));
-  }
-
-  /** Shared title text — called by subclasses from buildLayout(). Sits clear of the Back pill. */
+  /** Shared title text — called by subclasses from buildLayout(). */
   protected addTitle(text: string): void {
     const W = this.scale.width;
     const H = this.scale.height;
-    // In portrait the wide title would collide with the top-left Back pill, so anchor it just below
-    // the pill's measured bottom (so a long title never clips it on the narrowest phones); in
-    // landscape it stays near the top centre (clear of the left-aligned Back pill).
     const min = Math.min(W, H);
-    const btnH = Math.round(min * 0.1); // mirrors _addChrome's Back-pill height
-    const y = H >= W ? (btnH + 16) + min * 0.07 : H * 0.1;
+    const y = H * 0.09;
     this.add
       .text(W / 2, y, text, {
         fontFamily: FONT,
-        fontSize: `${Math.round(min * 0.07)}px`,
-        color: TEXT_DARK,
-        fontStyle: '600',
+        fontSize: `${Math.round(Phaser.Math.Clamp(min * 0.075, 24, 42))}px`,
+        color: '#ffffff',
+        stroke: INK,
+        strokeThickness: 8,
+        fontStyle: '800',
+        align: 'center',
+        wordWrap: { width: W * 0.94 },
       })
       .setOrigin(0.5);
   }
@@ -119,8 +76,10 @@ export abstract class BaseGameScene extends Phaser.Scene {
       .text(W / 2, H * 0.48, 'Yay! 🎉', {
         fontFamily: FONT,
         fontSize:  `${Math.round(Math.min(W, H) * 0.13)}px`,
-        color: ACCENT,
-        fontStyle: '600',
+        color: '#ffd84d',
+        stroke: INK,
+        strokeThickness: 10,
+        fontStyle: '800',
       })
       .setOrigin(0.5)
       .setScale(0);

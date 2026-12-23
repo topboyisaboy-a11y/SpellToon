@@ -1,10 +1,10 @@
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   useGameSettings,
   type GameDifficulty,
 } from '../settings/gameSettings';
-import './AfricanTraditionalClothes.css';
+import { GameResult, QuizBoard } from './GameKit';
 
 type ClothingQuestion = {
   title: string;
@@ -223,7 +223,6 @@ function ClothingIllustration({ type }: { type: ClothingQuestion['illustration']
 
   return (
     <img
-      className="clothes-illustration"
       src={CLOTHING_IMAGE_PATHS[type]}
       alt={labels[type]}
       width="420"
@@ -243,16 +242,11 @@ export default function AfricanTraditionalClothes({
 }: AfricanTraditionalClothesProps) {
   const difficulty = useGameSettings((state) => state.difficulty);
 
-  const questionRef = useRef<HTMLElement | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-
-  useEffect(() => {
-    questionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [questionIndex]);
 
   const question = QUESTIONS[questionIndex];
   const options = question.options[difficulty];
@@ -313,136 +307,44 @@ export default function AfricanTraditionalClothes({
     setFinished(false);
   }
 
+  if (finished) {
+    return (
+      <GameResult
+        emoji="🏆"
+        title="Wonderful work!"
+        score={score}
+        total={QUESTIONS.length}
+        againLabel="Play again"
+        onAgain={restartGame}
+        exitLabel="Back to Market Square"
+        onExit={onExit}
+      >
+        <p>{score === QUESTIONS.length ? 'Amazing! You are a traditional clothing expert!' : 'Well done! You have discovered more about Nigerian clothing traditions.'}</p>
+      </GameResult>
+    );
+  }
+
   return (
-    <div className="clothes-game">
-      <header className="clothes-header">
-        <button className="clothes-exit" onClick={onExit}>
-          ← Back to Market Square
-        </button>
-        <span className="clothes-score">⭐ {score}</span>
-      </header>
-
-      {finished ? (
-        <main className="clothes-result">
-          <span className="clothes-hero-emoji">🏆</span>
-          <p className="clothes-eyebrow">AFRICAN TRADITIONAL CLOTHES</p>
-          <h1>Wonderful work!</h1>
-          <div className="clothes-final-score">
-            {score} <span>/ {QUESTIONS.length}</span>
-          </div>
-          <p>
-            {score === QUESTIONS.length
-              ? 'Amazing! You are a traditional clothing expert!'
-              : 'Well done! You have discovered more about Nigerian clothing traditions.'}
-          </p>
-          <button className="clothes-primary" onClick={restartGame}>
-            Play Again ↻
-          </button>
-          <button className="clothes-secondary" onClick={onExit}>
-            Return to Market Square
-          </button>
-        </main>
-      ) : (
-        <main className="clothes-content">
-          <div className="clothes-intro">
-            <span className="clothes-hero-emoji">🧵</span>
-            <div>
-              <p className="clothes-eyebrow">MARKET SQUARE ACTIVITY</p>
-              <h1>African Traditional Clothes</h1>
-              <p>
-                Discover Yoruba, Igbo and Hausa clothing, fabrics and accessories!
-              </p>
-            </div>
-          </div>
-
-          <div className="clothes-progress-row">
-            <span>
-              Question {questionIndex + 1} of {QUESTIONS.length}
-            </span>
-            <span>
-              {Math.round(((questionIndex + 1) / QUESTIONS.length) * 100)}%
-            </span>
-          </div>
-
-          <div className="clothes-progress">
-            <div
-              style={{
-                width: `${((questionIndex + 1) / QUESTIONS.length) * 100}%`,
-              }}
-            />
-          </div>
-
-          <section key={questionIndex} className="clothes-question question-enter" ref={questionRef}>
-            <ClothingIllustration type={question.illustration} />
-            <p className="clothes-eyebrow">DISCOVER THE OUTFIT</p>
-            <h2>{question.title}</h2>
-            <p className="clothes-prompt">{question.prompt}</p>
-            <p className="clothes-hint">
-              {multiSelect
-                ? 'Select all the correct answers.'
-                : 'Choose the best answer.'}
-            </p>
-
-            <div className="clothes-options">
-              {options.map((option) => {
-                const isSelected = selected.includes(option);
-                const isCorrectOption = correctAnswers.includes(option);
-
-                let className = 'clothes-option';
-
-                if (isSelected) className += ' clothes-option-selected';
-                if (checked && isCorrectOption) className += ' clothes-option-correct';
-                if (checked && isSelected && !isCorrectOption) {
-                  className += ' clothes-option-wrong';
-                }
-
-                return (
-                  <button
-                    key={option}
-                    className={className}
-                    onClick={() => chooseOption(option)}
-                    disabled={checked}
-                  >
-                    <span>{option}</span>
-                    {checked && isCorrectOption && <span>✓</span>}
-                    {checked && isSelected && !isCorrectOption && <span>✕</span>}
-                  </button>
-                );
-              })}
-            </div>
-
-            {checked && (
-              <div className="clothes-fact">
-                <strong>
-                  {isCorrect() ? '🎉 Correct! Well done!' : '🌟 Here is something to learn!'}
-                </strong>
-                <p>{question.fact}</p>
-              </div>
-            )}
-
-
-          </section>
-        </main>
-      )}
-
-      {!finished && (
-        <div className="clothes-question-navigation">
-          <button
-            className="clothes-primary clothes-check-button"
-            onClick={checkAnswer}
-            disabled={selected.length === 0 || checked}
-          >
-            {checked ? 'Answer Checked ✓' : 'Check Answer'}
-          </button>
-          <button
-            className="clothes-primary clothes-next-button"
-            onClick={nextQuestion}
-            disabled={!checked}
-          >
-            {questionIndex === QUESTIONS.length - 1 ? 'Finish Activity →' : 'Next Question →'}
-          </button>
-        </div>
-      )}
-    </div>
+    <QuizBoard
+      noun="Question"
+      index={questionIndex}
+      total={QUESTIONS.length}
+      score={score}
+      art={<ClothingIllustration type={question.illustration} />}
+      title={question.title}
+      prompt={question.prompt}
+      hint={multiSelect ? 'Select all the correct answers.' : 'Choose the best answer.'}
+      options={options}
+      selected={selected}
+      correct={correctAnswers}
+      checked={checked}
+      onChoose={chooseOption}
+      onCheck={checkAnswer}
+      onNext={nextQuestion}
+      nextLabel={questionIndex === QUESTIONS.length - 1 ? 'Finish' : 'Next question'}
+      feedbackTitle={isCorrect() ? '🎉 Correct! Well done!' : '🌟 Here is something to learn!'}
+    >
+      <p>{question.fact}</p>
+    </QuizBoard>
   );
 }

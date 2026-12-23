@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useGameSettings, DIFFICULTY_LEVELS } from '../settings/gameSettings';
-import './NigerianFoodExplorer.css';
+import { useGameSettings } from '../settings/gameSettings';
 
 type FoodCategory = 'all' | 'soups' | 'swallows';
 type FoodItem = {
@@ -23,9 +22,7 @@ const FILTERS: { id: FoodCategory; label: string; emoji: string }[] = [
   { id: 'all', label: 'All foods', emoji: '🍽️' }, { id: 'soups', label: 'Soups', emoji: '🥘' }, { id: 'swallows', label: 'Swallows', emoji: '🟡' },
 ];
 
-interface NigerianFoodExplorerProps { onExit: () => void; }
-
-export default function NigerianFoodExplorer({ onExit }: NigerianFoodExplorerProps) {
+export default function NigerianFoodExplorer() {
   const difficulty = useGameSettings((state) => state.difficulty);
   const [category, setCategory] = useState<FoodCategory>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -38,41 +35,31 @@ export default function NigerianFoodExplorer({ onExit }: NigerianFoodExplorerPro
   }
 
   return (
-    <main className="food-explorer">
-      <header className="food-explorer-header">
-        <button className="food-explorer-back" onClick={onExit}>← Back to Market Square</button>
-        <span className="food-explorer-level">🌟 {DIFFICULTY_LEVELS[difficulty].label}</span>
-      </header>
-      <section className="food-explorer-intro">
-        <span className="food-explorer-hero" aria-hidden="true">🍲</span>
-        <div>
-          <p className="food-explorer-eyebrow">MARKET SQUARE DISCOVERY</p>
-          <h1>Explore Nigerian Food</h1>
-          <p>Look closely, learn the names and discover how some favourite soups and swallows are made.</p>
-        </div>
-      </section>
-      <nav className="food-explorer-filters" aria-label="Food categories">
+    <div className="explorer">
+      <p className="game-intro">Tap a picture to learn its name and how it is made.</p>
+
+      <nav className="game-tabs" aria-label="Food categories">
         {FILTERS.map((filter) => (
-          <button key={filter.id} className={category === filter.id ? 'food-filter food-filter-active' : 'food-filter'} onClick={() => chooseCategory(filter.id)} aria-pressed={category === filter.id}>
+          <button type="button" key={filter.id} aria-pressed={category === filter.id} onClick={() => chooseCategory(filter.id)}>
             <span aria-hidden="true">{filter.emoji}</span> {filter.label}
           </button>
         ))}
       </nav>
-      <p className="food-explorer-count">Choose a picture to discover more ({visibleFoods.length} foods)</p>
-      <section className="food-explorer-grid" aria-label="Nigerian foods">
-        {visibleFoods.map((food) => (
-          <button type="button" key={food.id} className={selectedId === food.id ? 'food-explorer-card food-explorer-card-selected' : 'food-explorer-card'} onClick={() => setSelectedId(food.id)} aria-pressed={selectedId === food.id}>
-            <span className="food-explorer-card-image"><img src={food.image} alt={food.alt} loading="lazy" /></span>
-            <strong>{food.name}</strong>
-            <span className="food-explorer-card-type">{food.category === 'soups' ? 'SOUP' : 'SWALLOW'}</span>
+
+      <section className="game-tiles" aria-label="Nigerian foods">
+        {visibleFoods.map((item) => (
+          <button type="button" key={item.id} className="game-tile" aria-pressed={selectedId === item.id} onClick={() => setSelectedId(item.id)}>
+            <img src={item.image} alt="" loading="lazy" />
+            <strong>{item.name}</strong>
+            <span>{item.category === 'soups' ? 'Soup' : 'Swallow'}</span>
           </button>
         ))}
       </section>
+
       {selectedFood && (
-        <section className="food-explorer-detail" aria-live="polite">
+        <section className="game-detail" aria-live="polite">
           <img src={selectedFood.image} alt={selectedFood.alt} />
-          <div className="food-explorer-detail-copy">
-            <p className="food-explorer-eyebrow">LET'S DISCOVER</p>
+          <div>
             <h2>{selectedFood.name}</h2>
             <p>{selectedFood.shortFact}</p>
             {difficulty !== 'beginner' && <p><strong>Often made with:</strong> {selectedFood.madeWith}</p>}
@@ -82,14 +69,10 @@ export default function NigerianFoodExplorer({ onExit }: NigerianFoodExplorerPro
                 <p><strong>Often enjoyed with:</strong> {selectedFood.enjoyedWith}</p>
               </>
             )}
-            <button className="food-explorer-close-detail" onClick={() => setSelectedId(null)}>Back to all pictures</button>
           </div>
+          <button type="button" className="close-button" aria-label="Close" onClick={() => setSelectedId(null)}>×</button>
         </section>
       )}
-      <footer className="food-explorer-footer">
-        <span>🧡 Keep exploring!</span>
-        <span>{DIFFICULTY_LEVELS[difficulty].description}</span>
-      </footer>
-    </main>
+    </div>
   );
 }

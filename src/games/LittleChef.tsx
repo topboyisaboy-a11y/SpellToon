@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGameSettings } from '../settings/gameSettings';
-import './LittleChef.css';
+import { GameProgress, GameResult, IslandArt } from './GameKit';
 
 type Recipe = {
   name: string;
@@ -43,9 +43,7 @@ const RECIPES: Recipe[] = [
 ];
 
 
-interface LittleChefProps { onExit: () => void; }
-
-export default function LittleChef({ onExit }: LittleChefProps) {
+export default function LittleChef() {
   const difficulty = useGameSettings((state) => state.difficulty);
   const [recipeIndex, setRecipeIndex] = useState<number | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
@@ -78,63 +76,81 @@ export default function LittleChef({ onExit }: LittleChefProps) {
   const correctCount = recipe ? selected.filter((item) => recipe.ingredients.includes(item)).length : 0;
   const allCorrect = recipe ? recipe.ingredients.every((item) => selected.includes(item)) && selected.every((item) => recipe.ingredients.includes(item)) : false;
 
-  return (
-    <div className="little-chef">
-      <div className="little-chef-top">
-        <button onClick={recipe ? backToRecipes : onExit}>← {recipe ? 'Recipes' : 'Market Square'}</button>
-        <span>👩‍🍳 LITTLE CHEF</span>
+  if (!recipe) {
+    return (
+      <div className="explorer">
+        <p className="game-intro">What shall we make? Pick a recipe and collect the ingredients. Cooking with real heat is always a grown-up's job.</p>
+        <section className="game-tiles is-wide" aria-label="Recipes">
+          {RECIPES.map((item, index) => (
+            <button type="button" className="game-tile" key={item.name} onClick={() => chooseRecipe(index)}>
+              <img src={item.image} alt="" />
+              <strong>{item.name}</strong>
+              <span>{item.description}</span>
+            </button>
+          ))}
+        </section>
       </div>
-      {!recipe ? (
-        <>
-          <p className="little-chef-kicker">YOUR VIRTUAL KITCHEN</p>
-          <h1>What shall we make?</h1>
-          <p className="little-chef-intro">Choose a Nigerian favourite and collect the ingredients. Cooking with real heat is always a grown-up's job.</p>
-          <div className="little-chef-recipes">
-            {RECIPES.map((item, index) => (
-              <button className="little-chef-recipe" key={item.name} onClick={() => chooseRecipe(index)}>
-                <img src={item.image} alt="An ingredient used in this recipe" />
-                <strong>{item.name}</strong>
-                <span>{item.description}</span>
-                <small>Choose recipe →</small>
-              </button>
-            ))}
+    );
+  }
+
+  if (finished) {
+    return (
+      <GameResult emoji="🏅" title="Well done, Little Chef!" againLabel="Choose another recipe" onAgain={backToRecipes}>
+        <p>You explored how to prepare {recipe.name}.</p>
+        <p>Did you know? {recipe.fact}</p>
+      </GameResult>
+    );
+  }
+
+  if (!checked) {
+    return (
+      <div className="quiz">
+        <IslandArt><img src={recipe.image} alt="" /></IslandArt>
+        <section className="quiz-ask">
+          <h2>{recipe.name}</h2>
+          <p className="quiz-prompt">Tap the ingredients you need.</p>
+          <div className="game-options">
+            {ingredientOptions.map((item) => {
+              const chosen = selected.includes(item);
+              return (
+                <button type="button" key={item} aria-pressed={chosen} className={`game-option${chosen ? ' is-selected' : ''}`} onClick={() => toggleIngredient(item)}>
+                  <span>{item}</span>
+                  {chosen && <span aria-hidden="true">✓</span>}
+                </button>
+              );
+            })}
           </div>
-        </>
-      ) : finished ? (
-        <div className="little-chef-finish">
-          <div>🏅</div><p className="little-chef-kicker">KITCHEN COMPLETE</p>
-          <h1>Well done, Little Chef!</h1>
-          <p>You explored how to prepare {recipe.name}.</p>
-          <div className="little-chef-fact"><strong>Did you know?</strong><p>{recipe.fact}</p></div>
-          <button className="little-chef-primary" onClick={backToRecipes}>Choose another recipe</button>
+        </section>
+        <div className="game-dock">
+          <div className="game-actions">
+            <button type="button" className="game-button is-quiet" onClick={backToRecipes}>Recipes</button>
+            <button type="button" className="game-button" disabled={!selected.length} onClick={checkIngredients}>Check ingredients</button>
+          </div>
         </div>
-      ) : !checked ? (
-        <>
-          <div className="little-chef-recipe-heading">
-            <img src={recipe.image} alt="An ingredient used in this recipe" />
-            <div><p className="little-chef-kicker">INGREDIENT HUNT</p><h1>{recipe.name}</h1><p>{recipe.description}</p></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="quiz">
+      <GameProgress label={`Step ${step + 1} of ${recipe.steps.length}`} value={(step + 1) / recipe.steps.length} />
+      <IslandArt><span className="game-emoji" aria-hidden="true">👩‍🍳</span></IslandArt>
+      <section className="quiz-ask" key={step}>
+        <h2>{recipe.name}</h2>
+        <p className="game-step">{recipe.steps[step]}</p>
+      </section>
+      <div className="game-dock">
+        {step === 0 && (
+          <div className={`game-feedback${allCorrect ? ' is-right' : ''}`}>
+            <strong>{allCorrect ? '🎉 Perfect ingredient basket!' : '🌱 Good exploring!'}</strong>
+            <p>You found {correctCount} of {recipe.ingredients.length} needed ingredients. {recipe.fact}</p>
           </div>
-          <p className="little-chef-question">Tap the ingredients you need:</p>
-          <div className="little-chef-ingredients">
-            {ingredientOptions.map((item) => (
-              <button key={item} className={selected.includes(item) ? 'little-chef-ingredient selected' : 'little-chef-ingredient'} onClick={() => toggleIngredient(item)}>
-                <span>{selected.includes(item) ? '✓' : '+'}</span>{item}
-              </button>
-            ))}
-          </div>
-          <button className="little-chef-primary" disabled={!selected.length} onClick={checkIngredients}>Check Ingredients →</button>
-        </>
-      ) : (
-        <>
-          <p className="little-chef-kicker">COOKING STEPS · {step + 1} OF {recipe.steps.length}</p>
-          <h1>{recipe.name}</h1>
-          <div className="little-chef-step-card"><span>👩‍🍳</span><strong>{recipe.steps[step]}</strong></div>
-          {step === 0 && <div className="little-chef-feedback"><strong>{allCorrect ? '🎉 Perfect ingredient basket!' : '🌱 Good exploring!'}</strong><p>You found {correctCount} of {recipe.ingredients.length} needed ingredients. {recipe.fact}</p></div>}
-          <div className="little-chef-step-progress"><div style={{width: `${((step + 1) / recipe.steps.length) * 100}%`}} /></div>
-          <button className="little-chef-primary" onClick={nextStep}>{step === recipe.steps.length - 1 ? 'Finish Cooking ✓' : 'Next Step →'}</button>
-          <button className="little-chef-secondary" onClick={backToRecipes}>Choose another recipe</button>
-        </>
-      )}
+        )}
+        <div className="game-actions">
+          <button type="button" className="game-button is-quiet" onClick={backToRecipes}>Recipes</button>
+          <button type="button" className="game-button" onClick={nextStep}>{step === recipe.steps.length - 1 ? 'Finish cooking' : 'Next step'}</button>
+        </div>
+      </div>
     </div>
   );
 }
