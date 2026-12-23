@@ -1,0 +1,33 @@
+.plant-seed-game{width:min(100%,900px);margin:0 auto;padding:18px;color:#244331}
+.plant-seed-top,.plant-seed-progress-label,.plant-seed-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.plant-seed-top{margin-bottom:22px;font-weight:800}
+.plant-seed-top button,.plant-seed-secondary{border:0;background:#eaf4e9;color:#28583b;border-radius:14px;padding:11px 15px;font-weight:800;cursor:pointer}
+.plant-seed-progress-label{margin-bottom:8px;color:#66816e;font-size:12px;font-weight:900;letter-spacing:.08em}
+.plant-seed-progress{height:10px;overflow:hidden;border-radius:99px;background:#e7eee5;margin-bottom:22px}
+.plant-seed-progress>div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#71bd62,#f3c85b);transition:width .25s ease}
+.plant-seed-card,.plant-seed-result{background:#fff;border:1px solid #e3eddf;border-radius:26px;padding:clamp(20px,4vw,38px);box-shadow:0 12px 34px rgba(39,87,53,.09);text-align:center}
+.plant-seed-eyebrow{color:#6c9a5d;font-size:12px;font-weight:900;letter-spacing:.12em}
+.plant-seed-card h1,.plant-seed-result h1{margin:8px 0 14px;color:#28583b;font-size:clamp(25px,4vw,36px)}
+.plant-seed-scene{position:relative;display:flex;align-items:center;justify-content:center;min-height:155px;margin:18px 0 24px;overflow:hidden;border-radius:22px;background:linear-gradient(#e8f6ff 0 70%,#d5e9c7 70% 100%)}
+.plant-seed-sun{position:absolute;top:12px;right:16%;font-size:32px}.plant-seed-cloud{position:absolute;top:22px;left:17%;font-size:30px}
+.plant-seed-illustration{position:relative;z-index:1;font-size:clamp(65px,11vw,100px);filter:drop-shadow(0 5px 2px rgba(55,95,46,.12))}
+.plant-seed-ground{position:absolute;bottom:10px;color:#8e6843;font-size:20px;letter-spacing:-4px}
+.plant-seed-card h2{max-width:650px;margin:0 auto 8px;color:#314b39;font-size:clamp(19px,3vw,25px)}
+.plant-seed-instruction{color:#758579;margin:0 0 18px}
+.plant-seed-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:650px;margin:0 auto}
+.plant-seed-option{min-height:58px;border:2px solid #e1ebde;border-radius:16px;background:#f8fbf7;color:#35533d;padding:12px;font-size:16px;font-weight:800;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.plant-seed-option:hover:not(:disabled){transform:translateY(-2px);border-color:#91c47f}
+.plant-seed-option.is-selected{border-color:#69a95b;background:#edf7e9}
+.plant-seed-option.is-correct{border-color:#3b9a57;background:#e7f7e9;color:#246c39}
+.plant-seed-option.is-wrong{border-color:#d77b72;background:#fff0ee;color:#a9443d}
+.plant-seed-option:disabled{cursor:default}
+.plant-seed-feedback{max-width:650px;margin:18px auto 0;padding:15px 18px;border-radius:16px;text-align:left}
+.plant-seed-feedback p{margin:6px 0 0;line-height:1.5}
+.plant-seed-feedback.feedback-correct{background:#eaf7e9;color:#2c6a3b}.plant-seed-feedback.feedback-try-again{background:#fff5e7;color:#805b28}
+.plant-seed-actions{justify-content:center;flex-wrap:wrap;margin-top:22px}
+.plant-seed-primary{border:0;border-radius:15px;padding:13px 22px;background:#39894c;color:#fff;font-weight:900;cursor:pointer}
+.plant-seed-primary:disabled{opacity:.42;cursor:not-allowed}
+.plant-seed-result{padding-top:35px}.plant-seed-result-art{font-size:76px}.plant-seed-score{display:block;margin:8px 0;color:#39894c;font-size:38px}
+.plant-seed-growth-strip{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px 0;font-size:30px}
+.plant-seed-result .plant-seed-primary,.plant-seed-result .plant-seed-secondary{margin:5px}
+@media(max-width:560px){.plant-seed-game{padding:10px}.plant-seed-options{grid-template-columns:1fr}.plant-seed-actions{flex-direction:column}.plant-seed-actions button{width:100%}.plant-seed-growth-strip{gap:6px;font-size:24px}}
