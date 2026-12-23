@@ -598,3 +598,67 @@ body {
     display: none;
   }
 }
+
+/* Place pages on upright tablets: stacked, with room kept for the model */
+@media (min-width: 651px) and (min-height: 501px) {
+  .is-place {
+    height: 100dvh;
+  }
+
+  .is-place .topbar,
+  .is-place .bottom-bar {
+    flex: none;
+  }
+
+  .is-place .canvas-container {
+    flex: 0 0 36dvh;
+  }
+
+  .is-place .activity-section {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .is-place .activity-detail {
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 -4px 14px #0000001f;
+  }
+}
+
+/* Laptops and landscape tablets: the model on the left, activities on the right */
+@media (min-width: 900px) and (min-height: 501px) and (orientation: landscape) {
+  .is-place {
+    display: grid;
+    grid-template: 70px auto minmax(0, 1fr) 65px / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .is-place .topbar,
+  .is-place .bottom-bar {
+    grid-column: 1 / -1;
+  }
+
+  .is-place .world-heading {
+    grid-area: 2 / 1;
+    padding: 18px 24px 6px;
+  }
+
+  .is-place .canvas-container {
+    grid-area: 3 / 1;
+    margin: 8px 10px 18px 24px;
+  }
+
+  .is-place .activity-section {
+    grid-area: 2 / 2 / 4 / 3;
+    margin: 18px 24px 18px 10px;
+  }
+
+  .is-place .activity-grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+
+  .is-place .activity-heading {
+    text-align: left;
+  }
+}
