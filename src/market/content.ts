@@ -78,7 +78,7 @@ export const DISHES: Dish[] = [
     },
     asks: [
       { say: 'What is akara made from?', done: 'Akara is made from beans.', choices: [{ label: 'Beans', image: 'beans.webp' }, { label: 'Yam', image: 'yam.webp' }, { label: 'Fish', image: 'fish.webp' }] },
-      { say: 'Beans help your body to do what?', done: 'Beans help your body to grow strong.', choices: [{ label: 'Grow strong', emoji: '💪🏾' }, { label: 'Fly', emoji: '🪽' }, { label: 'Turn green', emoji: '🟢' }] },
+      { say: 'Beans help your body to do what?', done: 'Beans help your body to grow strong.', choices: [{ label: 'Grow strong', emoji: '💪🏾' }, { label: 'Fly', emoji: '✈️' }, { label: 'Turn green', emoji: '🟢' }] },
     ],
   },
   {

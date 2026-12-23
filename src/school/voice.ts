@@ -7,6 +7,9 @@ import { clipName } from './content';
 let clip: HTMLAudioElement | null = null;
 let turn = 0;
 let speaking = false;
+/** A line that starts with this is a sound file in assets/, played but never shown. */
+export const SOUND = '♪';
+const file = (line: string) => (line.startsWith(SOUND) ? `${line.slice(SOUND.length)}.mp3` : `audio/school/${clipName(line)}.mp3`);
 const listeners = new Set<() => void>();
 
 function setSpeaking(value: boolean) {
@@ -29,7 +32,7 @@ export function say(...lines: string[]) {
   const next = (i: number) => {
     if (mine !== turn) return;
     if (i === lines.length) return setSpeaking(false);
-    const audio = new Audio(`${import.meta.env.BASE_URL}assets/audio/school/${clipName(lines[i])}.mp3`);
+    const audio = new Audio(`${import.meta.env.BASE_URL}assets/${file(lines[i])}`);
     clip = audio;
     audio.onended = () => next(i + 1);
     // a missing clip or blocked sound must never stop the lesson: the words are on screen

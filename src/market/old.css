@@ -33,6 +33,7 @@
 }
 
 .spread[data-count='4'] { grid-template-columns: repeat(4, min(22cqw, 58cqh)); }
+.spread[data-count='2'] { grid-template-columns: repeat(2, min(36cqw, 76cqh)); }
 .spread[data-people='true'] { grid-auto-rows: 86cqh; }
 .spread[data-count='6'] { grid-template-columns: repeat(6, min(15cqw, 44cqh)); grid-auto-rows: 80cqh; gap: 1.2cqw; }
 .spread .is-emoji { font-size: min(17cqw, 34cqh); }
@@ -74,6 +75,7 @@
 .is-pairs { background: #0e8f7a; }
 .flips { --across: 4; display: grid; grid-template-columns: repeat(var(--across), min(21cqw, 44cqh)); grid-auto-rows: min(22cqw, 44cqh); gap: 2.2cqh min(2cqw, 14px); }
 .flips[data-count='4'] { grid-auto-rows: min(30cqw, 70cqh); }
+.flips[data-count='6'] { --across: 3; }
 .flips[data-count='12'] { --across: 6; grid-template-columns: repeat(6, min(14.5cqw, 44cqh)); }
 
 .flip { position: relative; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -203,6 +205,7 @@
 
 @media (orientation: portrait) {
   .spread { grid-template-columns: repeat(3, min(29cqw, 44cqh)); grid-auto-rows: min(40cqw, 44cqh); }
+  .spread[data-count='2'] { grid-template-columns: repeat(2, min(43cqw, 60cqh)); grid-auto-rows: min(52cqw, 60cqh); }
   .spread[data-people='true'] { grid-auto-rows: min(78cqw, 80cqh); }
   .spread[data-count='4'] { grid-template-columns: repeat(2, min(42cqw, 44cqh)); grid-auto-rows: min(42cqw, 44cqh); }
   .spread[data-count='4'] .is-emoji { font-size: min(24cqw, 24cqh); }
@@ -212,6 +215,7 @@
   .wall { height: 48cqh; aspect-ratio: 0.8; }
   .people .tile { width: 28cqw; height: 42cqh; }
   .flips { grid-template-columns: repeat(4, min(21.5cqw, 40cqh)); grid-auto-rows: min(28cqw, 40cqh); }
+  .flips[data-count='6'] { grid-template-columns: repeat(3, min(28cqw, 40cqh)); grid-auto-rows: min(34cqw, 42cqh); }
   .flips:has([src*='outfit-']) { grid-auto-rows: min(48cqw, 44cqh); }
   .flips[data-count='4'] { grid-template-columns: repeat(2, min(40cqw, 40cqh)); grid-auto-rows: 43cqh; }
   .flips[data-count='12'] { grid-template-columns: repeat(4, min(21.5cqw, 40cqh)); grid-auto-rows: min(28cqw, 29cqh); }

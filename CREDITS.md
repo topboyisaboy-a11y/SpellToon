@@ -22,11 +22,41 @@ Used in Market Square, in `public/assets/market`:
 | cassava.webp | Daniel Dan | images.unsplash.com/photo-1757283961570-682154747d9c |
 | jollof.webp | Keesha's Kitchen | images.unsplash.com/photo-1664992960082-0ea299a9c53e |
 
+Used in Safari Land, in `public/assets/safari`:
+
+| File | Photographer | Photo |
+| --- | --- | --- |
+| photo-elephant.webp | Wolfgang Hasselmann | images.unsplash.com/photo-1581852017103-68ac65514cf7 |
+| photo-monkey.webp | Emmanuel Ikwuegbu | images.unsplash.com/photo-1640475168104-95637a0d7ede |
+| photo-turtle.webp | Wexor Tmg | images.unsplash.com/photo-1437622368342-7a3d73a34c8f |
+| photo-lion.webp | Mika Brandt | images.unsplash.com/photo-1552410260-0fd9b577afa6 |
+| photo-parrot.webp | Aly Photography | images.unsplash.com/photo-1698409135463-a34e381db17b |
+| photo-hippo.webp | Glen Michaelsen | images.unsplash.com/photo-1707759610865-9a05aa23673d |
+| photo-antelope.webp | Jonathan Göhner | images.unsplash.com/photo-1785463432601-0d4d637d24ec |
+| photo-crocodile.webp | Hendrik Morkel | images.unsplash.com/photo-1778079246960-34c8135bbfc3 |
+| photo-owl.webp | Zdeněk Macháček | images.unsplash.com/photo-1553264701-d138db4fd5d4 |
+| photo-tortoise.webp | Craig Pattenaude | images.unsplash.com/photo-1597776941486-054bf5529210 |
+| photo-leopard.webp | Rajit Galaiya | images.unsplash.com/photo-1630315956721-b1cd928bd0d4 |
+| photo-gorilla.webp | Paula Robinson | images.unsplash.com/photo-1624975981958-9e5ea70cc8d1 |
+| skin-elephant.webp | Nam Anh | images.unsplash.com/photo-1557050543-4d5f4e07ef46 |
+| skin-turtle.webp | Randall Ruiz | images.unsplash.com/photo-1496196614460-48988a57fccf |
+| skin-leopard, skin-crocodile, skin-tortoise | as the photos above | |
+| place-savanna.webp | Luis Martinez | images.unsplash.com/photo-1759767119537-3ea0e5ff75de |
+| place-forest.webp | Hans Eiskonen | images.unsplash.com/photo-1432298026442-0eabd0a98870 |
+| place-river.webp | Temitayo Agbaje | images.unsplash.com/photo-1725273950282-26b7c1b09876 |
+| place-sea.webp | Ben Iwara | images.unsplash.com/photo-1738369349907-be6290e624c7 |
+
 ## Drawings
 
-The animals, tools and vegetables saved as `.webp` in `public/assets/farm` come from
-[Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT licence).
-The `.svg` pictures in that folder were drawn for SPELLTUNE.
+The animals, tools and vegetables saved as `.webp` in `public/assets/farm`, and the ones in `public/assets/safari`
+that are not listed as photos above, come from
+[Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT licence). Some
+were recoloured or changed: the grey parrot, the crow, the yellow bird and the antelope.
+The `.svg` pictures in those folders were drawn for SPELLTUNE.
+
+## Sounds
+
+The animal and weather sounds are listed in `public/assets/safari/snd/CREDITS.txt`, which is published with the app.
 
 ## Voice
 

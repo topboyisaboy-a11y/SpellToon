@@ -8,8 +8,6 @@ import IslandMap from './components/IslandMap';
 import PlaceScene from './components/PlaceScene';
 import { readStars } from './components/stars';
 
-import AnimalMatch from './games/AnimalMatch';
-import NatureExplorer from './games/NatureExplorer';
 import { SchoolHall, SchoolLesson } from './school/School';
 import { ROOMS } from './school/content';
 import { MarketHall, MarketLesson } from './market/Market';
@@ -17,6 +15,8 @@ import { STALLS } from './market/content';
 import { OLD_GAMES } from './market/old';
 import { FarmHall, FarmLesson } from './farm/Farm';
 import { FARM_GAMES } from './farm/content';
+import { SafariHall, SafariLesson } from './safari/Safari';
+import { SAFARI_GAMES } from './safari/content';
 import './App.css';
 import './PlacePage.css';
 import './games/games.css';
@@ -25,7 +25,6 @@ type Activity = {
   title: string;
   description: string;
   emoji: string;
-  comingSoon?: boolean;
 };
 
 type Destination = {
@@ -63,27 +62,11 @@ const destinations: Destination[] = [
   {
     id: 'safari',
     name: 'Safari Land',
-    description: 'Explore animals, nature and science.',
+    description: 'Meet wild animals and look after nature.',
     model: '/models/spelltune_SafariLand.glb',
     color: '#FFB52E',
-    emoji: '🦒',
-    activities: [
-      {
-        title: 'Animal Sounds',
-        description: 'Discover the sounds animals make.',
-        emoji: '🦁',
-      },
-      {
-        title: 'Animal Match',
-        description: 'Match animals to their pictures.',
-        emoji: '🐘',
-      },
-      {
-        title: 'Nature Explorer',
-        description: 'Discover habitats and the natural world.',
-        emoji: '🌳',
-      },
-    ],
+    emoji: '🐘',
+    activities: SAFARI_GAMES,
   },
   {
     id: 'farm',
@@ -146,9 +129,6 @@ const destinations: Destination[] = [
   },
 ];
 
-/** Places without their own hall still list their games as cards; these ones are ready. */
-const isPlayable = ({ title }: Activity) => title === 'Animal Match' || title === 'Nature Explorer';
-
 function ModelLoading() {
   const { active } = useProgress();
   return active ? (
@@ -185,10 +165,6 @@ export default function App() {
     setSelectedActivity(null);
   }
 
-  function startActivity(activity: Activity) {
-    if (isPlayable(activity)) setPlayingActivity(activity);
-  }
-
   const exitGame = useCallback(() => {
     setPlayingActivity(null);
     setSelectedActivity(null);
@@ -198,6 +174,8 @@ export default function App() {
   const playingStall = active?.id === 'market' ? [...STALLS, ...OLD_GAMES].find((stall) => stall.title === playingActivity?.title) : undefined;
 
   const playingFarm = active?.id === 'farm' ? FARM_GAMES.find((game) => game.title === playingActivity?.title) : undefined;
+
+  const playingSafari = active?.id === 'safari' ? SAFARI_GAMES.find((game) => game.title === playingActivity?.title) : undefined;
 
   return (
     <>
@@ -266,11 +244,9 @@ export default function App() {
               <MarketLesson stall={playingStall.id} onExit={exitGame} />
             ) : playingFarm ? (
               <FarmLesson game={playingFarm.id} onExit={exitGame} />
-            ) : playingActivity.title === 'Animal Match' ? (
-              <AnimalMatch onExit={exitGame} />
-            ) : (
-              <NatureExplorer onExit={exitGame} />
-            )}
+            ) : playingSafari ? (
+              <SafariLesson game={playingSafari.id} onExit={exitGame} />
+            ) : null}
           </div>
         </section>
       )}
@@ -312,7 +288,11 @@ export default function App() {
         <FarmHall onOpen={(id) => setPlayingActivity(FARM_GAMES.find((game) => game.id === id)!)} />
       )}
 
-      {active && !['knowledge', 'market', 'farm'].includes(active.id) && !playingActivity && (
+      {active?.id === 'safari' && !playingActivity && (
+        <SafariHall onOpen={(id) => setPlayingActivity(SAFARI_GAMES.find((game) => game.id === id)!)} />
+      )}
+
+      {active && !['knowledge', 'market', 'farm', 'safari'].includes(active.id) && !playingActivity && (
         <section className="activity-section">
           <div className="activity-heading">
             <div>
@@ -328,30 +308,24 @@ export default function App() {
           </div>
 
           <div className="activity-grid">
-            {active.activities.map((activity) => {
-              const playable = isPlayable(activity);
+            {active.activities.map((activity) => (
+              <button
+                type="button"
+                className={`activity-card${selectedActivity?.title === activity.title ? ' activity-selected' : ''}`}
+                aria-pressed={selectedActivity?.title === activity.title}
+                key={activity.title}
+                onClick={() => setSelectedActivity(activity)}
+              >
+                <span className="activity-card-top">
+                  <span className="activity-emoji">{activity.emoji}</span>
+                  <span className="activity-status">Coming soon</span>
+                </span>
 
-              return (
-                <button
-                  type="button"
-                  className={`activity-card${playable ? ' is-playable' : ''}${
-                    selectedActivity?.title === activity.title ? ' activity-selected' : ''
-                  }`}
-                  aria-pressed={selectedActivity?.title === activity.title}
-                  key={activity.title}
-                  onClick={() => setSelectedActivity(activity)}
-                >
-                  <span className="activity-card-top">
-                    <span className="activity-emoji">{activity.emoji}</span>
-                    <span className="activity-status">{playable ? 'Play' : 'Coming soon'}</span>
-                  </span>
+                <strong>{activity.title}</strong>
 
-                  <strong>{activity.title}</strong>
-
-                  <span className="activity-description">{activity.description}</span>
-                </button>
-              );
-            })}
+                <span className="activity-description">{activity.description}</span>
+              </button>
+            ))}
           </div>
         </section>
       )}
@@ -365,16 +339,7 @@ export default function App() {
 
             <p>{selectedActivity.description}</p>
 
-            {isPlayable(selectedActivity) ? (
-              <button
-                className="explore-button"
-                onClick={() => startActivity(selectedActivity)}
-              >
-                {selectedActivity.title === 'Animal Match' ? 'Start Animal Match' : 'Explore Nature'}
-              </button>
-            ) : (
-              <small>We're still building this one. Come back soon!</small>
-            )}
+            <small>We're still building this one. Come back soon!</small>
           </div>
 
           <button

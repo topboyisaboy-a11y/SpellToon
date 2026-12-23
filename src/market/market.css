@@ -865,6 +865,8 @@
   list-style: none;
 }
 
+.line:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, min(28cqw, 52cqh)); }
+
 .line li,
 .step-card {
   display: flex;
@@ -1422,7 +1424,9 @@ button.cell.is-wrong { animation: shake 0.45s; }
   .shelf-item .goods .m-pic { width: 26cqw; height: 24cqw; }
   .scale { height: min(88cqh, 92cqw); }
   .line { grid-template-columns: repeat(2, min(44cqw, 40cqh)); }
+  .line:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, min(29cqw, 40cqh)); }
   .line li, .step-card { height: min(30cqw, 22cqh); }
+  .line:has(> :nth-child(3):last-child) > * { height: min(38cqw, 38cqh); }
   .is-order .line .m-pic { font-size: min(18cqw, 13cqh); }
   .is-order .line li:not(.is-full) { font-size: 10cqh; }
   .ingredient { width: min(27cqw, 26cqh); }

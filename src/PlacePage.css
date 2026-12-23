@@ -248,19 +248,14 @@
   font: 800 14px/1.1 'Baloo 2', 'Nunito', sans-serif;
 }
 
-.is-playable .activity-status {
-  background: #11804f;
-  color: #fff;
-}
-
-/* not ready yet: flat and faded, so the playable tiles stand forward */
-.activity-card:not(.is-playable) {
+/* not ready yet: flat and faded */
+.activity-card {
   border-color: #0e3b5c80;
   background: #ffffffb8;
   box-shadow: none;
 }
 
-.activity-card:not(.is-playable) .activity-emoji {
+.activity-card .activity-emoji {
   background: #ffffff99;
 }
 
@@ -453,7 +448,7 @@
     font-size: 13px;
   }
 
-  .activity-card:not(.is-playable) .activity-status {
+  .activity-card .activity-status {
     flex: 0 1 auto;
     padding-inline: 0;
     text-align: right;

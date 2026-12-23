@@ -1,0 +1,22 @@
+Sounds in SPELLTUNE's Safari Land
+
+All recorded by people on freesound.org, and shortened and levelled for this app.
+
+frog.mp3: "tree frog.wav" by reinsamba, https://freesound.org/s/15689/, Creative Commons Attribution
+bee.mp3: "Bumble bee long.wav" by CGEffex, https://freesound.org/s/99955/, Creative Commons Attribution
+bird.mp3: "binaural-birds-06-05-2013.flac" by dwareing, https://freesound.org/s/187769/, CC0
+cricket.mp3: "CricketFX.wav" by Mark_Ian, https://freesound.org/s/162786/, CC0
+crow.mp3: "crow 1" by pepv, https://freesound.org/s/188287/, CC0
+rooster.mp3: "rooster.wav" by bob58, https://freesound.org/s/164859/, CC0
+hen.mp3: "Polish hen cackling.wav" by eksaa, https://freesound.org/s/232495/, CC0
+dog.mp3: "Dog Bark 4.wav" by esperri, https://freesound.org/s/118964/, CC0
+cow.mp3: "Cow mooing in south of France" by felix.blume, https://freesound.org/s/163727/, CC0
+sheep.mp3: "A herd of sheep are bleating" by felix.blume, https://freesound.org/s/197408/, CC0
+cat.mp3: "cat meow" by tuberatanka, https://freesound.org/s/110011/, CC0
+rain.mp3: "rain.ogg" by thammo, https://freesound.org/s/54958/, CC0
+thunder.mp3: "Lightening.wav" by chrscrwfrd18, https://freesound.org/s/156999/, CC0
+waves.mp3: "sea waves atmo.wav" by monotraum, https://freesound.org/s/208810/, CC0
+wind.mp3: "111224_04 wind.WAV" by toiletrolltube, https://freesound.org/s/179496/, CC0
+
+Creative Commons Attribution: https://creativecommons.org/licenses/by/3.0/
+CC0: https://creativecommons.org/publicdomain/zero/1.0/

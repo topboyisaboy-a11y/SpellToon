@@ -145,7 +145,7 @@ const SOUP_OR_SWALLOW: typeof GROUND = {
   items: [...SOUPS.map((id) => ({ ...card(id), bin: 0 as const })), ...SWALLOWS.map((id) => ({ ...card(id), bin: 1 as const }))],
 };
 const ANIMALS: { say: string; done: string; options: Card[] }[] = [
-  { say: 'What does a fish use to swim?', done: 'A fish swims with its fins and its tail.', options: [{ picture: '🐟', label: 'Fins' }, { picture: '🦵🏾', label: 'Legs' }, { picture: '🪽', label: 'Wings' }] },
+  { say: 'What does a fish use to swim?', done: 'A fish swims with its fins and its tail.', options: [{ picture: '🐟', label: 'Fins' }, { picture: '🦵🏾', label: 'Legs' }, { picture: '🦋', label: 'Wings' }] },
   { say: 'Which animal gives us eggs?', done: 'Hens lay eggs.', options: [{ picture: '🐓', label: 'Hen' }, { picture: '🐐', label: 'Goat' }, { picture: '🐟', label: 'Catfish' }] },
   { say: 'Which animal gives us milk?', done: 'Cows give us milk.', options: [{ picture: '🐄', label: 'Cow' }, { picture: '🦀', label: 'Crab' }, { picture: '🐓', label: 'Chicken' }] },
 ];

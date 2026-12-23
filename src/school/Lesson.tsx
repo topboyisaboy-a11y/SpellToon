@@ -7,7 +7,7 @@ import { PRAISE } from './content';
 import type { Level } from './content';
 import { AdaSays } from './HallParts';
 import { finishVisit, readVisits, visitsTo } from './progress';
-import { hush, say } from './voice';
+import { SOUND, hush, say } from './voice';
 import './school.css';
 
 export interface StepActions {
@@ -53,7 +53,7 @@ export default function Lesson<S extends { kind: string }>(
   useEffect(() => hush, []);
 
   function tell(...next: string[]) {
-    setLines(next);
+    setLines(next.filter((line) => !line.startsWith(SOUND)));
     say(...next);
   }
 
