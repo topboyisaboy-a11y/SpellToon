@@ -74,6 +74,8 @@ body {
 }
 
 .canvas-container {
+  /* keep the 3D map labels (very high z-index) below overlays like the loader */
+  isolation: isolate;
   flex: 1;
   min-height: 0;
   margin: 8px 3%;
