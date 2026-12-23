@@ -19,7 +19,7 @@ const COLOURS = [
 const ROUND_COUNT = 6;
 
 function colourChoices(value: string): string[] {
-  return value.split(/,| or /i).map((colour) => colour.trim()).filter(Boolean);
+  return value.split(/,| or /i).map((colour) => {\n    const clean = colour.trim();\n    return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();\n  }).filter(Boolean);
 }
 
 function makeRound(difficulty: GameDifficulty): FruitRound {
