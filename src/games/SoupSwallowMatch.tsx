@@ -60,7 +60,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Okra Soup',
       emoji: '🍲',
-      image: '/assets/market-square/food/soups-and-meals/tomato-stew-bowl.png',
+      image: '/assets/market-square/food/soups-and-meals/soup-greens-bowl.png',
       prompt: 'Which vegetable gives Okra Soup its name?',
       options: {
         beginner: ['Okra', 'Carrot cake'],
@@ -114,7 +114,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Amala',
       emoji: '🟤',
-      image: '/assets/market-square/ingredients/crops-and-staples/yam.png',
+      image: '/assets/market-square/food/soups-and-meals/swallow-white-plate.png',
       prompt: 'What is commonly used to make yam flour Amala?',
       options: {
         beginner: ['Yam', 'Orange'],
@@ -168,6 +168,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Egusi Soup',
       emoji: '🥘',
+      image: '/assets/market-square/food/soups-and-meals/soup-greens-bowl.png',
       prompt: 'Choose a swallow people commonly enjoy with Egusi Soup.',
       options: {
         beginner: ['Eba', 'Pancakes'],
@@ -201,6 +202,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Okra Soup',
       emoji: '🍲',
+      image: '/assets/market-square/food/soups-and-meals/soup-greens-bowl.png',
       prompt: 'Choose a swallow that can go with Okra Soup.',
       options: {
         beginner: ['Pounded yam', 'Chocolate'],
@@ -217,6 +219,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Oha Soup',
       emoji: '🥣',
+      image: '/assets/market-square/food/soups-and-meals/leafy-soup-bowl.png',
       prompt: 'Which swallow can people enjoy with Oha Soup?',
       options: {
         beginner: ['Fufu', 'Toast'],
