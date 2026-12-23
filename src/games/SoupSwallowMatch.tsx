@@ -131,7 +131,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Pounded Yam',
       emoji: '🥣',
-      image: '/assets/market-square/ingredients/crops-and-staples/yam.png',
+      image: '/assets/market-square/food/soups-and-meals/swallow-white-plate.png',
       prompt: 'Which food is pounded to make Pounded Yam?',
       options: {
         beginner: ['Yam', 'Watermelon'],
