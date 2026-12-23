@@ -14,6 +14,7 @@ import BreakfastExplorer from './games/BreakfastExplorer';
 import LittleChef from './games/LittleChef';
 import AnimalMatch from './games/AnimalMatch';
 import NatureExplorer from './games/NatureExplorer';
+import FruitCountingChallenge from './games/FruitCountingChallenge';
 import './App.css';
 
 type Activity = {
@@ -373,8 +374,9 @@ export default function App() {
     const isLittleChef = active?.id === 'market' && activity.title === 'Little Chef';
     const isAnimalMatch = active?.id === 'safari' && activity.title === 'Animal Match';
     const isNatureExplorer = active?.id === 'safari' && activity.title === 'Nature Explorer';
+    const isFruitCounting = active?.id === 'farm' && activity.title === 'Fruit Counting Challenge';
 
-    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins || isFishMeat || isBreakfast || isLittleChef || isAnimalMatch || isNatureExplorer) {
+    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins || isFishMeat || isBreakfast || isLittleChef || isAnimalMatch || isNatureExplorer || isFruitCounting) {
       setPlayingActivity(activity);
     }
   }
@@ -494,6 +496,8 @@ export default function App() {
               <AnimalMatch onExit={exitGame} />
             ) : playingActivity.title === 'Nature Explorer' ? (
               <NatureExplorer onExit={exitGame} />
+            ) : playingActivity.title === 'Fruit Counting Challenge' ? (
+              <FruitCountingChallenge onExit={exitGame} />
             ) : (
               <PhaserGame onExit={exitGame} />
             )}
@@ -561,7 +565,7 @@ export default function App() {
             {active.activities.filter((activity) => !(active.id === 'market' && activity.title === 'African Traditional Clothes')).map((activity) => {
               const playable =
                 (active.id === 'farm' &&
-                  activity.title === 'African Fruits Adventure') ||
+                  (activity.title === 'African Fruits Adventure' || activity.title === 'Fruit Counting Challenge')) ||
                 (active.id === 'safari' && (activity.title === 'Animal Match' || activity.title === 'Nature Explorer')) ||
                 (active.id === 'market' &&
                   (activity.title === 'The Big Nigerian Food Test' ||
@@ -621,7 +625,7 @@ export default function App() {
                 <p>{selectedActivity.description}</p>
 
                 {(active.id === 'farm' &&
-                  selectedActivity.title === 'African Fruits Adventure') ||
+                  (selectedActivity.title === 'African Fruits Adventure' || selectedActivity.title === 'Fruit Counting Challenge')) ||
                 (active.id === 'safari' && (selectedActivity.title === 'Animal Match' || selectedActivity.title === 'Nature Explorer')) ||
                 (active.id === 'market' &&
                   (selectedActivity.title === 'The Big Nigerian Food Test' ||
@@ -659,7 +663,9 @@ export default function App() {
                                       ? 'Start Animal Match →'
                                       : selectedActivity.title === 'Nature Explorer'
                                         ? 'Explore Nature →'
-                                        : 'Play Adventure →'}
+                                        : selectedActivity.title === 'Fruit Counting Challenge'
+                                          ? 'Start Counting →'
+                                          : 'Play Adventure →'}
                   </button>
                 ) : selectedActivity.comingSoon ? (
                   <small>
