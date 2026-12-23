@@ -25,7 +25,8 @@ OUT = ROOT / 'public/assets/audio/school'
 # the voice reads these Nigerian words wrongly unless they are spelled as they sound
 SOUNDS = {'Abuja': 'Aboojah', 'Ada': 'Ahdah', 'Hausa': 'Howsa', 'Igbo': 'Eebo', 'Yoruba': 'Yorrooba', 'Kano': 'Kahno', 'jollof': 'jolloff', 'Jollof': 'Jolloff',
           'naira': 'nyrah', 'garri': 'gahree', 'Garri': 'Gahree', 'eba': 'ebbah', 'akara': 'ahkahrah', 'Akara': 'Ahkahrah',
-          'agbada': 'ahgbahdah', 'gele': 'ghelleh', 'hijab': 'heejahb'}
+          'agbada': 'ahgbahdah', 'gele': 'ghelleh', 'hijab': 'heejahb',
+          'egusi': 'ehgoosee', 'Egusi': 'Ehgoosee', 'amala': 'ahmahlah', 'Amala': 'Ahmahlah', 'moi': 'moy', 'Moi': 'Moy', 'suya': 'sooyah', 'Suya': 'Sooyah', 'Eba': 'Ebbah'}
 
 js = """Promise.all([import('./src/school/content.ts'), import('./src/market/content.ts')]).then(([school, market]) =>
   console.log(JSON.stringify([...new Set([...school.allLines(), ...market.allLines()])].map(t => [t, school.clipName(t)]))))"""

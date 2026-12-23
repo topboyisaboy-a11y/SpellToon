@@ -6,8 +6,12 @@ import { ITEMS, mixedUp, shuffle } from './goods.ts';
 import type { Card, ItemId } from './goods.ts';
 import { TAKE_HOME_MORE, buildMore, moreLines } from './more.ts';
 import type { MoreStallId, MoreStep } from './more.ts';
+import { TAKE_HOME_OLD, buildOld, oldLines } from './old.ts';
+import type { OldId, OldStep } from './old.ts';
 
 export type StallId = 'naira' | 'measure' | 'kitchen' | MoreStallId;
+/** Every lesson in the market: the six stalls and the nine games below them. */
+export type LessonId = StallId | OldId;
 
 export const STALLS: { id: StallId; title: string; emoji: string; description: string; color: string }[] = [
   { id: 'veg', title: 'Pepper and Tomato', emoji: '🍅', description: 'Sort and count the vegetables.', color: '#e8483f' },
@@ -78,17 +82,17 @@ export const DISHES: Dish[] = [
     ],
   },
   {
-    name: 'eba and green soup', plate: ['eba.svg', 'efo.webp'], shop: ['leaves', 'palm-oil', 'fish'], grain: 'garri', vessel: 'pot', colour: '#7d8a2c',
+    name: 'eba and green soup', plate: ['eba.webp', 'efo.webp'], shop: ['leaves', 'palm-oil', 'fish'], grain: 'garri', vessel: 'pot', colour: '#7d8a2c',
     mix: ['palm-oil', 'leaves', 'fish'],
     cooked: 'The soup is ready. A grown-up mixes the garri with hot water to make eba.',
     order: {
       say: 'How do we make eba? Put the pictures in order.',
-      cards: [{ picture: 'garri.webp', label: 'Garri' }, { picture: '♨️', label: 'Hot water' }, { picture: 'eba.svg', label: 'Eba' }, { picture: 'efo.webp', label: 'Eat with soup' }],
+      cards: [{ picture: 'garri.webp', label: 'Garri' }, { picture: '♨️', label: 'Hot water' }, { picture: 'eba.webp', label: 'Eba' }, { picture: 'efo.webp', label: 'Eat with soup' }],
       done: 'Garri and hot water make eba!',
     },
     journey: {
       say: 'Where does eba come from? Put the pictures in order.',
-      cards: [{ picture: '🌱', label: 'Plant' }, { picture: 'cassava.webp', label: 'Cassava roots' }, { picture: 'garri.webp', label: 'Garri' }, { picture: 'eba.svg', label: 'Eba' }],
+      cards: [{ picture: '🌱', label: 'Plant' }, { picture: 'cassava.webp', label: 'Cassava roots' }, { picture: 'garri.webp', label: 'Garri' }, { picture: 'eba.webp', label: 'Eba' }],
       done: 'Cassava roots become garri, and garri becomes eba.',
     },
     asks: [
@@ -120,7 +124,8 @@ export type MarketStep =
   | { kind: 'mix'; dish: Dish; table: ItemId[]; named: boolean; brought: boolean }
   | { kind: 'stir'; dish: Dish }
   | { kind: 'serve'; dish: Dish }
-  | MoreStep;
+  | MoreStep
+  | OldStep;
 
 const HUNDREDS = (n: number): NoteValue[] => Array(n).fill(1);
 
@@ -135,8 +140,9 @@ export const WEIGH: { heavy: Card; light: Card; why: string }[] = [
   { heavy: { picture: 'coconut.webp', label: 'Coconut' }, light: { picture: 'leaves.webp', label: 'Green leaves' }, why: 'The coconut goes down. It is heavier.' },
 ];
 
-export function buildStall(stall: StallId, level: Level, visit: number, dish: Dish, basket: ItemId[]): MarketStep[] {
+export function buildStall(stall: LessonId, level: Level, visit: number, dish: Dish, basket: ItemId[]): MarketStep[] {
   if (stall === 'veg' || stall === 'cloth' || stall === 'list') return buildMore(stall, level, visit);
+  if (stall !== 'naira' && stall !== 'measure' && stall !== 'kitchen') return buildOld(stall, level, visit);
   const { grain } = dish;
   if (stall === 'naira') {
     // what the vegetable stall already sold is not bought again: a treat takes its place
@@ -245,8 +251,9 @@ export const NOT_YET = 'Something else comes first. Try again!';
 export const serveSay = 'The food is ready. Tap the lid!';
 export const served = (dish: Dish) => `We made ${dish.name}!`;
 
-export const TAKE_HOME: Record<StallId, [string, string, string]> = {
+export const TAKE_HOME: Record<LessonId, [string, string, string]> = {
   ...TAKE_HOME_MORE,
+  ...TAKE_HOME_OLD,
   naira: ['Ask a grown-up to show you a naira note.', 'Next time you go shopping, find a price and read it.', 'Help someone at home count the change.'],
   measure: ['Fill a cup with water, then pour it out.', 'Count how many cups of water fill a bowl.', 'Hold two things at home. Which one is heavier?'],
   kitchen: ['Help someone wash the vegetables.', 'Ask someone at home how they cook your favourite food.', 'Ask someone at home where your food comes from.'],
@@ -255,6 +262,7 @@ export const TAKE_HOME: Record<StallId, [string, string, string]> = {
 export function allLines(): string[] {
   const lines = new Set<string>([
     ...moreLines(),
+    ...oldLines(),
     FILL_BASKET, LETS_COOK, SAME_NOTE, TOO_LITTLE, TOO_MUCH, TOTAL, TOTAL_HINT, GIVE_CHANGE, POUR_MORE, POUR_LESS, HOW_MANY, HOW_MANY_NOW,
     HEAVIER, WASH, WASH_DONE, BROUGHT, NOT_IN_THIS, NOT_YET, NOT_THAT, serveSay, stirSay('pot'), stirSay('bowl'),
     ...Object.values(JARS).flatMap((j) => [j.say, j.done]), ...WEIGH.map((w) => w.why), ...Object.values(TAKE_HOME).flat(),

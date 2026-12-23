@@ -7,21 +7,23 @@ import type { StepActions } from '../school/Lesson';
 import { readVisits, visitsTo } from '../school/progress';
 import { hush, say } from '../school/voice';
 import { FILL_BASKET, ITEMS, LETS_COOK, STALLS, TAKE_HOME, buildStall, vegetables, welcome } from './content';
-import type { MarketStep, StallId } from './content';
+import type { LessonId, MarketStep } from './content';
 import { DesignStep, DressStep, MirrorStep, SameStep } from './cloth';
 import { AskStep, MixStep, OrderStep, ServeStep, StirStep, WashStep } from './kitchen';
+import { CutStep, EatStep, FishStep, PoundStep, RowsStep, ShareStep, TrayStep } from './counter';
 import { FillStep, HowManyStep, JarsStep, ScaleStep } from './measuring';
 import { MissingStep, RecallStep } from './memory';
 import { ChangeStep, MatchStep, PayStep, PriceStep, TotalStep } from './money';
+import { OLD_GAMES } from './old';
 import { Pic } from './Parts';
 import { CountStep, GatherStep, PatternStep, SortStep, StacksStep, TensStep } from './peppers';
+import { KindsStep, LinkStep, OneStep, PairsStep, PeekStep, PlateStep, ShadowStep } from './table';
 import { buy, nextTrip, today } from './trip';
 import './market.css';
+import './old.css';
 
-interface Game { title: string; emoji: string }
-
-/** The market: today's shopping list, then the stalls. */
-export function MarketHall({ games, onOpen }: { games: Game[]; onOpen: (title: string) => void }) {
+/** The market: today's shopping list, then the stalls and the other games. */
+export function MarketHall({ onOpen }: { onOpen: (title: string) => void }) {
   const level = useLevel();
   const [visits] = useState(readVisits);
   const [{ dish, list, basket, full, next }] = useState(today);
@@ -66,8 +68,11 @@ export function MarketHall({ games, onOpen }: { games: Game[]; onOpen: (title: s
       </div>
       <h2 className="more-title">More market games</h2>
       <div className="more-games">
-        {games.map((game) => (
-          <button type="button" key={game.title} onClick={() => onOpen(game.title)}><span aria-hidden="true">{game.emoji}</span>{game.title}</button>
+        {OLD_GAMES.map((game) => (
+          <button type="button" key={game.id} onClick={() => onOpen(game.title)}>
+            <span aria-hidden="true">{game.emoji}</span>{game.title}
+            {visitsTo(visits, game.id, level) > 0 && <span className="door-star" role="img" aria-label="Finished">⭐</span>}
+          </button>
         ))}
       </div>
     </section>
@@ -102,12 +107,26 @@ function renderStep(step: MarketStep, actions: StepActions) {
     case 'mirror': return <MirrorStep {...actions} step={step} />;
     case 'design': return <DesignStep {...actions} step={step} />;
     case 'recall': return <RecallStep {...actions} step={step} />;
+    case 'one': return <OneStep {...actions} step={step} />;
+    case 'shadow': return <ShadowStep {...actions} step={step} />;
+    case 'link': return <LinkStep {...actions} step={step} />;
+    case 'pairs': return <PairsStep {...actions} step={step} />;
+    case 'peek': return <PeekStep {...actions} step={step} />;
+    case 'kinds': return <KindsStep {...actions} step={step} />;
+    case 'plate': return <PlateStep {...actions} step={step} />;
+    case 'tray': return <TrayStep {...actions} step={step} />;
+    case 'share': return <ShareStep {...actions} step={step} />;
+    case 'fish': return <FishStep {...actions} step={step} />;
+    case 'eat': return <EatStep {...actions} step={step} />;
+    case 'rows': return <RowsStep {...actions} step={step} />;
+    case 'pound': return <PoundStep {...actions} step={step} />;
+    case 'cut': return <CutStep {...actions} step={step} />;
     case 'missing': return <MissingStep {...actions} step={step} />;
   }
 }
 
 /** One visit to a stall. What was bought goes in the basket; a cooked meal ends the trip. */
-export function MarketLesson({ stall, onExit }: { stall: StallId; onExit: () => void }) {
+export function MarketLesson({ stall, onExit }: { stall: LessonId; onExit: () => void }) {
   const level = useLevel();
 
   function finish() {

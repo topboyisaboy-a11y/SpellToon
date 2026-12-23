@@ -10,15 +10,6 @@ import { readStars } from './components/stars';
 
 // Phaser is large and only needed for one activity, so it downloads on demand
 const PhaserGame = lazy(() => import('./engine/ehaan/PhaserGame'));
-import FoodTest from './games/FoodTest';
-import SoupSwallowMatch from './games/SoupSwallowMatch';
-import NigerianSnacksBakery from './games/NigerianSnacksBakery';
-import AfricanTraditionalClothes from './games/AfricanTraditionalClothes';
-import NigerianFoodExplorer from './games/NigerianFoodExplorer';
-import FoodOrigins from './games/FoodOrigins';
-import FishMeatDiscovery from './games/FishMeatDiscovery';
-import BreakfastExplorer from './games/BreakfastExplorer';
-import LittleChef from './games/LittleChef';
 import AnimalMatch from './games/AnimalMatch';
 import NatureExplorer from './games/NatureExplorer';
 import FruitCountingChallenge from './games/FruitCountingChallenge';
@@ -30,6 +21,7 @@ import { SchoolHall, SchoolLesson } from './school/School';
 import { ROOMS } from './school/content';
 import { MarketHall, MarketLesson } from './market/Market';
 import { STALLS } from './market/content';
+import { OLD_GAMES } from './market/old';
 import './App.css';
 import './PlacePage.css';
 import './games/games.css';
@@ -70,58 +62,7 @@ const destinations: Destination[] = [
     emoji: '🛍️',
     activities: [
       ...STALLS,
-      {
-        title: 'African Traditional Clothes',
-        description: 'Discover the clothes people wear in Nigeria.',
-        emoji: '👗',
-      },
-      {
-        title: 'Nigerian Food Explorer',
-        description: 'Recognise popular Nigerian foods, soups and swallows.',
-        emoji: '🍲',
-      },
-      {
-        title: 'Breakfast Explorer',
-        description:
-          'Discover Yoruba, Igbo and Hausa breakfast traditions.',
-        emoji: '🍳',
-      },
-      {
-        title: 'Soup and Swallow Match',
-        description:
-          'Explore Nigerian soups, discover their ingredients, identify swallows and match common food combinations.',
-        emoji: '🥣',
-      },
-      {
-        title: 'Food Origins',
-        description:
-          'Discover the crops used to make pap, garri, tuwo and other foods.',
-        emoji: '🌽',
-      },
-      {
-        title: 'Fish and Meat Discovery',
-        description:
-          'Identify different fish, meats and other animal-based foods.',
-        emoji: '🐟',
-      },
-      {
-        title: 'The Big Nigerian Food Test',
-        description:
-          'Test everything you have learned about Nigerian foods, soups, swallows and ingredients.',
-        emoji: '📝',
-      },
-      {
-        title: 'Little Chef',
-        description:
-          'Collect ingredients and prepare Nigerian meals in a fun cooking adventure.',
-        emoji: '👩‍🍳',
-        
-      },
-      {
-        title: 'Nigerian Snacks & Bakery',
-        description: 'Discover puff-puff, chin chin, meat pie and more Nigerian treats.',
-        emoji: '🥟',
-      },
+      ...OLD_GAMES,
     ],
   },
   {
@@ -308,7 +249,7 @@ export default function App() {
     setStars(readStars());
   }, []);
 
-  const playingStall = active?.id === 'market' ? STALLS.find((stall) => stall.title === playingActivity?.title) : undefined;
+  const playingStall = active?.id === 'market' ? [...STALLS, ...OLD_GAMES].find((stall) => stall.title === playingActivity?.title) : undefined;
 
   return (
     <>
@@ -375,24 +316,6 @@ export default function App() {
               <SchoolLesson room={ROOMS.find((room) => room.title === playingActivity.title)!.id} onExit={exitGame} />
             ) : playingStall ? (
               <MarketLesson stall={playingStall.id} onExit={exitGame} />
-            ) : playingActivity.title === 'The Big Nigerian Food Test' ? (
-              <FoodTest onExit={exitGame} />
-            ) : playingActivity.title === 'Soup and Swallow Match' ? (
-              <SoupSwallowMatch onExit={exitGame} />
-            ) : playingActivity.title === 'Nigerian Snacks & Bakery' ? (
-              <NigerianSnacksBakery onExit={exitGame} />
-            ) : playingActivity.title === 'African Traditional Clothes' ? (
-              <AfricanTraditionalClothes onExit={exitGame} />
-            ) : playingActivity.title === 'Nigerian Food Explorer' ? (
-              <NigerianFoodExplorer />
-            ) : playingActivity.title === 'Food Origins' ? (
-              <FoodOrigins />
-            ) : playingActivity.title === 'Fish and Meat Discovery' ? (
-              <FishMeatDiscovery />
-            ) : playingActivity.title === 'Breakfast Explorer' ? (
-              <BreakfastExplorer onExit={exitGame} />
-            ) : playingActivity.title === 'Little Chef' ? (
-              <LittleChef />
             ) : playingActivity.title === 'Animal Match' ? (
               <AnimalMatch onExit={exitGame} />
             ) : playingActivity.title === 'Nature Explorer' ? (
@@ -445,7 +368,6 @@ export default function App() {
 
       {active?.id === 'market' && !playingActivity && (
         <MarketHall
-          games={active.activities.slice(STALLS.length)}
           onOpen={(title) => setPlayingActivity(active.activities.find((item) => item.title === title)!)}
         />
       )}
