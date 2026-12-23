@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useGameSettings, type GameDifficulty } from '../settings/gameSettings';
+import { useGameSettings } from '../settings/gameSettings';
 import './LittleChef.css';
 
 type Recipe = {
@@ -42,7 +42,6 @@ const RECIPES: Recipe[] = [
   },
 ];
 
-const ALL_INGREDIENTS = ['Beans', 'Onion', 'Pepper', 'Rice', 'Tomatoes', 'Palm oil', 'Maize', 'Water', 'Banana', 'Coconut', 'Yam'];
 
 interface LittleChefProps { onExit: () => void; }
 
@@ -68,7 +67,6 @@ export default function LittleChef({ onExit }: LittleChefProps) {
     setSelected((current) => current.includes(item) ? current.filter((value) => value !== item) : [...current, item]);
   }
   function checkIngredients() { if (recipe && selected.length) setChecked(true); }
-  function startSteps() { setStep(0); setFinished(false); }
   function nextStep() {
     if (!recipe) return;
     if (step >= recipe.steps.length - 1) setFinished(true);
