@@ -24,7 +24,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Egusi Soup',
       emoji: '🥘',
-      image: '/assets/market-square/food/soups-and-meals/soup-greens-bowl.png',
+      image: '/assets/market-square/food/nigerian-dishes/egusi-soup.png',
       prompt: 'Which ingredient is used to make Egusi Soup?',
       options: {
         beginner: ['Ground egusi seeds', 'Sugar'],
@@ -42,7 +42,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Efo Riro',
       emoji: '🥬',
-      image: '/assets/market-square/food/soups-and-meals/leafy-soup-bowl.png',
+      image: '/assets/market-square/food/nigerian-dishes/efo-riro.png',
       prompt: 'What is an important ingredient in Efo Riro?',
       options: {
         beginner: ['Leafy vegetables', 'Ice cream'],
@@ -60,7 +60,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Okra Soup',
       emoji: '🍲',
-      image: '/assets/market-square/food/soups-and-meals/soup-greens-bowl.png',
+      image: '/assets/market-square/food/nigerian-dishes/okra-soup.png',
       prompt: 'Which vegetable gives Okra Soup its name?',
       options: {
         beginner: ['Okra', 'Carrot cake'],
@@ -77,8 +77,8 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Oha Soup',
       emoji: '🥣',
-      image: '/assets/market-square/food/soups-and-meals/leafy-soup-bowl.png',
-      prompt: 'Which leaf is used in Oha Soup?',
+      image: '/assets/market-square/food/nigerian-dishes/oha-soup.png',
+        prompt: 'Which leaf is used in Oha Soup?',
       options: {
         beginner: ['Oha leaves', 'Lettuce for salad'],
         growing: ['Oha leaves', 'Cabbage', 'Mint leaves'],
@@ -97,7 +97,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Eba',
       emoji: '🟡',
-      image: '/assets/market-square/food/soups-and-meals/swallow-white-plate.png',
+      image: '/assets/market-square/food/nigerian-dishes/eba.png',
       prompt: 'Which crop is used to make garri for Eba?',
       options: {
         beginner: ['Cassava', 'Maize'],
@@ -114,7 +114,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Amala',
       emoji: '🟤',
-      image: '/assets/market-square/food/soups-and-meals/swallow-white-plate.png',
+      image: '/assets/market-square/food/nigerian-dishes/amala.png',
       prompt: 'What is commonly used to make yam flour Amala?',
       options: {
         beginner: ['Yam', 'Orange'],
@@ -131,7 +131,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Pounded Yam',
       emoji: '🥣',
-      image: '/assets/market-square/food/soups-and-meals/swallow-white-plate.png',
+      image: '/assets/market-square/food/nigerian-dishes/pounded-yam.png',
       prompt: 'Which food is pounded to make Pounded Yam?',
       options: {
         beginner: ['Yam', 'Watermelon'],
@@ -148,7 +148,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Fufu',
       emoji: '⚪',
-      image: '/assets/market-square/food/soups-and-meals/swallow-white-plate.png',
+      image: '/assets/market-square/food/nigerian-dishes/fufu.png',
       prompt: 'Which crop is commonly used to make Nigerian cassava fufu?',
       options: {
         beginner: ['Cassava', 'Pineapple'],
@@ -168,7 +168,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Egusi Soup',
       emoji: '🥘',
-      image: '/assets/market-square/food/soups-and-meals/soup-greens-bowl.png',
+      image: '/assets/market-square/food/nigerian-dishes/egusi-soup.png',
       prompt: 'Choose a swallow people commonly enjoy with Egusi Soup.',
       options: {
         beginner: ['Eba', 'Pancakes'],
@@ -185,7 +185,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Efo Riro',
       emoji: '🥬',
-      image: '/assets/market-square/food/soups-and-meals/leafy-soup-bowl.png',
+      image: '/assets/market-square/food/nigerian-dishes/efo-riro.png',
       prompt: 'Which swallow is commonly enjoyed with Efo Riro?',
       options: {
         beginner: ['Amala', 'Doughnut'],
@@ -202,7 +202,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Okra Soup',
       emoji: '🍲',
-      image: '/assets/market-square/food/soups-and-meals/soup-greens-bowl.png',
+      image: '/assets/market-square/food/nigerian-dishes/okra-soup.png',
       prompt: 'Choose a swallow that can go with Okra Soup.',
       options: {
         beginner: ['Pounded yam', 'Chocolate'],
@@ -219,7 +219,7 @@ const QUESTION_BANK: Record<Section, Question[]> = {
     {
       title: 'Oha Soup',
       emoji: '🥣',
-      image: '/assets/market-square/food/soups-and-meals/leafy-soup-bowl.png',
+      image: '/assets/market-square/food/nigerian-dishes/oha-soup.png',
       prompt: 'Which swallow can people enjoy with Oha Soup?',
       options: {
         beginner: ['Fufu', 'Toast'],
