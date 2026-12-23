@@ -261,7 +261,7 @@ function DestinationModel({ model }: { model: string }) {
   const { scene } = useGLTF(model);
 
   return (
-    <Bounds fit clip observe margin={1.3}>
+    <Bounds fit clip observe margin={0.9}>
       <primitive object={scene} />
     </Bounds>
   );
@@ -355,7 +355,7 @@ export default function App() {
         }}
       />
     )}
-    <main className={`world${active ? '' : ' is-home'}`}>
+    <main className={`world${!active ? ' is-home' : playingActivity ? '' : ' is-place'}`}>
       {!active && (
         <IslandMap
           places={destinations}

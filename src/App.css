@@ -499,3 +499,102 @@ body {
   .market-clothes-feature-icon { flex-basis: 48px; height: 48px; font-size: 28px; }
   .market-clothes-feature-copy strong { font-size: 15px; }
 }
+
+/* Place pages on phones: the 3D model keeps a fixed share of the screen and
+   the activity list fills the rest and scrolls by itself */
+@media (max-width: 650px), (max-height: 500px) and (orientation: landscape) {
+  .is-place {
+    height: 100dvh;
+  }
+
+  .is-place .topbar {
+    flex: none;
+    height: 56px;
+  }
+
+  .is-place .world-heading {
+    padding: 8px 12px 2px;
+  }
+
+  .is-place .world-heading h1 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .is-place .world-heading p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .is-place .brand {
+    gap: 6px;
+    font-size: 19px;
+  }
+
+  .is-place .back-button {
+    white-space: nowrap;
+  }
+
+  /* the title says it already, and the space goes to the activities */
+  .is-place .activity-heading p {
+    display: none;
+  }
+
+  .is-place .canvas-container {
+    flex: 0 0 32dvh;
+  }
+
+  .is-place .activity-section {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overscroll-behavior: contain;
+  }
+
+  /* the start button stays in view after choosing an activity */
+  .is-place .activity-detail {
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 -4px 14px #0000001f;
+  }
+
+  .is-place .bottom-bar {
+    flex: none;
+    height: 48px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .is-place {
+    display: grid;
+    grid-template: 48px auto minmax(0, 1fr) / 42% minmax(0, 1fr);
+  }
+
+  .is-place .topbar {
+    grid-column: 1 / -1;
+    height: 48px;
+  }
+
+  .is-place .world-heading {
+    grid-area: 2 / 1;
+  }
+
+  .is-place .canvas-container {
+    grid-area: 3 / 1;
+    margin: 6px 4px 10px 12px;
+  }
+
+  .is-place .activity-section {
+    grid-area: 2 / 2 / 4 / 3;
+    margin: 8px 12px 10px 8px;
+  }
+
+  .is-place .activity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .is-place .bottom-bar {
+    display: none;
+  }
+}
