@@ -1,7 +1,7 @@
 {
   // Puts the built app on Cloudflare: npm run build, then npx wrangler deploy
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  "name": "spelltune",
+  "name": "spelltoon",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist" }
 }
