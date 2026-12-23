@@ -16,11 +16,11 @@ const LIFT = MathUtils.degToRad(35);
 const DIR = new Vector3(0, Math.sin(LIFT), Math.cos(LIFT));
 const HOP = 0.75; // seconds
 
-// The shoreline plus the tallest things at the back
+// The edge of the shallow water plus the tallest things at the back
 const FRAME = [
   ...Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2;
-    return new Vector3(Math.cos(a) * 6.4, -1, Math.sin(a) * 5.9);
+    return new Vector3(Math.cos(a) * 7.7, -1, Math.sin(a) * 6.6);
   }),
   new Vector3(-1.5, 5.1, -2),
   new Vector3(1.5, 5.1, -2),
@@ -117,7 +117,7 @@ function PlaceCamera() {
   const size = useThree((s) => s.size);
   const get = useThree((s) => s.get);
   const distance = useMemo(
-    () => fitDistance(FRAME, CENTRE, DIR, size.width / size.height, { side: 0.97, top: 0.95, bottom: -0.96 }),
+    () => fitDistance(FRAME, CENTRE, DIR, size.width / size.height, { side: 0.98, top: 0.96, bottom: -0.97 }),
     [size.width, size.height],
   );
 

@@ -1,5 +1,6 @@
 
 import { Suspense, lazy, useCallback, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useGLTF, useProgress } from '@react-three/drei';
 import { ISLAND_URL, trackIslandDownload } from './components/islandDownload';
 import IslandLoader from './components/IslandLoader';
@@ -26,6 +27,7 @@ import WhereDoFruitsGrow from './games/WhereDoFruitsGrow';
 import PlantASeed from './games/PlantASeed';
 import HarvestVegetables from './games/HarvestVegetables';
 import './App.css';
+import './PlacePage.css';
 
 type Activity = {
   title: string;
@@ -345,7 +347,9 @@ export default function App() {
         }}
       />
     )}
-    <main className={`world${!active ? ' is-home' : playingActivity ? '' : ' is-place'}`}>
+    <main className={`world${!active ? ' is-home' : playingActivity ? '' : ' is-place'}`}
+      style={active ? ({ '--c': active.color } as CSSProperties) : undefined}
+    >
       {!active && (
         <IslandMap
           places={destinations}
@@ -367,7 +371,7 @@ export default function App() {
             className="back-button"
             onClick={playingActivity ? exitGame : returnToIsland}
           >
-            {playingActivity ? '← Back to Activities' : '← Back to Island'}
+            {playingActivity ? '← Back to Activities' : 'Back to island'}
           </button>
         )}
       </header>
@@ -479,6 +483,8 @@ export default function App() {
 
           {active.id === 'market' && (
             <button
+              type="button"
+              aria-pressed={selectedActivity?.title === 'African Traditional Clothes'}
               className={`market-clothes-feature ${selectedActivity?.title === 'African Traditional Clothes' ? 'activity-selected' : ''}`}
               onClick={() =>
                 setSelectedActivity(
@@ -490,9 +496,8 @@ export default function App() {
               <span className="market-clothes-feature-copy">
                 <strong>African Traditional Clothes</strong>
                 <span>Explore Yoruba, Igbo and Hausa outfits, fabrics and accessories.</span>
-                <small>PLAY NOW · Explore clothing →</small>
-              </span>
-              <span className="market-clothes-feature-arrow">→</span>
+                </span>
+              <span className="activity-status">Play</span>
             </button>
           )}
 
@@ -515,132 +520,112 @@ export default function App() {
 
               return (
                 <button
-                  className={`activity-card ${
-                    active.id === 'market' ? 'market-activity-card' : ''
-                  } ${
-                    playable ? 'market-activity-ready' : ''
-                  } ${
-                    selectedActivity?.title === activity.title
-                      ? 'activity-selected'
-                      : ''
+                  type="button"
+                  className={`activity-card${playable ? ' is-playable' : ''}${
+                    selectedActivity?.title === activity.title ? ' activity-selected' : ''
                   }`}
+                  aria-pressed={selectedActivity?.title === activity.title}
                   key={activity.title}
                   onClick={() => setSelectedActivity(activity)}
                 >
                   <span className="activity-card-top">
                     <span className="activity-emoji">{activity.emoji}</span>
-                    <span className="activity-status">
-                      {activity.comingSoon ? 'COMING SOON' : playable ? 'PLAY NOW' : 'COMING UP'}
-                    </span>
+                    <span className="activity-status">{playable ? 'Play' : 'Coming soon'}</span>
                   </span>
 
                   <strong>{activity.title}</strong>
 
                   <span className="activity-description">{activity.description}</span>
-
-                  <small>
-                    {activity.comingSoon
-                      ? '🚧 Planned adventure'
-                      : playable
-                        ? '🎮 Select to start →'
-                        : '✨ Explore the idea →'}
-                  </small>
                 </button>
               );
             })}
           </div>
-
-          {selectedActivity && (
-            <div className="activity-detail">
-              <div>
-                <strong>
-                  {selectedActivity.emoji} {selectedActivity.title}
-                </strong>
-
-                <p>{selectedActivity.description}</p>
-
-                {(active.id === 'farm' &&
-                  (selectedActivity.title === 'African Fruits Adventure' || selectedActivity.title === 'Fruit Counting Challenge' || selectedActivity.title === 'Fruit Colour Detective' || selectedActivity.title === 'Where Do Fruits Grow?' || selectedActivity.title === 'Plant a Seed' || selectedActivity.title === 'Harvest Vegetables')) ||
-                (active.id === 'safari' && (selectedActivity.title === 'Animal Match' || selectedActivity.title === 'Nature Explorer')) ||
-                (active.id === 'market' &&
-                  (selectedActivity.title === 'The Big Nigerian Food Test' ||
-                    selectedActivity.title === 'Soup and Swallow Match' ||
-                    selectedActivity.title === 'Nigerian Snacks & Bakery' ||
-                    selectedActivity.title === 'African Traditional Clothes' ||
-                    selectedActivity.title === 'Nigerian Food Explorer' ||
-                    selectedActivity.title === 'Food Origins' ||
-                    selectedActivity.title === 'Fish and Meat Discovery' ||
-                    selectedActivity.title === 'Breakfast Explorer' ||
-                    selectedActivity.title === 'Little Chef')) ? (
-                  <button
-                    className="explore-button"
-                    onClick={() => startActivity(selectedActivity)}
-                  >
-                    {selectedActivity.title === 'The Big Nigerian Food Test'
-                      ? 'Start Food Test →'
-                      : selectedActivity.title === 'Soup and Swallow Match'
-                        ? 'Start Matching Game →'
-                        : selectedActivity.title === 'Nigerian Snacks & Bakery'
-                          ? 'Visit the Bakery →'
-                          : selectedActivity.title === 'African Traditional Clothes'
-                            ? 'Explore Clothing →'
-                            : selectedActivity.title === 'Nigerian Food Explorer'
-                              ? 'Explore Nigerian Food →'
-                              : selectedActivity.title === 'Food Origins'
-                              ? 'Discover Food Origins →'
-                              : selectedActivity.title === 'Fish and Meat Discovery'
-                                ? 'Discover Fish & Meat →'
-                                : selectedActivity.title === 'Breakfast Explorer'
-                                  ? 'Explore Breakfast →'
-                                  : selectedActivity.title === 'Little Chef'
-                                    ? 'Start Cooking →'
-                                    : selectedActivity.title === 'Animal Match'
-                                      ? 'Start Animal Match →'
-                                      : selectedActivity.title === 'Nature Explorer'
-                                        ? 'Explore Nature →'
-                                        : selectedActivity.title === 'Fruit Counting Challenge'
-                                          ? 'Start Counting →'
-                                          : selectedActivity.title === 'Fruit Colour Detective'
-                                            ? 'Find Fruit Colours →'
-                                            : selectedActivity.title === 'Where Do Fruits Grow?'
-                                              ? 'Explore Fruit Plants →'
-                                              : selectedActivity.title === 'Plant a Seed'
-                                                ? 'Start Planting →'
-                                                : selectedActivity.title === 'Harvest Vegetables'
-                                                  ? 'Start Harvesting →'
-                                                  : 'Play Adventure →'}
-                  </button>
-                ) : selectedActivity.comingSoon ? (
-                  <small>
-                    This adventure is planned for a future update.
-                  </small>
-                ) : (
-                  <small>
-                    This activity is planned. Its playable game will be added
-                    in a future development step.
-                  </small>
-                )}
-              </div>
-
-              <button
-                className="close-button"
-                onClick={() => setSelectedActivity(null)}
-              >
-                ×
-              </button>
-            </div>
-          )}
         </section>
       )}
 
-      {!selected && <footer className="bottom-bar">
-        {active ? (
-          <span>🌍 My Island</span>
-        ) : (
-          <button type="button" className="home-button" onClick={() => setHomeSignal((n) => n + 1)}>
-            🌍 My Island
+      {active && !playingActivity && selectedActivity && (
+        <div className="activity-detail">
+          <div>
+            <strong>
+              {selectedActivity.emoji} {selectedActivity.title}
+            </strong>
+
+            <p>{selectedActivity.description}</p>
+
+            {(active.id === 'farm' &&
+              (selectedActivity.title === 'African Fruits Adventure' || selectedActivity.title === 'Fruit Counting Challenge' || selectedActivity.title === 'Fruit Colour Detective' || selectedActivity.title === 'Where Do Fruits Grow?' || selectedActivity.title === 'Plant a Seed' || selectedActivity.title === 'Harvest Vegetables')) ||
+            (active.id === 'safari' && (selectedActivity.title === 'Animal Match' || selectedActivity.title === 'Nature Explorer')) ||
+            (active.id === 'market' &&
+              (selectedActivity.title === 'The Big Nigerian Food Test' ||
+                selectedActivity.title === 'Soup and Swallow Match' ||
+                selectedActivity.title === 'Nigerian Snacks & Bakery' ||
+                selectedActivity.title === 'African Traditional Clothes' ||
+                selectedActivity.title === 'Nigerian Food Explorer' ||
+                selectedActivity.title === 'Food Origins' ||
+                selectedActivity.title === 'Fish and Meat Discovery' ||
+                selectedActivity.title === 'Breakfast Explorer' ||
+                selectedActivity.title === 'Little Chef')) ? (
+              <button
+                className="explore-button"
+                onClick={() => startActivity(selectedActivity)}
+              >
+                {selectedActivity.title === 'The Big Nigerian Food Test'
+                  ? 'Start Food Test'
+                  : selectedActivity.title === 'Soup and Swallow Match'
+                    ? 'Start Matching Game'
+                    : selectedActivity.title === 'Nigerian Snacks & Bakery'
+                      ? 'Visit the Bakery'
+                      : selectedActivity.title === 'African Traditional Clothes'
+                        ? 'Explore Clothing'
+                        : selectedActivity.title === 'Nigerian Food Explorer'
+                          ? 'Explore Nigerian Food'
+                          : selectedActivity.title === 'Food Origins'
+                          ? 'Discover Food Origins'
+                          : selectedActivity.title === 'Fish and Meat Discovery'
+                            ? 'Discover Fish & Meat'
+                            : selectedActivity.title === 'Breakfast Explorer'
+                              ? 'Explore Breakfast'
+                              : selectedActivity.title === 'Little Chef'
+                                ? 'Start Cooking'
+                                : selectedActivity.title === 'Animal Match'
+                                  ? 'Start Animal Match'
+                                  : selectedActivity.title === 'Nature Explorer'
+                                    ? 'Explore Nature'
+                                    : selectedActivity.title === 'Fruit Counting Challenge'
+                                      ? 'Start Counting'
+                                      : selectedActivity.title === 'Fruit Colour Detective'
+                                        ? 'Find Fruit Colours'
+                                        : selectedActivity.title === 'Where Do Fruits Grow?'
+                                          ? 'Explore Fruit Plants'
+                                          : selectedActivity.title === 'Plant a Seed'
+                                            ? 'Start Planting'
+                                            : selectedActivity.title === 'Harvest Vegetables'
+                                              ? 'Start Harvesting'
+                                              : 'Play Adventure'}
+              </button>
+            ) : (
+              <small>We're still building this one. Come back soon!</small>
+            )}
+          </div>
+
+          <button
+            className="close-button"
+            aria-label="Close"
+            onClick={() => setSelectedActivity(null)}
+          >
+            ×
           </button>
-        )}
+        </div>
+      )}
+
+      {!selected && <footer className="bottom-bar">
+        <button
+          type="button"
+          className="home-button"
+          onClick={() => (active ? returnToIsland() : setHomeSignal((n) => n + 1))}
+        >
+          🌍 My Island
+        </button>
         <span>⭐ {stars} {stars === 1 ? 'Star' : 'Stars'}</span>
         <span>📚 My Learning</span>
       </footer>}

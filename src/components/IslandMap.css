@@ -135,8 +135,9 @@
   white-space: nowrap;
 }
 
-.is-home .home-button {
+.home-button {
   align-self: stretch;
+  min-height: 40px;
   padding: 0 8px;
   border: 0;
   background: none;
@@ -146,7 +147,7 @@
   pointer-events: auto;
 }
 
-.is-home .home-button:focus-visible {
+.home-button:focus-visible {
   outline: 4px solid #ffd84d;
   border-radius: 12px;
 }
@@ -200,29 +201,6 @@
 .is-home .destination-panel button:focus-visible {
   outline: 4px solid #ffd84d;
   outline-offset: 2px;
-}
-
-.place-scene {
-  position: absolute;
-  inset: 0;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.place-scene:active {
-  cursor: grabbing;
-}
-
-.model-loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
 }
 
 @media (max-width: 650px) {
