@@ -11,6 +11,7 @@ import NigerianFoodExplorer from './games/NigerianFoodExplorer';
 import FoodOrigins from './games/FoodOrigins';
 import FishMeatDiscovery from './games/FishMeatDiscovery';
 import BreakfastExplorer from './games/BreakfastExplorer';
+import LittleChef from './games/LittleChef';
 import './App.css';
 
 type Activity = {
@@ -367,8 +368,9 @@ export default function App() {
     const isFoodOrigins = active?.id === 'market' && activity.title === 'Food Origins';
     const isFishMeat = active?.id === 'market' && activity.title === 'Fish and Meat Discovery';
     const isBreakfast = active?.id === 'market' && activity.title === 'Breakfast Explorer';
+    const isLittleChef = active?.id === 'market' && activity.title === 'Little Chef';
 
-    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins || isFishMeat || isBreakfast) {
+    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins || isFishMeat || isBreakfast || isLittleChef) {
       setPlayingActivity(activity);
     }
   }
@@ -482,6 +484,8 @@ export default function App() {
               <FishMeatDiscovery onExit={exitGame} />
             ) : playingActivity.title === 'Breakfast Explorer' ? (
               <BreakfastExplorer onExit={exitGame} />
+            ) : playingActivity.title === 'Little Chef' ? (
+              <LittleChef onExit={exitGame} />
             ) : (
               <PhaserGame onExit={exitGame} />
             )}
@@ -616,7 +620,8 @@ export default function App() {
                     selectedActivity.title === 'Nigerian Food Explorer' ||
                     selectedActivity.title === 'Food Origins' ||
                     selectedActivity.title === 'Fish and Meat Discovery' ||
-                    selectedActivity.title === 'Breakfast Explorer')) ? (
+                    selectedActivity.title === 'Breakfast Explorer' ||
+                    selectedActivity.title === 'Little Chef')) ? (
                   <button
                     className="explore-button"
                     onClick={() => startActivity(selectedActivity)}
@@ -637,7 +642,9 @@ export default function App() {
                                 ? 'Discover Fish & Meat →'
                                 : selectedActivity.title === 'Breakfast Explorer'
                                   ? 'Explore Breakfast →'
-                                  : 'Play Adventure →'}
+                                  : selectedActivity.title === 'Little Chef'
+                                    ? 'Start Cooking →'
+                                    : 'Play Adventure →'}
                   </button>
                 ) : selectedActivity.comingSoon ? (
                   <small>
