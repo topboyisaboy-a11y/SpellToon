@@ -9,6 +9,7 @@ import NigerianSnacksBakery from './games/NigerianSnacksBakery';
 import AfricanTraditionalClothes from './games/AfricanTraditionalClothes';
 import NigerianFoodExplorer from './games/NigerianFoodExplorer';
 import FoodOrigins from './games/FoodOrigins';
+import FishMeatDiscovery from './games/FishMeatDiscovery';
 import './App.css';
 
 type Activity = {
@@ -363,8 +364,9 @@ export default function App() {
       active?.id === 'market' &&
       activity.title === 'Nigerian Food Explorer';
     const isFoodOrigins = active?.id === 'market' && activity.title === 'Food Origins';
+    const isFishMeat = active?.id === 'market' && activity.title === 'Fish and Meat Discovery';
 
-    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins) {
+    if (isFruitAdventure || isFoodTest || isSoupMatch || isSnacks || isClothes || isFoodExplorer || isFoodOrigins || isFishMeat) {
       setPlayingActivity(activity);
     }
   }
@@ -474,6 +476,8 @@ export default function App() {
               <NigerianFoodExplorer onExit={exitGame} />
             ) : playingActivity.title === 'Food Origins' ? (
               <FoodOrigins onExit={exitGame} />
+            ) : playingActivity.title === 'Fish and Meat Discovery' ? (
+              <FishMeatDiscovery onExit={exitGame} />
             ) : (
               <PhaserGame onExit={exitGame} />
             )}
@@ -604,7 +608,8 @@ export default function App() {
                     selectedActivity.title === 'Nigerian Snacks & Bakery' ||
                     selectedActivity.title === 'African Traditional Clothes' ||
                     selectedActivity.title === 'Nigerian Food Explorer' ||
-                    selectedActivity.title === 'Food Origins')) ? (
+                    selectedActivity.title === 'Food Origins' ||
+                    selectedActivity.title === 'Fish and Meat Discovery')) ? (
                   <button
                     className="explore-button"
                     onClick={() => startActivity(selectedActivity)}
@@ -621,7 +626,9 @@ export default function App() {
                               ? 'Explore Nigerian Food →'
                               : selectedActivity.title === 'Food Origins'
                               ? 'Discover Food Origins →'
-                              : 'Play Adventure →'}
+                              : selectedActivity.title === 'Fish and Meat Discovery'
+                                ? 'Discover Fish & Meat →'
+                                : 'Play Adventure →'}
                   </button>
                 ) : selectedActivity.comingSoon ? (
                   <small>

@@ -1,0 +1,25 @@
+.fish-meat-discovery{box-sizing:border-box;width:100%;min-height:100%;padding:22px 24px 34px;border-radius:22px;background:#f1f8ff;color:#293f53;font-family:inherit}
+.fmd-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.fmd-back,.fmd-level{border:0;border-radius:13px;padding:11px 15px;background:#fff;color:#293f53;font-weight:850}
+.fmd-back{cursor:pointer}.fmd-level{color:#2877a7}
+.fmd-hero{display:flex;align-items:center;gap:18px;max-width:920px;margin:0 auto 22px;padding:22px;border-radius:22px;background:#dff1ff}
+.fmd-hero>span{font-size:60px}.fmd-eyebrow{margin:0 0 7px;color:#287eae;font-size:11px;font-weight:950;letter-spacing:1.1px}
+.fmd-hero h1{margin:0 0 8px;font-size:clamp(26px,4vw,36px);line-height:1.15}.fmd-hero p:last-child{margin:0;color:#587187;line-height:1.5}
+.fmd-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:14px}
+.fmd-filter{min-height:45px;padding:10px 17px;border:2px solid #d9e7f0;border-radius:14px;background:#fff;color:#293f53;font:inherit;font-weight:850;cursor:pointer}
+.fmd-filter-active{border-color:#3299cf;background:#e4f5ff;color:#17658f}
+.fmd-count{margin:0 0 14px;text-align:center;color:#698197;font-size:14px;font-weight:750}
+.fmd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:15px;max-width:920px;margin:0 auto}
+.fmd-card{display:flex;min-width:0;flex-direction:column;gap:9px;padding:12px;border:2px solid #dce8f0;border-radius:18px;background:#fff;color:#293f53;text-align:left;font:inherit;cursor:pointer;transition:transform .16s ease,border-color .16s ease}
+.fmd-card:hover{transform:translateY(-3px);border-color:#73bce0}.fmd-card-selected{border-color:#249a75;box-shadow:0 0 0 3px #249a751c}
+.fmd-image{display:grid;place-items:center;height:145px;overflow:hidden;border-radius:12px;background:#f4f9fc}.fmd-image img{width:100%;height:100%;object-fit:contain}
+.fmd-card strong{font-size:17px}.fmd-type{color:#5686a3;font-size:10px;font-weight:950;letter-spacing:1px}
+.fmd-detail{display:grid;grid-template-columns:minmax(160px,260px) minmax(0,1fr);align-items:center;gap:22px;max-width:920px;margin:24px auto 0;padding:20px;border:2px solid #d4e8f4;border-radius:20px;background:#fff}
+.fmd-detail>img{width:100%;max-height:220px;object-fit:contain;border-radius:14px;background:#f4f9fc}
+.fmd-detail-copy h2{margin:0 0 9px;font-size:26px}.fmd-detail-copy>p:not(.fmd-eyebrow){line-height:1.55}
+.fmd-clue-area>button,.fmd-close{margin:7px 8px 0 0;padding:10px 14px;border:0;border-radius:11px;background:#e4f5ff;color:#17658f;font-weight:850;cursor:pointer}
+.fmd-clue{padding:10px 12px;border-radius:10px;background:#fff5d9;color:#795b1c;font-weight:750}
+.fmd-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:920px;margin:23px auto 0;color:#698197;font-size:12px}
+.fish-meat-discovery button:focus-visible{outline:3px solid #8c71d2;outline-offset:3px}
+@media(max-width:620px){.fish-meat-discovery{padding:14px}.fmd-hero{align-items:flex-start;gap:12px;padding:15px}.fmd-hero>span{font-size:42px}.fmd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fmd-card{padding:8px}.fmd-image{height:115px}.fmd-card strong{font-size:14px}.fmd-detail{grid-template-columns:1fr;gap:12px;padding:14px}.fmd-detail>img{max-height:180px}}
+@media(prefers-reduced-motion:reduce){.fmd-card{transition:none}.fmd-card:hover{transform:none}}
