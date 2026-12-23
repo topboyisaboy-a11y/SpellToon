@@ -7,6 +7,7 @@ import { clipName } from './content';
 let clip: HTMLAudioElement | null = null;
 let turn = 0;
 let speaking = false;
+let now = '';
 /** A line that starts with this is a sound file in assets/, played but never shown. */
 export const SOUND = '♪';
 const file = (line: string) => (line.startsWith(SOUND) ? `${line.slice(SOUND.length)}.mp3` : `audio/school/${clipName(line)}.mp3`);
@@ -34,11 +35,17 @@ export function say(...lines: string[]) {
     if (i === lines.length) return setSpeaking(false);
     const audio = new Audio(`${import.meta.env.BASE_URL}assets/${file(lines[i])}`);
     clip = audio;
+    now = lines[i];
     audio.onended = () => next(i + 1);
     // a missing clip or blocked sound must never stop the lesson: the words are on screen
     audio.play().then(() => mine === turn && setSpeaking(true), () => mine === turn && setSpeaking(false));
   };
   next(0);
+}
+
+/** The line that is playing now and how much of it has been said, from 0 to 1. */
+export function reading(): { line: string; part: number } | null {
+  return speaking && clip?.duration ? { line: now, part: clip.currentTime / clip.duration } : null;
 }
 
 export function useSpeaking() {

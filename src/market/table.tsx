@@ -160,12 +160,12 @@ export function LinkStep({ step, done, tell, voice, win }: Props<'link'>) {
               key={`b${i}-${wrong === i}`}
               data-end={i}
               aria-label={b.label || 'This shadow'}
-              className={`tile is-end${joined.includes(i) ? ' is-right' : ''}${wrong === i ? ' is-no' : ''}`}
+              className={`tile is-end${b.picture ? '' : ' is-word'}${joined.includes(i) ? ' is-right' : ''}${wrong === i ? ' is-no' : ''}`}
               style={place(row, 3)}
               disabled={done || joined.includes(i)}
               onClick={() => (held === null ? voice(step.say) : join(held, i))}
             >
-              <Pic of={b.picture} />{b.label && <span>{b.label}</span>}
+              {b.picture && <Pic of={b.picture} />}{b.label && <span>{b.label}</span>}
             </button>
           );
         })}

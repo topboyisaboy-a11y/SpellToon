@@ -300,7 +300,7 @@ export const TAP_FRIEND = 'Who gets this one? Tap a friend.';
 export const NOT_FAIR = 'That is not fair yet. Tap a plate to take one back.';
 export const shared = (id: FoodId, n: number) => `That is fair! Everyone has ${word(n)} ${FOODS[id].few![n === 1 ? 0 : 1]}.`;
 export const SORTED_KINDS = 'You put them all in the right place.';
-export const labelSay = (label: string) => `${label}.`;
+export const labelSay = (label: string) => `${capital(label)}.`;
 export const PLATE = 'Choose a swallow and a soup.';
 export const PLATE_DONE = 'What a lovely plate of food!';
 export const EVERY_PLATE = 'How many different plates can you make? Find them all!';

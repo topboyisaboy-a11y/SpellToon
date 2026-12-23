@@ -98,3 +98,9 @@ export function fanfare(): void {
   const notes = [523, 659, 784, 1047];
   notes.forEach((f, i) => tone(f, i * 0.1, 0.24, 0.16));
 }
+
+/** One warm beat of a hand drum. */
+export function drum(): void {
+  tone(310, 0, 0.12, 0.35);
+  tone(190, 0.015, 0.26, 0.5);
+}

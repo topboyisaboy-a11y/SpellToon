@@ -17,11 +17,15 @@ import { FarmHall, FarmLesson } from './farm/Farm';
 import { FARM_GAMES } from './farm/content';
 import { SafariHall, SafariLesson } from './safari/Safari';
 import { SAFARI_GAMES } from './safari/content';
+import { StoryHall, StoryLesson } from './story/Story';
+import { STORY_GAMES } from './story/content';
 import './App.css';
 import './PlacePage.css';
 import './games/games.css';
 
 type Activity = {
+  /** A book taken from the shelf in Storyland. */
+  book?: string;
   title: string;
   description: string;
   emoji: string;
@@ -80,27 +84,11 @@ const destinations: Destination[] = [
   {
     id: 'story',
     name: 'Storyland',
-    description: 'Enjoy stories, reading and imagination.',
+    description: 'Listen to stories, read, and make your own.',
     model: '/models/spelltune_Storyland.glb',
     color: '#9675D8',
     emoji: '📖',
-    activities: [
-      {
-        title: 'Story Time',
-        description: 'Listen to exciting stories.',
-        emoji: '📚',
-      },
-      {
-        title: 'Picture Match',
-        description: 'Connect pictures with words.',
-        emoji: '🖼️',
-      },
-      {
-        title: 'What Happens Next?',
-        description: 'Discover how stories unfold.',
-        emoji: '✨',
-      },
-    ],
+    activities: STORY_GAMES,
   },
   {
     id: 'fun',
@@ -177,6 +165,8 @@ export default function App() {
 
   const playingSafari = active?.id === 'safari' ? SAFARI_GAMES.find((game) => game.title === playingActivity?.title) : undefined;
 
+  const playingStory = active?.id === 'story' ? STORY_GAMES.find((game) => game.title === playingActivity?.title) : undefined;
+
   return (
     <>
     {!entered && (
@@ -246,6 +236,8 @@ export default function App() {
               <FarmLesson game={playingFarm.id} onExit={exitGame} />
             ) : playingSafari ? (
               <SafariLesson game={playingSafari.id} onExit={exitGame} />
+            ) : playingStory ? (
+              <StoryLesson game={playingStory.id} book={playingActivity.book} onExit={exitGame} />
             ) : null}
           </div>
         </section>
@@ -292,7 +284,11 @@ export default function App() {
         <SafariHall onOpen={(id) => setPlayingActivity(SAFARI_GAMES.find((game) => game.id === id)!)} />
       )}
 
-      {active && !['knowledge', 'market', 'farm', 'safari'].includes(active.id) && !playingActivity && (
+      {active?.id === 'story' && !playingActivity && (
+        <StoryHall onOpen={(id, book) => setPlayingActivity({ ...STORY_GAMES.find((game) => game.id === id)!, book })} />
+      )}
+
+      {active && !['knowledge', 'market', 'farm', 'safari', 'story'].includes(active.id) && !playingActivity && (
         <section className="activity-section">
           <div className="activity-heading">
             <div>

@@ -48,11 +48,16 @@ Used in Safari Land, in `public/assets/safari`:
 
 ## Drawings
 
-The animals, tools and vegetables saved as `.webp` in `public/assets/farm`, and the ones in `public/assets/safari`
-that are not listed as photos above, come from
+The animals, tools and vegetables saved as `.webp` in `public/assets/farm`, all the `.webp` pictures in
+`public/assets/story`, and the ones in `public/assets/safari` that are not listed as photos above, come from
 [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT licence). Some
-were recoloured or changed: the grey parrot, the crow, the yellow bird and the antelope.
+were recoloured or changed: the grey parrot, the crow, the yellow bird, the antelope and the dark cloud.
 The `.svg` pictures in those folders were drawn for SPELLTUNE.
+
+## Stories
+
+The books in Storyland were written for SPELLTUNE. "Tortoise and the Birds" and "Tortoise and the Hot Beans"
+retell old folk tales in new words, and "The Very Big Yam" follows the old tale of the giant turnip.
 
 ## Sounds
 
