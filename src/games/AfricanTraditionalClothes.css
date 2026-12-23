@@ -542,3 +542,23 @@
   .clothes-question-navigation { width: calc(100vw - 24px) !important; gap: 8px; padding: 9px; }
   .clothes-question-navigation .clothes-primary { min-height: 54px; padding: 10px 7px; font-size: 13px; }
 }
+
+
+/* Reserve a full footer-height clearance after the question and explainer.
+   The fixed navigation remains visible, while the explainer can scroll above it. */
+.clothes-content {
+  padding-bottom: 190px !important;
+  scroll-padding-bottom: 190px;
+}
+.clothes-question {
+  scroll-margin-bottom: 190px;
+}
+@media (max-width: 600px) {
+  .clothes-content {
+    padding-bottom: 170px !important;
+    scroll-padding-bottom: 170px;
+  }
+  .clothes-question {
+    scroll-margin-bottom: 170px;
+  }
+}
