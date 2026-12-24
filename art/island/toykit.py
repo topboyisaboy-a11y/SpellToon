@@ -10,7 +10,7 @@ from mathutils.geometry import delaunay_2d_cdt
 
 random.seed(7)
 SEA = -1.0
-COL = {'knowledge': '#477DEB', 'market': '#F47745', 'safari': '#FFB52E',
+COL = {'cinema': '#E0489C', 'knowledge': '#477DEB', 'market': '#F47745', 'safari': '#FFB52E',
        'farm': '#16A56B', 'story': '#9B5DE5', 'fun': '#EF476F'}
 
 
@@ -452,6 +452,49 @@ def make_story():
     k = Kit(); plaza(k, 'story'); storybook(k, Matrix())
     for x, y, c in ((-.45, -1.2, '#EF476F'), (0, -1.28, '#FFC531'), (.45, -1.2, '#16A56B')):
         person(k, T(x, y, .12) @ Sc(1.2), c)
+    return k
+
+
+def make_cinema():
+    """An open-air cinema: a big screen with red curtains, benches of children, popcorn and a film reel."""
+    k = Kit()
+    RED, DEEP, GOLD = '#EF476F', '#C92F58', '#FFC531'
+    k.box(T(0, .72, .22), 2.35, .7, .22, '#B97B43', .04)                       # stage
+    k.box(T(0, .85, 1.18), 2.2, .16, 1.72, NAVY, .05)                          # frame
+    k.box(T(0, .755, 1.17), 1.72, .04, 1.2, '#7FD3F7', .01)                    # the picture: sky, sun and hills
+    k.cyl(T(.5, .735, 1.5) @ R(90, 'X'), .15, .15, .03, '#FFD84D', 18)
+    k.prism(T(0, .725, 0), [(-.86, .58), (.86, .58), (.86, .86), (.5, 1.02), (.12, .82), (-.3, 1.0), (-.86, .78)], .03, '#4DBB59')
+    k.cyl(T(0, .72, 1.17) @ R(90, 'X'), .37, .37, .05, W, 28)                  # play button
+    k.prism(T(.03, .66, 1.17), [(-.12, -.19), (.2, 0), (-.12, .19)], .06, RED)
+    for sx in (-1, 1):                                                         # curtains, in folds
+        for i in range(4):
+            x = sx * (1.12 - i * .1); w = .062 - i * .004
+            k.cyl(T(x, .68 - .03 * (i % 2), .34), w, w, 1.72, (RED, DEEP)[i % 2], 10)
+    for i in range(9):
+        k.ball(T(-1.0 + i * .25, .66, 2.02) @ Sc(1, .7, 1), .15, (RED, W)[i % 2], 1)
+    k.box(T(0, .8, 2.2), 2.5, .34, .24, GOLD, .06)                             # marquee and its bulbs
+    for i in range(9):
+        k.ball(T(-1.08 + i * .27, .61, 2.2), .05, W, 1)
+    st = [((.26 if i % 2 == 0 else .12) * math.sin(i * math.pi / 5), (.26 if i % 2 == 0 else .12) * math.cos(i * math.pi / 5)) for i in range(10)]
+    for i in range(10):
+        k.prism(T(0, .8, 2.52), [(0, 0), st[i], st[(i + 1) % 10]], .1, '#FFD84D')
+    for y, n, sh in ((-.28, 4, 0), (-.78, 3, 2)):                              # benches, with children watching
+        k.box(T(-.18, y, .22), n * .36 + .1, .2, .07, WOOD, .02)
+        for i in range(n):
+            person(k, T(-.18 + (i - (n - 1) / 2) * .36, y, .25) @ Sc(1.15), ('#477DEB', '#FFC531', '#16A56B', '#FF8A34', '#9B5DE5', '#22B8CF')[(i + sh) % 6])
+    m = T(1.02, -.62, .1)                                                      # popcorn
+    k.cyl(m, .2, .29, .52, W, 16, False, [RED, W] * 8)
+    for i in range(12):
+        a = i * 2.4; r = .22 * math.sqrt(i / 12)
+        k.ball(m @ T(r * math.cos(a), r * math.sin(a), .56 + .1 * (1 - i / 12)), .095, ('#FFF6D8', '#FFE79A')[i % 3 == 0], 1)
+    m = T(-1.12, -.62, .5) @ R(-28) @ R(90, 'X')                               # film reel, standing up
+    k.cyl(m @ T(0, 0, -.05), .36, .36, .1, NAVY, 24)
+    k.cyl(m @ T(0, 0, .05), .3, .3, .02, '#C9D3DE', 24)
+    for i in range(5):
+        k.cyl(m @ T(.19 * math.cos(i * 1.257), .19 * math.sin(i * 1.257), .06), .075, .075, .02, NAVY, 12)
+    k.cyl(m @ T(0, 0, .06), .05, .05, .03, GOLD, 10)
+    k.v = [(x * .93, y * .95 - .08, .12 + (z - .12) * .8) for x, y, z in k.v]   # low enough to leave Storyland in view
+    plaza(k, 'cinema')
     return k
 
 

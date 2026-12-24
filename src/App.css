@@ -12,7 +12,7 @@ body,
   font-family: 'Trebuchet MS', sans-serif;
 }
 
-body {
+html:not(.is-page) body {
   overflow: hidden;
 }
 

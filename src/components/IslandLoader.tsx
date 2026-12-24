@@ -251,7 +251,7 @@ export default function IslandLoader({ onEnter }: Props) {
   const hint = done
     ? stars
       ? `You collected ${stars} star${stars === 1 ? '' : 's'}. They're waiting on your island.`
-      : 'Six places to explore. Where will you go first?'
+      : 'So many places to explore. Where will you go first?'
     : 'Pop the balloons to collect stars while you wait';
 
   return (

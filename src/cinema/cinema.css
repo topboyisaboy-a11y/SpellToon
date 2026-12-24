@@ -1,0 +1,218 @@
+/* The Little Cinema: the screen stands where the other places have their 3D scene. */
+.cinema-stage {
+  grid-area: scene;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 14px;
+}
+
+.cinema-screen {
+  position: relative;
+  /* as big as fits, in the shape of a film */
+  width: min(100cqw, 100cqh * 16 / 9, 960px);
+  aspect-ratio: 16 / 9;
+  min-height: min(210px, 100cqh);
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  background: #0b1b2b;
+  box-shadow: 0 6px 0 var(--ink);
+  overflow: hidden;
+}
+
+.cinema-player,
+.cinema-player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.cinema-poster {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cinema-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* curtains drawn to the sides until the film starts */
+.cinema-poster::before,
+.cinema-poster::after,
+.cinema-closed::before,
+.cinema-closed::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 9%;
+  background: repeating-linear-gradient(90deg, #ef476f 0 14%, #c92f58 14% 28%, #ef476f 28% 33.4%);
+  border-right: 3px solid var(--ink);
+}
+
+.cinema-poster::after,
+.cinema-closed::after {
+  right: 0;
+  left: auto;
+  border: 0;
+  border-left: 3px solid var(--ink);
+}
+
+.cinema-closed::before,
+.cinema-closed::after {
+  width: 50%;
+  background-size: 18% 100%;
+}
+
+.cinema-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: clamp(64px, 17cqw, 104px);
+  aspect-ratio: 1;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: #ffd84d;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.cinema-play::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 38%;
+  height: 42%;
+  transform: translateX(9%);
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.cinema-poster:active .cinema-play {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.cinema-poster strong {
+  position: absolute;
+  right: 12%;
+  bottom: 5%;
+  left: 12%;
+  color: #fff;
+  font: 800 clamp(18px, 5cqw, 30px)/1.1 'Baloo 2', 'Nunito', sans-serif;
+  -webkit-text-stroke: 6px var(--ink);
+  paint-order: stroke fill;
+}
+
+.is-place .cinema-poster:focus-visible {
+  outline-offset: -8px;
+}
+
+.cinema-shelf h2 {
+  margin: 20px 0 10px;
+  color: #fff;
+  font: 800 25px/1.1 'Baloo 2', 'Nunito', sans-serif;
+  letter-spacing: 0;
+  -webkit-text-stroke: 6px var(--ink);
+  paint-order: stroke fill;
+}
+
+.cinema-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 14px;
+}
+
+.cinema-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 11px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.cinema-card:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.cinema-card[aria-pressed='true'] {
+  background: #ffd84d;
+}
+
+.cinema-still {
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-bottom: 5px solid var(--color);
+  background: #cfeefb;
+}
+
+.cinema-still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cinema-card strong {
+  margin: 8px 12px 2px;
+  font: 800 18px/1.12 'Baloo 2', 'Nunito', sans-serif;
+}
+
+.cinema-card small {
+  margin: auto 12px 0;
+  color: #3f5f75;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cinema-note {
+  margin: 20px 0 6px;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+/* YouTube asks for a player at least 200 high, so the screen gets its room before the list does */
+@media (max-width: 899px) and (min-height: 501px), (orientation: portrait) {
+  .world.is-place:has(.cinema-stage) {
+    grid-template-rows: auto auto clamp(224px, calc((100vw - 28px) * 9 / 16 + 14px), 46dvh) minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 650px) {
+  .cinema-stage { padding: 4px 14px 8px; }
+  .cinema-shelf h2 { margin: 16px 0 8px; font-size: 22px; }
+  .cinema-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cinema-card { border-radius: 16px; }
+  .cinema-card strong { margin: 7px 10px 2px; font-size: 16.5px; }
+  .cinema-card small { margin: auto 10px 0; font-size: 12.5px; }
+}
+
+/* a phone held sideways gives the whole page to the film */
+@media (max-height: 500px) and (orientation: landscape) {
+  .cinema-stage.is-showing {
+    grid-row: 2 / -1;
+    grid-column: 1 / -1;
+    z-index: 1;
+  }
+  .cinema-stage.is-showing ~ .cinema-hall,
+  .is-place:has(.cinema-stage.is-showing) .world-heading { visibility: hidden; }
+}

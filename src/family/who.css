@@ -1,0 +1,106 @@
+.who {
+  width: min(560px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  padding: 22px 20px 26px;
+  border: 4px solid #0e3b5c;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 7px 0 #0e3b5c;
+  color: #0e3b5c;
+  text-align: center;
+}
+
+.who::backdrop {
+  background: #0e3b5c99;
+}
+
+.who h2 {
+  margin: 0 0 16px;
+  color: inherit;
+  font: 800 32px/1.1 'Baloo 2', 'Nunito', sans-serif;
+  letter-spacing: 0;
+}
+
+.who div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.who button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 112px;
+  padding: 6px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.who span,
+.player-chip span {
+  display: grid;
+  place-items: center;
+  border: 4px solid #0e3b5c;
+  border-radius: 50%;
+  background: var(--color, #ffd84d);
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-weight: 800;
+}
+
+.who span {
+  width: 92px;
+  height: 92px;
+  box-shadow: 0 5px 0 #0e3b5c;
+  font-size: 44px;
+}
+
+.who button:active span {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.who button:focus-visible {
+  outline: 4px solid #1577d8;
+}
+
+.who strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font: 800 20px/1.1 'Baloo 2', 'Nunito', sans-serif;
+}
+
+.player-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 5px;
+  border: 3px solid #0e3b5c;
+  border-radius: 999px;
+  background: #fff;
+  color: #0e3b5c;
+  font: 800 17px/1 'Baloo 2', 'Nunito', sans-serif;
+  pointer-events: auto;
+}
+
+.player-chip:not(:disabled) {
+  box-shadow: 0 3px 0 #0e3b5c;
+  cursor: pointer;
+}
+
+.player-chip span {
+  width: 32px;
+  height: 32px;
+  border-width: 2.5px;
+  font-size: 18px;
+}
+
+@media (max-width: 650px) {
+  .is-home .topbar:has(.player-chip) { justify-content: space-between; padding: 0 14px; }
+  .player-chip { font-size: 15px; }
+}

@@ -1,12 +1,12 @@
 import type { Level } from './content';
 
 // How many times each lesson (a class or a market stall) has been finished at each age, kept on this device.
-const KEY = 'spelltune-school';
+export const VISITS_KEY = 'spelltune-school';
 type Visits = Record<string, number>;
 
 export function readVisits(): Visits {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    const saved: unknown = JSON.parse(localStorage.getItem(VISITS_KEY) ?? '{}');
     return saved && typeof saved === 'object' ? (saved as Visits) : {};
   } catch {
     return {};
@@ -19,7 +19,7 @@ export function finishVisit(lesson: string, level: Level) {
   const visits = readVisits();
   visits[`${lesson}-${level}`] = visitsTo(visits, lesson, level) + 1;
   try {
-    localStorage.setItem(KEY, JSON.stringify(visits));
+    localStorage.setItem(VISITS_KEY, JSON.stringify(visits));
   } catch {
     /* storage can be blocked; the lesson still works, it just starts over next time */
   }

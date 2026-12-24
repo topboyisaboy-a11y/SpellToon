@@ -70,3 +70,13 @@ The drum, shekere, gong, flute and pot drum in Fun Park are made by the app itse
 Aunty Ada's clips in `public/assets/audio/school` are a computer voice (Kokoro, Apache 2.0),
 made with `tools/school-voice.py`. They hold the place until a Nigerian speaker records them:
 save each recording under the same file name.
+
+## Videos in the Little Cinema
+
+The videos are not part of this app. They stay on YouTube and play in YouTube's own player, on the pages of the people who made them:
+
+- Bino and Fino
+- Akili and Me (Ubongo)
+- Proudly Naija After School Club
+
+The list is in `src/cinema/videos.ts`.

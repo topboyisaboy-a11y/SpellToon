@@ -1,0 +1,131 @@
+/* What the parents' pages share: the island's lettering and colours, on calm white. */
+@import '@fontsource/baloo-2/latin-800.css';
+@import '@fontsource/nunito/latin-500.css';
+@import '@fontsource/nunito/latin-700.css';
+@import '@fontsource/nunito/latin-800.css';
+
+html.is-page {
+  color-scheme: light;
+  background: #fff;
+}
+
+.is-page #root {
+  display: block;
+  width: 100%;
+  border: 0;
+  text-align: left;
+}
+
+.pg {
+  --ink: #0e3b5c;
+  --soft: #45637a;
+  --line: #c4dbe8;
+  --green: #11804f;
+  min-height: 100svh;
+  background: #fff;
+  color: var(--ink);
+  font: 500 17px/1.5 'Nunito', sans-serif;
+  letter-spacing: 0;
+}
+
+.pg * { box-sizing: border-box; }
+
+.pg h1,
+.pg h2,
+.pg h3 {
+  margin: 0;
+  color: inherit;
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.pg p { margin: 0; }
+.pg a { color: inherit; }
+.pg button, .pg input { font: inherit; color: inherit; }
+.pg :focus-visible { outline: 3px solid #1577d8; outline-offset: 3px; }
+
+.pg-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+
+.pg-brand {
+  color: #fff !important;
+  font: 800 27px/1 'Baloo 2', sans-serif;
+  text-decoration: none;
+  -webkit-text-stroke: 7px var(--ink);
+  paint-order: stroke fill;
+}
+
+.pg-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 8px 26px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--green);
+  box-shadow: 0 4px 0 var(--ink);
+  color: #fff !important;
+  font: 800 20px/1.15 'Baloo 2', 'Nunito', sans-serif !important;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pg-button:active { transform: translateY(4px); box-shadow: none; }
+.pg-button:disabled { opacity: .65; cursor: default; }
+.pg-button.is-plain { background: #fff; color: var(--ink) !important; }
+.pg-button.is-danger { background: #b3261e; }
+.pg-button.is-small { min-height: 46px; padding: 6px 18px; border-radius: 15px; box-shadow: 0 3px 0 var(--ink); font-size: 17px !important; }
+
+.pg-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 800 !important;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.pg-error { color: #b3261e; font-weight: 800; }
+.pg-good { color: #0c6b41; font-weight: 800; }
+.pg-error:empty, .pg-good:empty { display: none; }
+
+.pg-text {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 24px 24px 72px;
+}
+.pg-text h1 { margin-bottom: 14px; font-size: clamp(34px, 6vw, 46px); line-height: 1.08; }
+.pg-text h2 { margin: 32px 0 6px; font-size: 25px; line-height: 1.2; }
+.pg-text ul { margin: 0; padding-left: 22px; }
+.pg-text li { margin: 5px 0; }
+.pg-text p + p, .pg-text ul + p { margin-top: 12px; }
+.pg-text .pg-button { margin-top: 24px; }
+
+@media (max-width: 650px) {
+  .pg-top { padding: 12px 18px; }
+  .pg-brand { font-size: 23px; }
+}

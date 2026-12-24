@@ -196,7 +196,7 @@ function CameraRig({ selectedId, homeSignal }: { selectedId: string | null; home
 }
 
 /** Pins the HTML name labels to the landmarks and records where each one is on screen. */
-function LabelTracker({ onTrack }: { onTrack: (id: string, spot: Spot, labelX: number, labelY: number) => void }) {
+function LabelTracker({ onTrack, onDone }: { onTrack: (id: string, spot: Spot, labelX: number, labelY: number) => void; onDone: () => void }) {
   const v = useRef(new Vector3());
   useFrame(({ camera, size }) => {
     const p = v.current;
@@ -218,6 +218,7 @@ function LabelTracker({ onTrack }: { onTrack: (id: string, spot: Spot, labelX: n
       const [lx, ly] = toScreen();
       onTrack(id, { x: sx, y: sy, r }, lx, ly);
     }
+    onDone();
   }, -1);
   return null;
 }
@@ -226,10 +227,28 @@ export default function IslandMap({ places, selectedId, onSelect, homeSignal }: 
   const box = useRef<HTMLDivElement>(null);
   const shared = useRef<Shared>({ spots: {}, labels: {}, hover: null });
 
+  const names = useRef<{ el: HTMLButtonElement; x: number; y: number; w: number; h: number }[]>([]);
   function track(id: string, spot: Spot, x: number, y: number) {
     shared.current.spots[id] = spot;
     const el = shared.current.labels[id];
-    if (el) el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -30%)`;
+    if (el) names.current.push({ el, x, y, w: el.offsetWidth, h: el.offsetHeight });
+  }
+  /** Moves names that would touch a little apart, then puts them all in place. */
+  function placeNames() {
+    const all = names.current;
+    for (let pass = 0; pass < 8; pass++) {
+      all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
+        const over = (a.w + b.w) / 2 + 5 - Math.abs(a.x - b.x);
+        const down = (a.h + b.h) / 2 + 6 - Math.abs(a.y - b.y);
+        if (over <= 0 || down <= 0) return;
+        const axis = over < down ? 'x' : 'y';
+        const move = (Math.min(over, down) / 2) * (a[axis] < b[axis] ? -1 : 1);
+        a[axis] += move;
+        b[axis] -= move;
+      }));
+    }
+    for (const { el, x, y } of all) el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -30%)`;
+    names.current = [];
   }
 
   /** The place under a point: its label first, then the nearest landmark within reach. */
@@ -278,7 +297,7 @@ export default function IslandMap({ places, selectedId, onSelect, homeSignal }: 
           <IslandModel selectedId={selectedId} shared={shared} />
         </Suspense>
         <CameraRig selectedId={selectedId} homeSignal={homeSignal} />
-        <LabelTracker onTrack={track} />
+        <LabelTracker onTrack={track} onDone={placeNames} />
       </Canvas>
 
       <div className="island-labels">

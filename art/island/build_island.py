@@ -25,6 +25,7 @@ SITES = {
     'farm': geo(8.35, 6.75),        # Benue, the food basket
     'story': geo(8.75, 11.95),      # the old walled cities of the north
     'fun': geo(5.35, 11.85),        # north-west
+    'cinema': geo(9.75, 9.58),      # Jos, home of the National Film Institute
 }
 
 # ------------------------------------------------------------------ terrain
@@ -168,7 +169,7 @@ for p, w in rivers:
     k = len(water.v)
     water.add(vs, fs, cs)
 
-makers = dict(knowledge=make_knowledge, market=make_market, safari=make_safari, farm=make_farm, story=make_story, fun=make_fun)
+makers = dict(knowledge=make_knowledge, market=make_market, safari=make_safari, farm=make_farm, story=make_story, fun=make_fun, cinema=make_cinema)
 objs = []
 parents = {}
 for id, fn in makers.items():
@@ -183,7 +184,7 @@ KN = SITES['knowledge']
 rl = [LineString(p) for p, _ in rivers]
 trail_pts = []
 taken = []
-links = [('knowledge', 'market', .5), ('knowledge', 'story', .35), ('knowledge', 'farm', -.35), ('knowledge', 'fun', -.45), ('story', 'safari', -.5), ('farm', 'safari', .9), ('fun', 'story', -.4)]
+links = [('knowledge', 'market', .5), ('knowledge', 'story', .35), ('cinema', 'story', .15), ('cinema', 'safari', -.1), ('knowledge', 'farm', -.35), ('knowledge', 'fun', -.45), ('story', 'safari', -.5), ('farm', 'cinema', .15), ('fun', 'story', -.4)]
 for a, b, bend in links:
     A, B = np.array(SITES[a]), np.array(SITES[b])
     t = np.linspace(0, 1, 80)[:, None]

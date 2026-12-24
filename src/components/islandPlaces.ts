@@ -12,4 +12,5 @@ export const PLACE_SPOTS: Record<string, [number, number]> = {
   farm: fromMap(8.35, 6.75),
   story: fromMap(8.75, 11.95),
   fun: fromMap(5.35, 11.85),
+  cinema: fromMap(9.75, 9.58),
 };

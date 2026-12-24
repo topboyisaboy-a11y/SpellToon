@@ -1,5 +1,5 @@
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useGLTF, useProgress } from '@react-three/drei';
 import { ISLAND_URL, trackIslandDownload } from './components/islandDownload';
@@ -21,6 +21,9 @@ import { StoryHall, StoryLesson } from './story/Story';
 import { STORY_GAMES } from './story/content';
 import { FunHall, FunLesson } from './fun/Fun';
 import { ALL_GAMES } from './fun/content';
+import Cinema from './cinema/Cinema';
+import WhoPlays from './family/WhoPlays';
+import { countTime, sync, useHome, usePlayer } from './family/store';
 import './App.css';
 import './PlacePage.css';
 import './games/games.css';
@@ -37,7 +40,8 @@ type Destination = {
   id: string;
   name: string;
   description: string;
-  model: string;
+  /** The 3D scene at the top of the page. The cinema has its screen there. */
+  model?: string;
   color: string;
   emoji: string;
   activities: Activity[];
@@ -101,6 +105,14 @@ const destinations: Destination[] = [
     emoji: '🎡',
     activities: ALL_GAMES,
   },
+  {
+    id: 'cinema',
+    name: 'Little Cinema',
+    description: 'Watch songs and cartoons made for children.',
+    color: '#E0489C',
+    emoji: '🍿',
+    activities: [],
+  },
 ];
 
 function ModelLoading() {
@@ -120,6 +132,18 @@ export default function App() {
   const [entered, setEntered] = useState(false);
   const [homeSignal, setHomeSignal] = useState(0);
   const [stars, setStars] = useState(readStars);
+
+  const player = usePlayer();
+  const siblings = useHome((s) => (s.home?.kids.length ?? 0) > 1);
+  const [asking, setAsking] = useState(siblings);
+
+  // what is played here goes to the parent's account, and what was played on another device comes back
+  useEffect(() => {
+    const stop = useHome.subscribe(() => setStars(readStars()));
+    void sync();
+    return stop;
+  }, []);
+  useEffect(countTime, []);
 
   function returnToIsland() {
     setStars(readStars());
@@ -179,6 +203,12 @@ export default function App() {
 
         <span className="tagline">PLAY. LEARN. DISCOVER.</span>
 
+        {!active && player && (
+          <button type="button" className="player-chip" onClick={() => setAsking(true)} disabled={!siblings} aria-label={siblings ? `${player.name} is playing. Change who is playing` : `${player.name} is playing`}>
+            <span aria-hidden="true">{player.name[0].toUpperCase()}</span>{player.name}
+          </button>
+        )}
+
         {active && (
           <button
             className="back-button"
@@ -203,9 +233,9 @@ export default function App() {
         )}
       </section>
 
-      {!active ? null : !playingActivity ? (
+      {!active ? null : active.id === 'cinema' ? <Cinema /> : !playingActivity ? (
         <div className="canvas-container">
-          <PlaceScene model={active.model} />
+          <PlaceScene model={active.model!} />
           <ModelLoading />
         </div>
       ) : (
@@ -286,9 +316,10 @@ export default function App() {
           🌍 My Island
         </button>
         <span>⭐ {stars} {stars === 1 ? 'Star' : 'Stars'}</span>
-        <span>📚 My Learning</span>
+        <a className="home-button" href="/parents">For parents</a>
       </footer>}
     </main>
+    {entered && asking && <WhoPlays onClose={() => setAsking(false)} />}
     </>
   );
 }

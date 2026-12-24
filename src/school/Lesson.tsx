@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { fanfare } from '../engine/ehaan/shell/audio/feedback';
 import { addStars } from '../components/stars';
+import { noteFinish } from '../family/store';
 import { GameProgress } from '../games/GameKit';
 import { PRAISE } from './content';
 import type { Level } from './content';
@@ -69,6 +70,7 @@ export default function Lesson<S extends { kind: string }>(
     if (index + 1 < steps.length) return;
     finishVisit(id, level);
     addStars(1);
+    noteFinish(id, level);
     onFinish?.();
     fanfare();
     // the board shows the take-home task large, so the bubble only needs the praise

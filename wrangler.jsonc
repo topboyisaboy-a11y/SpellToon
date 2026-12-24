@@ -3,5 +3,16 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "spelltune",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist" }
+  // the parents' accounts; everything else is plain files
+  "main": "./worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // one small private store per parent. It needs no database to be created first and works on the free plan.
+  // Never rename or remove Account or the "v1" entry: that would lose the accounts.
+  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Account" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Account"] }]
 }

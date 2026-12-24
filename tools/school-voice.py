@@ -1,6 +1,6 @@
-"""Record Aunty Ada's sentences for Knowledge Village, Market Square, Green Farm, Safari Land, Storyland and Fun Park.
+"""Record Aunty Ada's sentences for Knowledge Village, Market Square, Green Farm, Safari Land, Storyland, Fun Park and the Little Cinema.
 
-Reads every line from the content.ts files in src/school, src/market, src/farm, src/safari, src/story and src/fun, and writes one mp3 per line to
+Reads every line from the content.ts files in src/school, src/market, src/farm, src/safari, src/story and src/fun and from src/cinema/videos.ts, and writes one mp3 per line to
 public/assets/audio/school. Existing clips are kept, so a real recording saved
 under the same name is never replaced. Delete a clip to record it again.
 
@@ -28,7 +28,7 @@ SOUNDS = {'Abuja': 'Aboojah', 'Ada': 'Ahdah', 'Hausa': 'Howsa', 'Igbo': 'Eebo', 
           'agbada': 'ahgbahdah', 'gele': 'ghelleh', 'hijab': 'heejahb',
           'egusi': 'ehgoosee', 'Egusi': 'Ehgoosee', 'amala': 'ahmahlah', 'Amala': 'Ahmahlah', 'moi': 'moy', 'Moi': 'Moy', 'suya': 'sooyah', 'Suya': 'Sooyah', 'Eba': 'Ebbah', 'Yankari': 'Yahnkahree', 'Lekki': 'Lekkee', 'Ife': 'Eefeh', 'Musa': 'Moosah', 'Tobi': 'Tohbee', 'Zuma': 'Zoomah', 'Kano': 'Kahno', 'Zzzz': 'Zizz', 'shekere': 'shehkehreh', 'Shekere': 'Shehkehreh', 'danfo': 'dahnfoh', 'Durbar': 'Durbah'}
 
-js = """Promise.all([import('./src/school/content.ts'), import('./src/market/content.ts'), import('./src/farm/content.ts'), import('./src/safari/content.ts'), import('./src/story/content.ts'), import('./src/fun/content.ts')]).then(([school, ...places]) =>
+js = """Promise.all([import('./src/school/content.ts'), import('./src/market/content.ts'), import('./src/farm/content.ts'), import('./src/safari/content.ts'), import('./src/story/content.ts'), import('./src/fun/content.ts'), import('./src/cinema/videos.ts')]).then(([school, ...places]) =>
   console.log(JSON.stringify([...new Set([...school.allLines(), ...places.flatMap(p => p.allLines())])].map(t => [t, school.clipName(t)]))))"""
 lines = json.loads(subprocess.run(['node', '--no-warnings', '-e', js], cwd=ROOT, check=True, capture_output=True, text=True).stdout)
 assert len({name for _, name in lines}) == len(lines), 'two lines share a clip name'
