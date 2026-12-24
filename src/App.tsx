@@ -19,6 +19,8 @@ import { SafariHall, SafariLesson } from './safari/Safari';
 import { SAFARI_GAMES } from './safari/content';
 import { StoryHall, StoryLesson } from './story/Story';
 import { STORY_GAMES } from './story/content';
+import { FunHall, FunLesson } from './fun/Fun';
+import { ALL_GAMES } from './fun/content';
 import './App.css';
 import './PlacePage.css';
 import './games/games.css';
@@ -93,27 +95,11 @@ const destinations: Destination[] = [
   {
     id: 'fun',
     name: 'Fun Park',
-    description: 'Play puzzles, music and exciting challenges.',
+    description: 'Puzzles, music, football, drawing and colours.',
     model: '/models/spelltune_FunPark.glb',
     color: '#E95C5C',
     emoji: '🎡',
-    activities: [
-      {
-        title: 'Memory Cards',
-        description: 'Exercise your memory.',
-        emoji: '🃏',
-      },
-      {
-        title: 'Shape Puzzles',
-        description: 'Explore shapes and patterns.',
-        emoji: '🔷',
-      },
-      {
-        title: 'Rhythm Beats',
-        description: 'Discover music and rhythm.',
-        emoji: '🥁',
-      },
-    ],
+    activities: ALL_GAMES,
   },
 ];
 
@@ -129,8 +115,6 @@ function ModelLoading() {
 export default function App() {
   const [selected, setSelected] = useState<Destination | null>(null);
   const [active, setActive] = useState<Destination | null>(null);
-  const [selectedActivity, setSelectedActivity] =
-    useState<Activity | null>(null);
   const [playingActivity, setPlayingActivity] =
     useState<Activity | null>(null);
   const [entered, setEntered] = useState(false);
@@ -142,7 +126,6 @@ export default function App() {
     setPlayingActivity(null);
     setActive(null);
     setSelected(null);
-    setSelectedActivity(null);
   }
 
   function enterDestination() {
@@ -150,12 +133,10 @@ export default function App() {
 
     setActive(selected);
     setSelected(null);
-    setSelectedActivity(null);
   }
 
   const exitGame = useCallback(() => {
     setPlayingActivity(null);
-    setSelectedActivity(null);
     setStars(readStars());
   }, []);
 
@@ -166,6 +147,8 @@ export default function App() {
   const playingSafari = active?.id === 'safari' ? SAFARI_GAMES.find((game) => game.title === playingActivity?.title) : undefined;
 
   const playingStory = active?.id === 'story' ? STORY_GAMES.find((game) => game.title === playingActivity?.title) : undefined;
+
+  const playingFun = active?.id === 'fun' ? ALL_GAMES.find((game) => game.title === playingActivity?.title) : undefined;
 
   return (
     <>
@@ -238,6 +221,8 @@ export default function App() {
               <SafariLesson game={playingSafari.id} onExit={exitGame} />
             ) : playingStory ? (
               <StoryLesson game={playingStory.id} book={playingActivity.book} onExit={exitGame} />
+            ) : playingFun ? (
+              <FunLesson game={playingFun.id} onExit={exitGame} />
             ) : null}
           </div>
         </section>
@@ -288,64 +273,8 @@ export default function App() {
         <StoryHall onOpen={(id, book) => setPlayingActivity({ ...STORY_GAMES.find((game) => game.id === id)!, book })} />
       )}
 
-      {active && !['knowledge', 'market', 'farm', 'safari', 'story'].includes(active.id) && !playingActivity && (
-        <section className="activity-section">
-          <div className="activity-heading">
-            <div>
-              <h2>Choose an adventure!</h2>
-              <p>
-                Pick an activity to discover and practise something new.
-              </p>
-            </div>
-
-            <span className="activity-count">
-              {active.activities.length} activities
-            </span>
-          </div>
-
-          <div className="activity-grid">
-            {active.activities.map((activity) => (
-              <button
-                type="button"
-                className={`activity-card${selectedActivity?.title === activity.title ? ' activity-selected' : ''}`}
-                aria-pressed={selectedActivity?.title === activity.title}
-                key={activity.title}
-                onClick={() => setSelectedActivity(activity)}
-              >
-                <span className="activity-card-top">
-                  <span className="activity-emoji">{activity.emoji}</span>
-                  <span className="activity-status">Coming soon</span>
-                </span>
-
-                <strong>{activity.title}</strong>
-
-                <span className="activity-description">{activity.description}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {active && !playingActivity && selectedActivity && (
-        <div className="activity-detail">
-          <div>
-            <strong>
-              {selectedActivity.emoji} {selectedActivity.title}
-            </strong>
-
-            <p>{selectedActivity.description}</p>
-
-            <small>We're still building this one. Come back soon!</small>
-          </div>
-
-          <button
-            className="close-button"
-            aria-label="Close"
-            onClick={() => setSelectedActivity(null)}
-          >
-            ×
-          </button>
-        </div>
+      {active?.id === 'fun' && !playingActivity && (
+        <FunHall onOpen={(id) => setPlayingActivity(ALL_GAMES.find((game) => game.id === id)!)} />
       )}
 
       {!selected && !playingActivity && <footer className="bottom-bar">

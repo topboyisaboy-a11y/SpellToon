@@ -32,8 +32,7 @@
 }
 
 .is-place .brand,
-.is-place .world-heading h1,
-.is-place .activity-heading h2 {
+.is-place .world-heading h1 {
   color: #fff;
   font-family: 'Baloo 2', 'Nunito', sans-serif;
   font-weight: 800;
@@ -160,168 +159,6 @@
   mask: linear-gradient(transparent, #000 10px calc(100% - 10px), transparent);
 }
 
-.activity-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.activity-heading h2 {
-  margin: 0;
-  font-size: 28px;
-  line-height: 1.15;
-}
-
-.activity-heading p,
-.activity-count {
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.activity-count {
-  white-space: nowrap;
-}
-
-.activity-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 14px;
-}
-
-.activity-card {
-  border: 3px solid var(--ink);
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 4px 0 var(--ink);
-  color: var(--ink);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.activity-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px 14px;
-}
-
-.activity-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.activity-emoji {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--c) 30%, #fff);
-  font-size: 30px;
-  line-height: 1;
-}
-
-.activity-card strong {
-  font: 800 19px/1.15 'Baloo 2', 'Nunito', sans-serif;
-}
-
-.activity-description {
-  color: #3f5f75;
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.activity-status {
-  flex: none;
-  padding: 5px 12px 4px;
-  border-radius: 999px;
-  color: #3f5f75;
-  font: 800 14px/1.1 'Baloo 2', 'Nunito', sans-serif;
-}
-
-/* not ready yet: flat and faded */
-.activity-card {
-  border-color: #0e3b5c80;
-  background: #ffffffb8;
-  box-shadow: none;
-}
-
-.activity-card .activity-emoji {
-  background: #ffffff99;
-}
-
-.activity-card:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--ink);
-}
-
-.activity-card.activity-selected {
-  border-color: var(--ink);
-  background: color-mix(in srgb, var(--c) 26%, #fff);
-}
-
-@media (hover: hover) {
-  .activity-card:hover {
-    background: color-mix(in srgb, var(--c) 14%, #fff);
-  }
-}
-
-/* the chosen activity, with its start button always in reach */
-.activity-detail {
-  position: absolute;
-  z-index: 3;
-  right: 24px;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  left: 24px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 8px 14px 16px;
-  border: 3px solid var(--ink);
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 5px 0 var(--ink);
-  text-align: left;
-}
-
-/* room to scroll the last tiles clear of the panel */
-.is-place:has(.activity-detail) .activity-section {
-  padding-bottom: 190px;
-}
-
-.activity-detail > div {
-  flex: 1;
-}
-
-.activity-detail strong {
-  font: 800 21px/1.15 'Baloo 2', 'Nunito', sans-serif;
-}
-
-.activity-detail p,
-.activity-detail small {
-  display: block;
-  margin: 2px 0 10px;
-  color: #3f5f75;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.activity-detail small {
-  margin: 0;
-  color: var(--ink);
-}
-
 .is-place .close-button {
   min-width: 44px;
   min-height: 44px;
@@ -345,13 +182,6 @@
   white-space: nowrap;
 }
 
-/* stacked layouts: the start panel takes the bar's spot until it is closed */
-@media (max-width: 899px), (orientation: portrait) {
-  .is-place:has(.activity-detail) .bottom-bar {
-    visibility: hidden;
-  }
-}
-
 /* ---- laptops and landscape tablets: scene left, activities right ---- */
 @media (min-width: 900px) and (min-height: 501px) and (orientation: landscape) {
   .world.is-place {
@@ -364,12 +194,6 @@
 
   .activity-section {
     padding: 6px 28px 24px 12px;
-  }
-
-  .activity-detail {
-    right: 28px;
-    bottom: 24px;
-    left: calc(100% * 1.1 / 2.1 + 12px);
   }
 }
 
@@ -408,62 +232,6 @@
     padding: 8px 14px 16px;
   }
 
-  .activity-heading {
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .activity-heading h2 {
-    font-size: clamp(18px, 5.6vw, 22px);
-    -webkit-text-stroke-width: 5px;
-  }
-
-  /* the heading says it already, and the space goes to the tiles */
-  .activity-heading p {
-    display: none;
-  }
-
-  .activity-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .activity-card {
-    padding: 10px 11px 12px;
-    border-radius: 18px;
-  }
-
-  .activity-emoji {
-    width: 44px;
-    height: 44px;
-    font-size: 25px;
-  }
-
-  .activity-card strong {
-    font-size: 17px;
-  }
-
-  .activity-status {
-    padding: 4px 10px 3px;
-    font-size: 13px;
-  }
-
-  .activity-card .activity-status {
-    flex: 0 1 auto;
-    padding-inline: 0;
-    text-align: right;
-  }
-
-  .activity-detail {
-    right: 14px;
-    bottom: max(10px, env(safe-area-inset-bottom));
-    left: 14px;
-  }
-
-  .activity-detail .explore-button {
-    width: 100%;
-  }
-
   .is-place .bottom-bar {
     height: 44px;
     gap: clamp(6px, 3vw, 14px);
@@ -484,9 +252,5 @@
 
   .is-place .bottom-bar {
     display: none;
-  }
-
-  .activity-detail {
-    left: calc(100% * 0.8 / 1.8 + 14px);
   }
 }

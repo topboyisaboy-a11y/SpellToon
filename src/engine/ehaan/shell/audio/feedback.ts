@@ -10,7 +10,7 @@ type WindowWithWebkitAudio = Window & { webkitAudioContext?: typeof AudioContext
 
 let ctx: AudioContext | undefined;
 
-function audio(): AudioContext | undefined {
+export function audio(): AudioContext | undefined {
   if (!ctx) {
     const Ctor = window.AudioContext ?? (window as WindowWithWebkitAudio).webkitAudioContext;
     if (!Ctor) return undefined;

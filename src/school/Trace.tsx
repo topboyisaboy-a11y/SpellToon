@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
+import { url } from '../market/url';
 
 type Point = { x: number; y: number };
 /** How far (in the 100 x 100 box) a finger may wander from the line. */
@@ -21,12 +22,14 @@ interface TraceProps {
   /** Rides along under the finger; without one there is a yellow dot. */
   rider?: string;
   goal?: string;
+  /** Outlines and their colours, painted in once every line is traced. */
+  fills?: [string, string][];
   done: boolean;
   onDone: () => void;
 }
 
 /** Follow the line with a finger. Lifting off never loses what was drawn. */
-export default function Trace({ strokes, rider, goal, done, onDone }: TraceProps) {
+export default function Trace({ strokes, rider, goal, fills, done, onDone }: TraceProps) {
   const [paths] = useState(() => strokes.map(samplePath));
   const [stroke, setStroke] = useState(0);
   const [reached, setReached] = useState(0);
@@ -111,13 +114,16 @@ export default function Trace({ strokes, rider, goal, done, onDone }: TraceProps
         onPointerUp={() => (tracing.current = false)}
         onPointerCancel={() => (tracing.current = false)}
       >
-        {strokes.map((d) => <path key={d} d={d} className="trace-road" />)}
-        {strokes.map((d) => <path key={d} d={d} className="trace-dashes" />)}
+        {done && fills?.map(([d, color]) => <path key={d} d={d} className="trace-fill" style={{ fill: color }} />)}
+        {!(done && fills?.length) && strokes.map((d) => <path key={d} d={d} className="trace-road" />)}
+        {!(done && fills?.length) && strokes.map((d) => <path key={d} d={d} className="trace-dashes" />)}
         {paths.map((line, i) => (i < stroke || (i === stroke && reached > 0)) && (
           <polyline key={strokes[i]} points={drawn(line, i < stroke ? line.length : reached)} className="trace-ink" />
         ))}
         {goal && <text x={last.x} y={last.y} className="trace-goal">{goal}</text>}
-        {rider ? (
+        {rider?.includes('.') ? (
+          <image href={url(rider)} x={dot.x - 12} y={dot.y - 12} width="24" height="24" />
+        ) : rider ? (
           <text x={dot.x} y={dot.y} className="trace-rider">{rider}</text>
         ) : !done && (
           <g transform={`translate(${dot.x} ${dot.y})`} className="trace-dot">

@@ -49,10 +49,11 @@ Used in Safari Land, in `public/assets/safari`:
 ## Drawings
 
 The animals, tools and vegetables saved as `.webp` in `public/assets/farm`, all the `.webp` pictures in
-`public/assets/story`, and the ones in `public/assets/safari` that are not listed as photos above, come from
+`public/assets/story` and `public/assets/fun`, and the ones in `public/assets/safari` that are not listed as photos above, come from
 [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT licence). Some
 were recoloured or changed: the grey parrot, the crow, the yellow bird, the antelope and the dark cloud.
-The `.svg` pictures in those folders were drawn for SPELLTUNE.
+The `.svg` pictures in those folders, and the colouring and tracing pages in Fun Park, were drawn for SPELLTUNE.
+The picture puzzles in Fun Park use the photos listed above.
 
 ## Stories
 
@@ -62,6 +63,7 @@ retell old folk tales in new words, and "The Very Big Yam" follows the old tale 
 ## Sounds
 
 The animal and weather sounds are listed in `public/assets/safari/snd/CREDITS.txt`, which is published with the app.
+The drum, shekere, gong, flute and pot drum in Fun Park are made by the app itself while it plays; they are not recordings.
 
 ## Voice
 
