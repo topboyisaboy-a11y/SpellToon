@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useGLTF, useProgress } from '@react-three/drei';
 import { ISLAND_URL, trackIslandDownload } from './components/islandDownload';
@@ -23,7 +23,15 @@ import { FunHall, FunLesson } from './fun/Fun';
 import { ALL_GAMES } from './fun/content';
 import Cinema from './cinema/Cinema';
 import WhoPlays from './family/WhoPlays';
+import { gameAt } from './family/lessons';
 import { countTime, sync, useHome, usePlayer } from './family/store';
+import { readVisits } from './school/progress';
+import { hush, say } from './school/voice';
+import { TripActions } from './trip/actions';
+import Passport from './trip/Passport';
+import { GO_ON, LETS_GO } from './trip/stamps';
+import { lookAgain, nextStop, useTrip } from './trip/trip';
+import { HowOld, TripCard } from './trip/TripCard';
 import './App.css';
 import './PlacePage.css';
 import './games/games.css';
@@ -145,11 +153,40 @@ export default function App() {
   }, []);
   useEffect(countTime, []);
 
-  function returnToIsland() {
+  const returnToIsland = useCallback(() => {
     setStars(readStars());
     setPlayingActivity(null);
     setActive(null);
     setSelected(null);
+    lookAgain(); // the day may have changed
+  }, []);
+
+  /* ---- today's trip ---- */
+  const next = useTrip((s) => nextStop(s.trip));
+  const [passport, setPassport] = useState<'look' | 'new' | null>(null);
+  const [first, setFirst] = useState<string | null>(null); // the stop that waits until we know the child's age
+  const trip = useMemo(() => ({
+    go(id: string) {
+      const at = gameAt(id);
+      const place = destinations.find((d) => d.name === at?.place.name);
+      const activity = place?.activities.find((item) => item.title === at?.game.title);
+      if (!place || !activity) return;
+      setSelected(null);
+      setActive(place);
+      setPlayingActivity(activity);
+    },
+    getStamp() {
+      returnToIsland();
+      setPassport('new');
+    },
+  }), [returnToIsland]);
+  function invite() {
+    const { trip: today } = useTrip.getState();
+    if (nextStop(today)) say(today.done.length ? GO_ON : LETS_GO);
+  }
+  function start(id: string) {
+    hush();
+    if (!player && !Object.keys(readVisits()).length) setFirst(id); else trip.go(id);
   }
 
   function enterDestination() {
@@ -175,12 +212,13 @@ export default function App() {
   const playingFun = active?.id === 'fun' ? ALL_GAMES.find((game) => game.title === playingActivity?.title) : undefined;
 
   return (
-    <>
+    <TripActions value={trip}>
     {!entered && (
       <IslandLoader
         onEnter={() => {
           setStars(readStars());
           setEntered(true);
+          if (!asking) invite();
         }}
       />
     )}
@@ -192,6 +230,7 @@ export default function App() {
           places={destinations}
           selectedId={selected?.id ?? null}
           homeSignal={homeSignal}
+          nextId={destinations.find((d) => d.name === (next && gameAt(next)?.place.name))?.id}
           onSelect={(id) => setSelected(destinations.find((d) => d.id === id) ?? null)}
         />
       )}
@@ -239,7 +278,7 @@ export default function App() {
           <ModelLoading />
         </div>
       ) : (
-        <section className="game-stage">
+        <section className="game-stage" key={playingActivity.title}>
           <div className="game-stage-inner">
             {active.id === 'knowledge' ? (
               <SchoolLesson room={ROOMS.find((room) => room.title === playingActivity.title)!.id} onExit={exitGame} />
@@ -307,6 +346,8 @@ export default function App() {
         <FunHall onOpen={(id) => setPlayingActivity(ALL_GAMES.find((game) => game.id === id)!)} />
       )}
 
+      {entered && !active && !selected && <TripCard onGo={start} onPassport={() => setPassport('look')} />}
+
       {!selected && !playingActivity && <footer className="bottom-bar">
         <button
           type="button"
@@ -319,8 +360,10 @@ export default function App() {
         <a className="home-button" href="/parents">For parents</a>
       </footer>}
     </main>
-    {entered && asking && <WhoPlays onClose={() => setAsking(false)} />}
-    </>
+    {entered && asking && <WhoPlays onClose={() => { setAsking(false); invite(); }} />}
+    {first && <HowOld onPick={() => { setFirst(null); trip.go(first); }} onClose={() => setFirst(null)} />}
+    {passport && <Passport fresh={passport === 'new'} onClose={() => setPassport(null)} />}
+    </TripActions>
   );
 }
 

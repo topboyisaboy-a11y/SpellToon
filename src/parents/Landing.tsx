@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AGE_GROUPS, PLANS, PAYMENTS_OPEN, TRIAL_DAYS, YEARLY_SAVING, naira } from '../shared/plan';
+import { STAMPS } from '../trip/stamps';
 import { TopBar } from './parts';
 import './page.css';
 import './landing.css';
@@ -72,6 +73,15 @@ export default function Landing() {
             ))}
           </ul>
           <p>There is also a Little Cinema, with songs and cartoons from African children's shows on YouTube.</p>
+        </section>
+
+        <section className="land-trip">
+          <div>
+            <h2>A short trip every day</h2>
+            <p>Aunty Ada picks three games around the island. Finishing them wins a stamp for your child’s Nigeria passport, and that is a good place to stop for the day.</p>
+            <p>There are {STAMPS.length} stamps to win, and each one tells your child about a place, a festival or a team.</p>
+          </div>
+          <ul>{['zuma', 'durbar', 'falls', 'argungu', 'carnival', 'falcons'].map((id) => <li key={id}><img src={`/assets/stamps/${id}.svg`} alt={STAMPS.find((stamp) => stamp.id === id)!.name} width="150" height="150" loading="lazy" /></li>)}</ul>
         </section>
 
         <section className="land-parents">

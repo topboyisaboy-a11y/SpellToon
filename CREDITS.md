@@ -80,3 +80,7 @@ The videos are not part of this app. They stay on YouTube and play in YouTube's 
 - Proudly Naija After School Club
 
 The list is in `src/cinema/videos.ts`.
+
+## Passport stamps
+
+The twenty pictures in `public/assets/stamps` were drawn for Spelltune.

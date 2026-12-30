@@ -18,8 +18,9 @@ const LATEST = 'spelltune-recent';
 const SENT = 'spelltune-sent'; // the totals the account already has
 const PARCEL = 'spelltune-parcel'; // on its way to the account
 const SETTINGS = 'spelltune-game-settings';
+export const TRIP_KEY = 'spelltune-trip'; // today's trip; see src/trip
 /** What belongs to one child and is put away when another child plays. Drawings and stories stay on this device. */
-const OWN = [VISITS_KEY, STARS_KEY, DAYS, LATEST, SENT, PARCEL, SETTINGS, 'spelltune-gallery', 'spelltune-my-story', 'spelltune-market'];
+const OWN = [VISITS_KEY, STARS_KEY, DAYS, LATEST, SENT, PARCEL, SETTINGS, TRIP_KEY, 'spelltune-gallery', 'spelltune-my-story', 'spelltune-market'];
 const shelf = (kid: string) => `spelltune-shelf-${kid}`;
 
 export interface Player extends KidDetails { id: string }

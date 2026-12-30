@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { fanfare } from '../engine/ehaan/shell/audio/feedback';
 import { addStars } from '../components/stars';
 import { noteFinish } from '../family/store';
 import { GameProgress } from '../games/GameKit';
+import { TripActions } from '../trip/actions';
+import { finishStop } from '../trip/trip';
 import { PRAISE } from './content';
 import type { Level } from './content';
 import { AdaSays } from './HallParts';
@@ -49,6 +51,8 @@ export default function Lesson<S extends { kind: string }>(
   const [index, setIndex] = useState(0);
   const [done, setDone] = useState(false);
   const [lines, setLines] = useState<string[]>([]);
+  const [after, setAfter] = useState<ReturnType<typeof finishStop>>(null); // what today's trip has next
+  const trip = useContext(TripActions);
   const finished = index === steps.length;
 
   useEffect(() => hush, []);
@@ -70,6 +74,7 @@ export default function Lesson<S extends { kind: string }>(
     if (index + 1 < steps.length) return;
     finishVisit(id, level);
     addStars(1);
+    setAfter(finishStop(id, level));
     noteFinish(id, level);
     onFinish?.();
     fanfare();
@@ -83,6 +88,7 @@ export default function Lesson<S extends { kind: string }>(
     setVisit(visit + 1);
     setSteps(build(visit + 1));
     setIndex(0);
+    setAfter(null);
   }
 
   return (
@@ -102,7 +108,9 @@ export default function Lesson<S extends { kind: string }>(
       <div className="lesson-dock">
         {finished ? (
           <>
-            <button type="button" className="game-button" onClick={onExit}>{exitLabel}</button>
+            {after === 'stamp' && <button type="button" className="game-button is-next" onClick={trip.getStamp}>Get my stamp!</button>}
+            {after && after !== 'stamp' && <button type="button" className="game-button is-next" onClick={() => trip.go(after.next)}>Next stop ➜</button>}
+            {!after && <button type="button" className="game-button" onClick={onExit}>{exitLabel}</button>}
             <button type="button" className="game-button is-quiet" onClick={again}>Play again</button>
           </>
         ) : done && <button type="button" className="game-button is-next" onClick={next}>Next ➜</button>}

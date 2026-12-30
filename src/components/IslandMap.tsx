@@ -19,6 +19,8 @@ type Props = {
   onSelect: (id: string | null) => void;
   /** Change this number to fly back to the whole island. */
   homeSignal: number;
+  /** Where today's trip goes next. */
+  nextId?: string;
 };
 
 /** Screen position of each landmark, refreshed every frame for tap picking. */
@@ -223,7 +225,7 @@ function LabelTracker({ onTrack, onDone }: { onTrack: (id: string, spot: Spot, l
   return null;
 }
 
-export default function IslandMap({ places, selectedId, onSelect, homeSignal }: Props) {
+export default function IslandMap({ places, selectedId, onSelect, homeSignal, nextId }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const shared = useRef<Shared>({ spots: {}, labels: {}, hover: null });
 
@@ -305,7 +307,7 @@ export default function IslandMap({ places, selectedId, onSelect, homeSignal }: 
           <button
             key={place.id}
             type="button"
-            className={`island-label${place.name.length > 11 ? ' is-long' : ''}`}
+            className={`island-label${place.name.length > 11 ? ' is-long' : ''}${place.id === nextId ? ' is-next' : ''}`}
             aria-pressed={selectedId === place.id}
             style={{ '--c': place.color } as CSSProperties}
             ref={(el) => {

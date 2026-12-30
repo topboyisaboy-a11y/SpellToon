@@ -46,6 +46,12 @@
   pointer-events: none;
 }
 
+/* where today's trip goes next */
+.island-label.is-next {
+  background: #ffd84d;
+  outline: 4px solid #ffffffb0;
+}
+
 .island-label[aria-pressed='true'] {
   background: var(--c);
   color: #fff;

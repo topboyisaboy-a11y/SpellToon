@@ -8,6 +8,7 @@ import { KID_COLOURS } from '../family/colours';
 import { PLACES, ageLabel, gameAt, timesPlayed } from '../family/lessons';
 import { choosePlayer, forgetKid } from '../family/store';
 import { vars } from '../farm/touch';
+import { STAMPS, stampsWon } from '../trip/stamps';
 import { Field, KidFields, Password } from './parts';
 import type { KidDraft } from './parts';
 import Week from './Week';
@@ -66,6 +67,8 @@ function Progress({ kid, now }: { kid: Kid; now: number }) {
   const finished = recent.map(([id, level, at]) => ({ spot: gameAt(id), level: level as AgeGroup, at })).filter((r) => r.spot);
   // ideas from the last three different games
   const ideas = [...new Map(finished.map((r) => [r.spot!.game, r])).values()].slice(0, 3);
+  const stamps = stampsWon(totals.visits);
+  const newest = STAMPS[(stamps - 1) % STAMPS.length];
   const started = totals.stars > 0 || recent.length > 0 || Object.keys(totals.visits).length > 0 || Object.keys(totals.days).length > 0;
   if (!started) {
     return (
@@ -86,6 +89,16 @@ function Progress({ kid, now }: { kid: Kid; now: number }) {
         </div>
         <Week days={days} />
       </section>
+      {newest && (
+        <section className="dash-block">
+          <h2>{kid.name} has finished {plural(stamps, 'trip')}</h2>
+          <p>A trip is three games in a day. Each one wins a stamp from somewhere in Nigeria.</p>
+          <ul className="dash-stamps">
+            {STAMPS.slice(0, stamps).map((stamp) => <li key={stamp.id}><img src={`/assets/stamps/${stamp.id}.svg`} alt="" width="84" height="84" loading="lazy" />{stamp.name}</li>)}
+          </ul>
+          <p><strong>Ask {kid.name} about {newest.name}.</strong> The newest stamp says: “{newest.say}”</p>
+        </section>
+      )}
       <section className="dash-block">
         <h2>What {kid.name} has played</h2>
         <p>Open a place to see each game.</p>
