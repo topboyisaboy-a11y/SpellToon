@@ -2,6 +2,7 @@
 // and a good place to stop. Every day has a new one. A missed day costs nothing, and all games stay open.
 import { create } from 'zustand';
 import { gameAt } from '../family/lessons';
+import { countGame } from '../family/count';
 import { TRIP_KEY, dayKey, useHome } from '../family/store';
 import type { Level } from '../school/content';
 import { AGES } from '../school/content';
@@ -75,7 +76,10 @@ export function finishStop(id: string, level: Level): 'stamp' | { next: string }
   if (!stop || trip.done.includes(stop)) return null;
   const done = [...trip.done, stop];
   const next = trip.stops.find((other) => !done.includes(other));
-  if (!next) finishVisit('trip', level);
+  if (!next) {
+    finishVisit('trip', level);
+    countGame('trip', level);
+  }
   write({ ...trip, done });
   lookAgain();
   return next ? { next } : 'stamp';

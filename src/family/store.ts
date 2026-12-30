@@ -8,6 +8,7 @@ import { STARS_KEY, readStars } from '../components/stars';
 import { VISITS_KEY, readVisits } from '../school/progress';
 import { useGameSettings } from '../settings/gameSettings';
 import { send } from './api';
+import { countGame, countQuarter, sendCount } from './count';
 
 const FAMILY = 'spelltune-family'; // the children of the parent signed in here
 const NOW = 'spelltune-kid'; // the child who is playing
@@ -60,6 +61,7 @@ function addToday(finished: number, quarters: number) {
 /** Called when a lesson is finished. */
 export function noteFinish(lesson: string, level: number) {
   addToday(1, 0);
+  countGame(lesson, level);
   write(LATEST, mergeRecent(readRecent(), [[lesson, level, Date.now()]] satisfies Finish[]));
   syncSoon();
 }
@@ -68,9 +70,9 @@ export function noteFinish(lesson: string, level: number) {
 export function countTime() {
   let touched = Date.now();
   const touch = () => { touched = Date.now(); };
-  const away = () => { if (document.visibilityState === 'hidden') void sync(); };
+  const away = () => { if (document.visibilityState === 'hidden') { void sync(); void sendCount(); } };
   const timer = window.setInterval(() => {
-    if (document.visibilityState === 'visible' && Date.now() - touched < 60e3) addToday(0, 1);
+    if (document.visibilityState === 'visible' && Date.now() - touched < 60e3) { addToday(0, 1); countQuarter(); }
   }, 15e3);
   addEventListener('pointerdown', touch);
   addEventListener('keydown', touch);
@@ -92,7 +94,7 @@ function device() {
 let timer = 0;
 export function syncSoon() {
   window.clearTimeout(timer);
-  timer = window.setTimeout(() => void sync(), 1500);
+  timer = window.setTimeout(() => { void sync(); void sendCount(); }, 1500);
 }
 
 let busy: Promise<void> | null = null;

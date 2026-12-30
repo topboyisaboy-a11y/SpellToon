@@ -6,10 +6,11 @@ const Island = lazy(() => import('./App.tsx'))
 const Landing = lazy(() => import('./parents/Landing.tsx'))
 const Parents = lazy(() => import('./parents/Parents.tsx'))
 const Privacy = lazy(() => import('./parents/Privacy.tsx'))
+const Admin = lazy(() => import('./admin/Admin.tsx'))
 
 const path = location.pathname.replace(/\/+$/, '') || '/'
 /** The front door shows the landing page to someone new, and the island to a device that has played before. */
 export const onIsland = path === '/play' || (path === '/' && playedHere())
-export const Page = onIsland ? Island : path === '/parents' ? Parents : path === '/privacy' ? Privacy : Landing
+export const Page = onIsland ? Island : path === '/parents' ? Parents : path === '/privacy' ? Privacy : path === '/admin' ? Admin : Landing
 /** The landing page keeps the title from index.html. */
-export const title = onIsland ? 'SPELLTUNE' : path === '/parents' ? 'For parents | SPELLTUNE' : path === '/privacy' ? 'Privacy | SPELLTUNE' : null
+export const title = onIsland ? 'SPELLTUNE' : path === '/parents' ? 'For parents | SPELLTUNE' : path === '/privacy' ? 'Privacy | SPELLTUNE' : path === '/admin' ? 'Players | SPELLTUNE' : null

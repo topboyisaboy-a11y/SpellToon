@@ -4,6 +4,9 @@ import type { AgeGroup, PlanId } from '../src/shared/plan.ts';
 import type { Family, KidDetails } from '../src/shared/api.ts';
 import { cleanRecent, cleanTotals, mergeRecent, nothing, plus } from '../src/shared/progress.ts';
 import type { Finish, Totals } from '../src/shared/progress.ts';
+import { stampsWon } from '../src/trip/stamps.ts';
+import type { FamilyLine } from '../src/shared/admin.ts';
+import type { Env } from './env.ts';
 
 interface Secret { salt: string; hash: string }
 interface Parent {
@@ -27,11 +30,11 @@ const SESSION_DAYS = 90;
 const TRIES = 10;
 const TRY_AGAIN_AFTER = 15 * 60e3;
 
-const hex = (bytes: ArrayBuffer | Uint8Array) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
-const random = (n: number) => crypto.getRandomValues(new Uint8Array(n));
+export const hex = (bytes: ArrayBuffer | Uint8Array) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+export const random = (n: number) => crypto.getRandomValues(new Uint8Array(n));
 export const sha256 = async (text: string) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
 const lock = async (value: string): Promise<Secret> => { const salt = hex(random(16)); return { salt, hash: await sha256(`${salt}:${value}`) }; };
-function same(a: string, b: string) {
+export function same(a: string, b: string) {
   let diff = a.length ^ b.length;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i % b.length);
   return diff === 0;
@@ -55,7 +58,9 @@ function kidOf(raw: unknown): KidDetails | null {
 }
 
 /** One parent's account. Each email address has its own object, so accounts can never read each other. */
-export class Account extends DurableObject {
+export class Account extends DurableObject<Env> {
+  // one line to the register, so that what we tell it arrives in order
+  private register = this.env.REGISTER.getByName('all');
   private get kv() { return this.ctx.storage.kv; }
   private get parent() { return this.kv.get<Parent>('parent'); }
   private saved(kid: string): Saved { return this.kv.get<Saved>(`kid:${kid}`) ?? { totals: nothing(), recent: [], seen: {} }; }
@@ -76,6 +81,23 @@ export class Account extends DurableObject {
     };
   }
 
+  /** Tells the owner's list what changed. It gets no child's name. */
+  private report() {
+    const p = this.parent;
+    if (!p) return;
+    const line: FamilyLine = {
+      id: this.ctx.id.toString(), name: p.name, email: p.email, phone: p.phone, created: p.created, trialEnds: p.trialEnds, plan: p.plan,
+      kids: p.kids.map(({ id, age }) => {
+        const { visits, days } = this.saved(id).totals;
+        const trips = stampsWon(visits);
+        return { age, trips, games: Object.values(visits).reduce((sum, n) => sum + n, 0) - trips, last: Object.keys(days).sort().at(-1) ?? null };
+      }),
+    };
+    const now = JSON.stringify(line);
+    if (this.kv.get('told') === now) return;
+    this.ctx.waitUntil(this.register.note(line).then(() => { if (this.parent) this.kv.put('told', now); }, () => { /* it is told again next time */ }));
+  }
+
   private async session(p: Parent, extra: Body = {}, keep = true): Promise<Answer> {
     const token = hex(random(32));
     const hash = await sha256(token);
@@ -85,6 +107,7 @@ export class Account extends DurableObject {
     const all: Parent = { ...latest, password: p.password, recovery: p.recovery, sessions: [...fresh, { hash, at: now }] };
     this.kv.put('parent', all);
     this.kv.delete('wrong');
+    this.report();
     return { status: 200, body: { family: this.family(all), ...extra }, token };
   }
 
@@ -154,12 +177,15 @@ export class Account extends DurableObject {
     const done = (next: Partial<Parent> = {}, extra: Body = {}): Answer => {
       const all = { ...this.parent!, ...next };
       this.kv.put('parent', all);
+      this.report();
       return { status: 200, body: { family: this.family(all), ...extra } };
     };
     const kid = p.kids.find((k) => k.id === body.kid);
 
     switch (what) {
-      case 'me': return { status: 200, body: { family: this.family(p) } };
+      case 'me':
+        this.report();
+        return { status: 200, body: { family: this.family(p) } };
       case 'signout':
         this.kv.put('parent', { ...p, sessions: p.sessions.filter((s) => s.hash !== hash) });
         return { status: 200, body: {}, token: '' };
@@ -198,6 +224,7 @@ export class Account extends DurableObject {
           saved.seen = Object.fromEntries([...Object.entries(saved.seen), [device, seq] as const].slice(-20));
           this.kv.put(`kid:${kid.id}`, saved);
         }
+        this.report();
         return { status: 200, body: { totals: saved.totals, recent: saved.recent } };
       }
       case 'password': {
@@ -218,6 +245,8 @@ export class Account extends DurableObject {
         if (!isKey(body.key)) return no(400, 'Please type your password.');
         const refused = await this.checked(p, 'password', body.key, 'That is not your password.');
         if (refused) return { ...refused, status: refused.status === 401 ? 400 : refused.status };
+        // gone from the owner's list first: if that fails, nothing is deleted and the parent can try again
+        try { await this.register.forget(this.ctx.id.toString()); } catch { return no(503, 'That did not work. Please try again.'); }
         await this.ctx.storage.deleteAll();
         return { status: 200, body: {}, token: '' };
       }

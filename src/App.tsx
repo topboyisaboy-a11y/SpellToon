@@ -24,7 +24,8 @@ import { ALL_GAMES } from './fun/content';
 import Cinema from './cinema/Cinema';
 import WhoPlays from './family/WhoPlays';
 import { gameAt } from './family/lessons';
-import { countTime, sync, useHome, usePlayer } from './family/store';
+import { countOpening } from './family/count';
+import { countTime, playedHere, sync, useHome, usePlayer } from './family/store';
 import { readVisits } from './school/progress';
 import { hush, say } from './school/voice';
 import { TripActions } from './trip/actions';
@@ -123,6 +124,8 @@ const destinations: Destination[] = [
   },
 ];
 
+const newHere = !playedHere(); // looked at before anything is played
+
 function ModelLoading() {
   const { active } = useProgress();
   return active ? (
@@ -218,6 +221,7 @@ export default function App() {
         onEnter={() => {
           setStars(readStars());
           setEntered(true);
+          countOpening(newHere);
           if (!asking) invite();
         }}
       />
