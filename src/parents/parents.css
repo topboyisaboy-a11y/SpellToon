@@ -213,6 +213,12 @@
 .dash-days .is-used { background: #dcebf2; }
 .dash-note { max-width: 65ch; padding-left: 14px; border-left: 4px solid #1577d8; }
 .dash-note p { margin-top: 0; }
+.dash-came p { margin: 0 0 12px; }
+.start .dash-plans { grid-template-columns: minmax(0, 1fr); }
+.start .dash-buy, .start > .pg-button { width: 100%; }
+.start .dash-buy .pg-button { width: 100%; }
+.start-or { display: flex; align-items: center; gap: 14px; margin: 4px 0; color: var(--soft); font-weight: 800; }
+.start-or::before, .start-or::after { content: ''; flex: 1; height: 2px; background: #dcebf2; }
 .dash-came { max-width: 65ch; padding: 14px 18px; border-radius: 14px; background: #e2f4ea; color: #0c4f31; }
 .dash-buy { display: grid; justify-items: start; gap: 12px; margin-top: 18px; }
 .dash-buy p { max-width: 60ch; margin: 0; color: var(--soft); }

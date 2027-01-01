@@ -29,12 +29,13 @@ export async function sendCount() {
 }
 
 /** The island was opened. Counted once a day. */
-export function countOpening(fresh: boolean) {
+export function countOpening() {
   const today = new Date().toDateString();
   try {
-    if (localStorage.getItem(OPENED) !== today) {
+    const before = localStorage.getItem(OPENED);
+    if (before !== today) {
       localStorage.setItem(OPENED, today);
-      write({ ...read(), opened: true, fresh });
+      write({ ...read(), opened: true, fresh: !before });
     }
   } catch { return; }
   void sendCount();

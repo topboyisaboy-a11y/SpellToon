@@ -28,7 +28,7 @@ import { calm } from './components/framing';
 import WhoPlays from './family/WhoPlays';
 import { gameAt } from './family/lessons';
 import { countOpening } from './family/count';
-import { countTime, playedHere, sync, useHome, usePlayer } from './family/store';
+import { countTime, mayEnter, sync, useHome, usePlayer } from './family/store';
 import { readVisits } from './school/progress';
 import { hush, say } from './school/voice';
 import { TripActions } from './trip/actions';
@@ -120,8 +120,6 @@ const destinations: Destination[] = [
   },
 ];
 
-const newHere = !playedHere(); // looked at before anything is played
-
 function ModelLoading() {
   const { active } = useProgress();
   return active ? (
@@ -155,6 +153,7 @@ export default function App() {
   useEffect(countTime, []);
 
   const returnToIsland = useCallback(() => {
+    if (!mayEnter()) return location.reload(); // the time ran out while they played
     setStars(readStars());
     setPlayingActivity(null);
     setActive(null);
@@ -227,7 +226,7 @@ export default function App() {
       <Curtain
         onClosed={() => {
           setEntered(true);
-          countOpening(newHere);
+          countOpening();
           window.setTimeout(() => void keepQuietly(), 6000); // after the island has settled
           window.setTimeout(() => setSettled(true), calm() ? 0 : 1700);
         }}

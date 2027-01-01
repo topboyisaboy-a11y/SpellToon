@@ -10,7 +10,7 @@ export type Which = 'signup' | 'signin' | 'reset';
 interface Signed { family: Family; code?: string }
 
 /** Sign up, sign in, or get back in with the recovery code. */
-export default function Forms({ which, onWhich, onSigned }: { which: Which; onWhich: (which: Which) => void; onSigned: (signed: Signed) => void }) {
+export default function Forms({ which, onWhich, onSigned, wish }: { /** they came to pay */ wish: boolean; which: Which; onWhich: (which: Which) => void; onSigned: (signed: Signed) => void }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -64,8 +64,8 @@ export default function Forms({ which, onWhich, onSigned }: { which: Which; onWh
   return (
     <main className="pg-narrow">
       <form className="pg-form" onSubmit={submit}>
-        <h1>Start {TRIAL_DAYS} days free</h1>
-        <p>No card needed. It takes about a minute.</p>
+        <h1>{wish ? 'Make your account' : `Start ${TRIAL_DAYS} days free`}</h1>
+        <p>{wish ? `It takes about a minute. After this you can pay, or use your ${TRIAL_DAYS} free days first.` : 'No card needed. It takes about a minute.'}</p>
         <fieldset className="pg-set">
           <legend>About you</legend>
           <Field label="Your name" required maxLength={60} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -86,7 +86,7 @@ export default function Forms({ which, onWhich, onSigned }: { which: Which; onWh
         <label className="pg-agree"><input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
           <span>I am the parent or guardian, and I agree that SpellTune keeps my child's name, age group and progress. <a href="/privacy" target="_blank">What we keep, and why</a></span></label>
         {problem}
-        <button className="pg-button" disabled={busy}>{busy ? 'One moment…' : `Start ${TRIAL_DAYS} days free`}</button>
+        <button className="pg-button" disabled={busy}>{busy ? 'One moment…' : wish ? 'Make my account' : `Start ${TRIAL_DAYS} days free`}</button>
         <button type="button" className="pg-link" onClick={to('signin')}>I already have an account</button>
       </form>
     </main>

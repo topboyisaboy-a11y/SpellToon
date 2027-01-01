@@ -6,6 +6,8 @@ export const PLANS: Record<PlanId, { name: string; monthly: number; total: numbe
   monthly: { name: 'Monthly', monthly: 5000, total: 5000, months: 1, every: 'month' },
   yearly: { name: 'Yearly', monthly: 4000, total: 48000, months: 12, every: 'year' },
 };
+/** The island is open until this time; null while nobody can pay yet, and then it never closes. */
+export const isOpen = (until: number | null, now: number) => until === null || until > now;
 export const YEARLY_SAVING = PLANS.monthly.total * 12 - PLANS.yearly.total;
 export const naira = (n: number) => `₦${n.toLocaleString('en')}`;
 /** The address parents write to about their data. Shown on the privacy page once it is filled in. */

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import type { Family, Kid } from '../shared/api';
-import { AGE_GROUPS, MAX_KIDS } from '../shared/plan';
+import { AGE_GROUPS, MAX_KIDS, isOpen } from '../shared/plan';
 import type { AgeGroup } from '../shared/plan';
 import { keyFor, send } from '../family/api';
 import { KID_COLOURS } from '../family/colours';
@@ -31,12 +31,14 @@ export default function Dashboard(props: Props) {
   const at = Math.max(0, family.kids.findIndex((kid) => kid.id === picked));
   const kid = family.kids[at];
   const [adding, setAdding] = useState(false);
+  const open = isOpen(family.openUntil, family.now);
   return (
     <main className="dash">
       <div className="dash-head">
         <h1>Hello, {family.name.split(' ')[0]}</h1>
         <a className="dash-trial" href="#payment"><TrialLine family={family} /></a>
       </div>
+      {!open && <Payment {...props} />}
       <div className="dash-kids" role="group" aria-label="Your children">
         {family.kids.map((k, i) => (
           <button type="button" key={k.id} aria-pressed={k === kid && !adding} style={vars({ '--color': KID_COLOURS[i] })} onClick={() => { setPicked(k.id); setAdding(false); }}>
@@ -46,9 +48,9 @@ export default function Dashboard(props: Props) {
         {family.kids.length < MAX_KIDS && <button type="button" className="is-add" aria-pressed={adding || !kid} onClick={() => setAdding(true)}>Add a child</button>}
       </div>
       {adding || !kid ? <AddKid {...props} onDone={(id) => { setAdding(false); if (id) setPicked(id); }} />
-        : <Progress key={kid.id} kid={kid} now={family.now} />}
+        : <Progress key={kid.id} kid={kid} now={family.now} open={open} />}
       <Offline />
-      <Payment {...props} />
+      {open && <Payment {...props} />}
       <Settings {...props} />
     </main>
   );
@@ -61,7 +63,7 @@ function TrialLine({ family }: { family: Family }) {
 }
 
 /* ---- progress ---- */
-function Progress({ kid, now }: { kid: Kid; now: number }) {
+function Progress({ kid, now, open }: { kid: Kid; now: number; open: boolean }) {
   const { totals, recent } = kid;
   const days = lastWeek(totals, now);
   const minutes = days.reduce((sum, day) => sum + day.minutes, 0);
@@ -76,8 +78,8 @@ function Progress({ kid, now }: { kid: Kid; now: number }) {
     return (
       <section className="dash-block is-empty">
         <h2>{kid.name} has not played yet</h2>
-        <p>Open the island on this phone and let {kid.name} choose a place. What they finish shows up here.</p>
-        <a className="pg-button" href="/play" onClick={() => choosePlayer(kid.id)}>Open the island for {kid.name}</a>
+        <p>{open ? `Open the island on this phone and let ${kid.name} choose a place. What they finish shows up here.` : 'What they finish shows up here.'}</p>
+        {open && <a className="pg-button" href="/play" onClick={() => choosePlayer(kid.id)}>Open the island for {kid.name}</a>}
       </section>
     );
   }
@@ -87,7 +89,7 @@ function Progress({ kid, now }: { kid: Kid; now: number }) {
         <div>
           <h2>{minutes || games ? `${kid.name} played for ${plural(minutes, 'minute')} this week and finished ${plural(games, 'game')}` : `${kid.name} has not played in the last seven days`}</h2>
           <p>{plural(totals.stars, 'star')} collected so far. Playing at age {ageLabel(kid.age)}.</p>
-          <a className="pg-link" href="/play" onClick={() => choosePlayer(kid.id)}>Open the island for {kid.name}</a>
+          {open && <a className="pg-link" href="/play" onClick={() => choosePlayer(kid.id)}>Open the island for {kid.name}</a>}
         </div>
         <Week days={days} />
       </section>

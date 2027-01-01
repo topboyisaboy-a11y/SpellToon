@@ -20,6 +20,8 @@ export interface Family {
   /** Whether parents can pay: the server has no Paystack key, a test key or a real one. */
   pay: 'off' | 'test' | 'on';
   paidUntil: number | null;
+  /** When the island closes; see isOpen. */
+  openUntil: number | null;
   /** Newest first. */
   payments: Payment[];
   /** Paystack is still waiting for the money, as with a bank transfer. */

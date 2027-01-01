@@ -24,7 +24,7 @@ const PLACES = [
 ];
 
 const QUESTIONS = [
-  { ask: `What happens after ${TRIAL_DAYS} days?`, answer: 'You choose a plan on your own page and pay for one month or one year at a time. Nothing is charged by itself. For now the games stay open while you decide.' },
+  { ask: `What happens after ${TRIAL_DAYS} days?`, answer: `To keep playing, you pay for one month or one year at a time on your own page. Nothing is charged by itself. Your child's stars and progress are kept.` },
   { ask: 'Do I need a card to start?', answer: 'No. You need an email, a password, and a name and age group for your child. A nickname is fine.' },
   { ask: 'Can my other children use it too?', answer: 'Yes. One account holds up to four children. Each has their own age, stars and progress.' },
   { ask: 'Which phone or computer does it need?', answer: 'It opens in the browser of most phones, tablets and computers. You can also put it on your home screen like an app.' },
@@ -45,7 +45,7 @@ export default function Landing() {
           <div>
             <h1>A learning island shaped like Nigeria, for ages 3 to 7</h1>
             <p>Your child counts puff-puff, pays in naira, plants a seed and learns to read. You see what they learned.</p>
-            <div className="land-go"><Start /><a className="pg-link" href="/play">Look around first</a></div>
+            <div className="land-go"><Start /><a className="pg-link" href="#price">See the prices</a></div>
             <p className="land-small">No card needed.</p>
           </div>
           <img src="/loader/island.webp" width="1000" height="696" alt="The SpellTune island, in the shape of Nigeria, with a school, a market, a farm, animals, story books and a fun park on it" fetchPriority="high" />
@@ -99,11 +99,13 @@ export default function Landing() {
               <h3>{PLANS.yearly.name}</h3>
               <p className="land-cost"><b>{naira(PLANS.yearly.monthly)}</b> a month</p>
               <p>{naira(PLANS.yearly.total)} paid for the whole year. You save {naira(YEARLY_SAVING)}.</p>
+              <a className="pg-button is-plain" href={`${START}&plan=yearly`}>Choose yearly</a>
             </div>
             <div>
               <h3>{PLANS.monthly.name}</h3>
               <p className="land-cost"><b>{naira(PLANS.monthly.monthly)}</b> a month</p>
               <p>Paid one month at a time.</p>
+              <a className="pg-button is-plain" href={`${START}&plan=monthly`}>Choose monthly</a>
             </div>
           </div>
           <p>Both plans open every game, for up to four children.</p>

@@ -96,6 +96,8 @@ export class Account extends DurableObject<Env> {
   /** Payments made while trying things out stop counting once the real key is in, and the other way round. */
   private get payments() { return (this.kv.get<Payment[]>('payments') ?? []).filter((one) => one.test === (this.mode === 'test')); }
   private get paidUntil() { const all = this.payments; return all.length ? Math.max(...all.map(({ until }) => until)) : null; }
+  /** The free days, or what was paid for if that is longer. Without a Paystack key nobody could pay, so nothing closes. */
+  private openUntil(p: Parent) { return this.mode === 'off' ? null : Math.max(p.trialEnds, this.paidUntil ?? 0); }
   private get orders() { return (this.kv.get<Order[]>('orders') ?? []).filter(({ at, test }) => Date.now() - at < ORDER_DAYS * DAY && test === (this.mode === 'test')); }
 
   /** Asks Paystack what became of the payments that were begun, and counts the ones that came in. False if it could not say. */
@@ -139,7 +141,7 @@ export class Account extends DurableObject<Env> {
 
   private family(p: Parent): Family {
     return {
-      pay: this.mode, paidUntil: this.paidUntil, payments: this.payments.sort((a, b) => b.at - a.at), waiting: this.orders.some(({ status }) => MOVING.includes(status)),
+      pay: this.mode, paidUntil: this.paidUntil, openUntil: this.openUntil(p), payments: this.payments.sort((a, b) => b.at - a.at), waiting: this.orders.some(({ status }) => MOVING.includes(status)),
       name: p.name, email: p.email, phone: p.phone, created: p.created, trialEnds: p.trialEnds, now: Date.now(), plan: p.plan, videos: p.videos,
       kids: p.kids.map((kid) => { const { totals, recent } = this.saved(kid.id); return { ...kid, totals, recent }; }),
     };
@@ -291,7 +293,7 @@ export class Account extends DurableObject<Env> {
           this.kv.put(`kid:${kid.id}`, saved);
         }
         this.report();
-        return { status: 200, body: { totals: saved.totals, recent: saved.recent } };
+        return { status: 200, body: { totals: saved.totals, recent: saved.recent, openUntil: this.openUntil(p) } };
       }
       case 'password': {
         if (!isKey(body.key) || !isKey(body.next)) return no(400, 'Please fill in both passwords.');

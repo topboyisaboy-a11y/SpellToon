@@ -2,6 +2,7 @@
 // when a parent is signed in, what is new is also sent to their account.
 import { create } from 'zustand';
 import type { Family, KidDetails } from '../shared/api';
+import { isOpen } from '../shared/plan';
 import { cleanRecent, cleanTotals, mergeRecent, minus, nothing, plus } from '../shared/progress';
 import type { Finish, Totals } from '../shared/progress';
 import { STARS_KEY, readStars } from '../components/stars';
@@ -25,7 +26,7 @@ const OWN = [VISITS_KEY, STARS_KEY, DAYS, LATEST, SENT, PARCEL, SETTINGS, TRIP_K
 const shelf = (kid: string) => `spelltune-shelf-${kid}`;
 
 export interface Player extends KidDetails { id: string }
-export interface Home { kids: Player[]; videos: boolean }
+export interface Home { kids: Player[]; videos: boolean; /** when the island closes, as the account last said; see isOpen. Kept here so that it also counts without internet */ until?: number | null }
 interface Parcel { seq: number; added: Totals; after: Totals }
 
 function read<T>(key: string): T | null {
@@ -45,6 +46,12 @@ export const usePlayer = () => useHome(({ home, player }) => home?.kids.find((ki
 /** True once anyone has played or signed in here, so we can open the island instead of the parents' page. */
 export function playedHere() {
   return !!text(FAMILY) || !!text(VISITS_KEY) || !!text(STARS_KEY) || !!text(DAYS);
+}
+
+/** True when someone is signed in here and their free days or paid time are not over. */
+export function mayEnter() {
+  const { home } = useHome.getState();
+  return !!home && isOpen(home.until ?? null, Date.now());
 }
 
 const totals = (): Totals => cleanTotals({ visits: readVisits(), stars: readStars(), days: read(DAYS) });
@@ -115,12 +122,14 @@ async function deliver() {
     parcel = { seq, added: minus(after, cleanTotals(read(SENT))), after };
     write(PARCEL, parcel);
   }
-  const answer = await send<{ totals: Totals; recent: Finish[] }>('progress', { kid, device: device(), seq: parcel.seq, added: parcel.added, recent: readRecent() });
+  const answer = await send<{ totals: Totals; recent: Finish[]; openUntil: number | null }>('progress', { kid, device: device(), seq: parcel.seq, added: parcel.added, recent: readRecent() });
   if (useHome.getState().player !== kid) return; // someone else is playing now; it is sent again next time
   if (!answer.ok) {
     if (answer.status === 401) setHome(null);
     return;
   }
+  const { home } = useHome.getState();
+  if (home && home.until !== answer.openUntil) setHome({ ...home, until: answer.openUntil });
   const all = cleanTotals(answer.totals);
   const mine = plus(all, minus(totals(), cleanTotals(parcel.after))); // with anything done while it travelled
   write(VISITS_KEY, mine.visits);
@@ -165,7 +174,7 @@ const setAge = (kid: Player) => useGameSettings.getState().setDifficulty((['begi
 export function takeFamily(family: Family) {
   const before = known(text(NOW));
   const kids = family.kids.map(({ id, name, age }) => ({ id, name, age }));
-  setHome({ kids, videos: family.videos });
+  setHome({ kids, videos: family.videos, until: family.openUntil });
   const same = kids.find((kid) => kid.id === text(NOW));
   if (same) {
     if (before && before.age !== same.age) setAge(same);
