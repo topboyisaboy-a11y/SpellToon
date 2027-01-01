@@ -63,7 +63,7 @@ export default function Families({ data, onOut }: { data: Overview; onOut: () =>
         ))}
       </ul>
       {list && list.families.length < list.total && <button type="button" className="pg-button is-plain is-small" onClick={() => void more()}>Show {Math.min(PAGE, list.total - list.families.length)} more</button>}
-      <p className="ad-note">Families who signed up before {sayDay(data.began)} appear here the next time they open Spelltune.</p>
+      <p className="ad-note">Families who signed up before {sayDay(data.began)} appear here the next time they open SpellTune.</p>
     </section>
   );
 }

@@ -2,11 +2,11 @@
 export default function ToyLights({ reach }: { reach: number }) {
   return (
     <>
-      <hemisphereLight args={['#f4fbff', '#ffe2b0', 1.9]} />
+      <hemisphereLight args={['#eaf6ff', '#ffe2b0', 1.65]} />
       <directionalLight
         position={[-9, 18, 9]}
-        intensity={2.3}
-        color="#fff1d8"
+        intensity={2.75}
+        color="#ffe9c4"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0006}

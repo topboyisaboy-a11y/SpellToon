@@ -7,7 +7,7 @@ export async function send<T = object>(what: string, body: object = {}): Promise
     const answer = (await response.json()) as T & { error?: string };
     return response.ok ? { ...answer, ok: true } : { ok: false, status: response.status, error: answer.error ?? 'Something went wrong. Please try again.' };
   } catch {
-    return { ok: false, status: 0, error: 'We could not reach Spelltune. Check your internet and try again.' };
+    return { ok: false, status: 0, error: 'We could not reach SpellTune. Check your internet and try again.' };
   }
 }
 

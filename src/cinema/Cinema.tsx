@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { vars } from '../farm/touch';
 import { useHome } from '../family/store';
+import { useOnline } from '../offline/online';
 import { AdaSays } from '../school/HallParts';
 import { hush, say } from '../school/voice';
-import { CLOSED, MORE, SHELVES, VIDEOS, WELCOME } from './videos';
+import { CLOSED, MORE, NO_INTERNET, SHELVES, VIDEOS, WELCOME } from './videos';
 import type { Video } from './videos';
 import { play } from './player';
 import './cinema.css';
@@ -13,13 +14,15 @@ const minutes = (s: number) => (s < 60 ? 'Under a minute' : `${Math.round(s / 60
 
 /** Little Cinema: YouTube videos for children on a big screen. Free for everyone, and nothing is won by watching. */
 export default function Cinema() {
-  const open = useHome((s) => s.home?.videos ?? true);
+  const allowed = useHome((s) => s.home?.videos ?? true);
+  const online = useOnline();
+  const open = allowed && online;
   const [showing, setShowing] = useState<Video | null>(null);
   const [last, setLast] = useState<Video | null>(null);
   const [failed, setFailed] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const next = VIDEOS[(last ? VIDEOS.indexOf(last) + 1 : 0) % VIDEOS.length];
-  const line = !open ? CLOSED : last ? MORE : WELCOME;
+  const line = !allowed ? CLOSED : !online ? NO_INTERNET : last ? MORE : WELCOME;
 
   useEffect(() => {
     if (!showing) say(line);

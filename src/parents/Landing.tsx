@@ -29,7 +29,8 @@ const QUESTIONS = [
     : 'Payments are not open yet, so for now the games stay open even after your free days. When payments open, you will choose a plan on your own page. Nothing is ever charged unless you pay.' },
   { ask: 'Do I need a card to start?', answer: 'No. You need an email, a password, and a name and age group for your child. A nickname is fine.' },
   { ask: 'Can my other children use it too?', answer: 'Yes. One account holds up to four children. Each has their own age, stars and progress.' },
-  { ask: 'Which phone or computer does it need?', answer: 'It opens in the browser of most phones, tablets and computers. There is nothing to install. It does need the internet.' },
+  { ask: 'Which phone or computer does it need?', answer: 'It opens in the browser of most phones, tablets and computers. You can also put it on your home screen like an app.' },
+  { ask: 'Does it work without internet?', answer: 'Yes, once you have saved the games. Sign in on your page and tap Save all games, on Wi-Fi if you can. After that your child can play with no internet and no data. Only the Little Cinema still needs internet.' },
   { ask: 'Are there adverts?', answer: 'Not in the games. The Little Cinema plays videos from YouTube, and YouTube may show adverts there. You can close the cinema on your page.' },
   { ask: 'Does my child have to read?', answer: 'No. Aunty Ada says every instruction out loud, and your child can tap to hear it again.' },
 ];
@@ -49,7 +50,7 @@ export default function Landing() {
             <div className="land-go"><Start /><a className="pg-link" href="/play">Look around first</a></div>
             <p className="land-small">No card needed.</p>
           </div>
-          <img src="/loader/island.webp" width="1000" height="696" alt="The Spelltune island, in the shape of Nigeria, with a school, a market, a farm, animals, story books and a fun park on it" fetchPriority="high" />
+          <img src="/loader/island.webp" width="1000" height="696" alt="The SpellTune island, in the shape of Nigeria, with a school, a market, a farm, animals, story books and a fun park on it" fetchPriority="high" />
         </section>
 
         <section className="land-ages">
@@ -117,7 +118,7 @@ export default function Landing() {
         </section>
       </main>
       <footer className="land-foot">
-        <b>SPELLTUNE</b>
+        <img src="/brand/spelltune-tagline.svg" width="209" height="80" alt="SpellTune. Learn, play, grow" loading="lazy" />
         <nav><a href="/play">Open the island</a><a href="/parents">For parents</a><a href="/privacy">Privacy</a></nav>
       </footer>
     </div>

@@ -64,13 +64,8 @@ html.is-page {
   padding: 14px 24px;
 }
 
-.pg-brand {
-  color: #fff !important;
-  font: 800 27px/1 'Baloo 2', sans-serif;
-  text-decoration: none;
-  -webkit-text-stroke: 7px var(--ink);
-  paint-order: stroke fill;
-}
+.pg-brand { display: inline-flex; align-items: center; min-height: 44px; }
+.pg-brand .wordmark { height: 40px; }
 
 .pg-button {
   display: inline-flex;
@@ -127,5 +122,5 @@ html.is-page {
 
 @media (max-width: 650px) {
   .pg-top { padding: 12px 18px; }
-  .pg-brand { font-size: 23px; }
+  .pg-brand .wordmark { height: 34px; }
 }

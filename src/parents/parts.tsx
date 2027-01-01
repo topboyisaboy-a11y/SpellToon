@@ -1,10 +1,11 @@
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AGE_GROUPS } from '../shared/plan';
+import { Wordmark } from '../brand/Logo';
 import type { AgeGroup } from '../shared/plan';
 
 export function TopBar({ children }: { children?: ReactNode }) {
-  return <header className="pg-top"><a className="pg-brand" href="/welcome">SPELLTUNE</a><nav>{children}</nav></header>;
+  return <header className="pg-top"><a className="pg-brand" href="/welcome"><Wordmark /></a><nav>{children}</nav></header>;
 }
 
 export function Field({ label, hint, ...input }: { label: string; hint?: string } & React.ComponentProps<'input'>) {

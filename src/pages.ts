@@ -13,4 +13,4 @@ const path = location.pathname.replace(/\/+$/, '') || '/'
 export const onIsland = path === '/play' || (path === '/' && playedHere())
 export const Page = onIsland ? Island : path === '/parents' ? Parents : path === '/privacy' ? Privacy : path === '/admin' ? Admin : Landing
 /** The landing page keeps the title from index.html. */
-export const title = onIsland ? 'SPELLTUNE' : path === '/parents' ? 'For parents | SPELLTUNE' : path === '/privacy' ? 'Privacy | SPELLTUNE' : path === '/admin' ? 'Players | SPELLTUNE' : null
+export const title = onIsland ? 'SpellTune' : path === '/parents' ? 'For parents | SpellTune' : path === '/privacy' ? 'Privacy | SpellTune' : path === '/admin' ? 'Players | SpellTune' : null

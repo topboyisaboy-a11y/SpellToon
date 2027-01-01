@@ -9,6 +9,7 @@ import { PLACES, ageLabel, gameAt, timesPlayed } from '../family/lessons';
 import { choosePlayer, forgetKid } from '../family/store';
 import { vars } from '../farm/touch';
 import { STAMPS, stampsWon } from '../trip/stamps';
+import Offline from './Offline';
 import { Field, KidFields, Password } from './parts';
 import type { KidDraft } from './parts';
 import Week from './Week';
@@ -46,6 +47,7 @@ export default function Dashboard(props: Props) {
       </div>
       {adding || !kid ? <AddKid {...props} onDone={(id) => { setAdding(false); if (id) setPicked(id); }} />
         : <Progress key={kid.id} kid={kid} now={family.now} />}
+      <Offline />
       <Payment {...props} />
       <Settings {...props} />
     </main>

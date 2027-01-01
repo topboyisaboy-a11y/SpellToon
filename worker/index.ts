@@ -23,7 +23,7 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     // only our own pages may ask, and only with a small JSON message
     if (request.method !== 'POST') return no(405, 'Not found.');
-    if (request.headers.get('origin') !== url.origin) return no(403, 'Please open Spelltune and try again.');
+    if (request.headers.get('origin') !== url.origin) return no(403, 'Please open SpellTune and try again.');
     if (Number(request.headers.get('content-length') ?? Infinity) > 60_000) return no(413, 'That is too much to save.');
     let body: Body;
     try {

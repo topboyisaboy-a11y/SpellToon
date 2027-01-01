@@ -245,3 +245,11 @@
   .dash-places summary img { grid-row: 1 / 4; width: 54px; height: 54px; }
   .dash-count { grid-column: 2; }
 }
+
+.dash-offline { display: grid; gap: 14px; justify-items: start; }
+.dash-offline h2, .dash-offline p { margin: 0; }
+.dash-saving { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; width: 100%; }
+.dash-saving .dash-meter { flex: 1 0 100%; max-width: 560px; height: 14px; margin: 0; border-radius: 7px; }
+.dash-saving .dash-meter span { border-radius: 7px; }
+.dash-steps { margin: 0; padding-left: 22px; }
+.dash-steps li { padding: 4px 0; }

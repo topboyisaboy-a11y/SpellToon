@@ -7,6 +7,7 @@ import type { Object3D } from 'three';
 import { ISLAND_URL } from './islandDownload';
 import { PLACE_SPOTS, fromMap } from './islandPlaces';
 import { FOV, calm, fitDistance } from './framing';
+import Sea from './Sea';
 import ToyLights from './ToyLights';
 import { useTap } from './useTap';
 import './IslandMap.css';
@@ -19,6 +20,8 @@ type Props = {
   onSelect: (id: string | null) => void;
   /** Change this number to fly back to the whole island. */
   homeSignal: number;
+  /** False while the opening covers the map. Then the camera swoops in. */
+  arrived: boolean;
   /** Where today's trip goes next. */
   nextId?: string;
 };
@@ -43,16 +46,30 @@ const FRAME = [
   new Vector3(PLACE_SPOTS.story[0], 3, PLACE_SPOTS.story[1]),
 ];
 
-/** Camera position that shows the whole island inside the free screen area. */
+/** Where the camera stands and looks, so that the whole island fills the part of the screen that is free. */
 function overview(width: number, height: number) {
   const portrait = width < height;
   const lift = MathUtils.degToRad(portrait ? 62 : 54);
   const dir = new Vector3(0, Math.sin(lift), Math.cos(lift));
-  // keep clear of the heading above and the bar below
-  const top = 1 - (2 * Math.min(128, height * 0.24)) / height;
-  const bottom = -1 + (2 * Math.min(84, height * 0.18)) / height;
-  const distance = fitDistance(FRAME, CENTRE, dir, width / height, { side: 0.95, top, bottom });
-  return { position: CENTRE.clone().addScaledVector(dir, distance), distance };
+  // keep clear of the buttons above, and of today's trip and the bar below
+  const top = 1 - (2 * Math.min(portrait ? 104 : 84, height * 0.2)) / height;
+  const bottom = -1 + (2 * Math.min(portrait ? 214 : 84, height * (portrait ? 0.28 : 0.18))) / height;
+  const target = CENTRE.clone();
+  const camera = new PerspectiveCamera(FOV, width / height, 0.1, 400);
+  let distance = 0;
+  const card = portrait ? 0 : width >= 900 ? 150 : height <= 500 ? 70 : 0; // today's trip stands on the left
+  // slide the view until the island is in the middle of that part
+  for (let i = 0; i < 6; i++) {
+    distance = fitDistance(FRAME, target, dir, width / height, { side: 0.95 - card / width, top: 1, bottom: -1, high: top - bottom });
+    camera.position.copy(target).addScaledVector(dir, distance);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    const ys = FRAME.map((p) => p.clone().project(camera).y);
+    const off = (Math.max(...ys) + Math.min(...ys)) / 2 - (top + bottom) / 2;
+    target.z -= (off * distance * Math.tan(MathUtils.degToRad(FOV / 2))) / Math.sin(lift);
+  }
+  target.x -= (card / height) * distance * Math.tan(MathUtils.degToRad(FOV / 2));
+  return { target, position: target.clone().addScaledVector(dir, distance), distance };
 }
 
 function IslandModel({ selectedId, shared }: { selectedId: string | null; shared: RefObject<Shared> }) {
@@ -117,10 +134,13 @@ function IslandModel({ selectedId, shared }: { selectedId: string | null; shared
 }
 
 /** Keeps the island framed, flies to the chosen place and stops it being dragged off screen. */
-function CameraRig({ selectedId, homeSignal }: { selectedId: string | null; homeSignal: number }) {
+const SWOOP = 2.6; // seconds
+
+function CameraRig({ selectedId, homeSignal, arrived }: { selectedId: string | null; homeSignal: number; arrived: boolean }) {
   const controls = useRef<Controls>(null);
   const flight = useRef<{ position: Vector3; target: Vector3 } | null>(null);
   const explored = useRef(false);
+  const swoop = useRef(arrived || calm() ? 1 : 0); // 0 where the camera starts, 1 when it has landed
   const lastPick = useRef<string | null>(null);
   const lastSignal = useRef(homeSignal);
   const size = useThree((s) => s.size);
@@ -131,8 +151,9 @@ function CameraRig({ selectedId, homeSignal }: { selectedId: string | null; home
   useEffect(() => {
     const c = controls.current;
     if (!c || explored.current || lastPick.current) return;
+    if (swoop.current < 1) return;
     get().camera.position.copy(home.position);
-    c.target.copy(CENTRE);
+    c.target.copy(home.target);
     c.update();
   }, [home, get]);
 
@@ -149,7 +170,7 @@ function CameraRig({ selectedId, homeSignal }: { selectedId: string | null; home
       flight.current = { target, position: target.clone().addScaledVector(dir, home.distance * 0.5) };
     } else {
       explored.current = false;
-      flight.current = { target: CENTRE.clone(), position: home.position.clone() };
+      flight.current = { target: home.target.clone(), position: home.position.clone() };
     }
   }, [selectedId, homeSignal, home, get]);
 
@@ -157,6 +178,20 @@ function CameraRig({ selectedId, homeSignal }: { selectedId: string | null; home
     const c = controls.current;
     const f = flight.current;
     if (!c) return;
+    c.enabled = swoop.current >= 1;
+    if (!c.enabled) {
+      // from low over the coast, as in the opening picture, round and up to the whole island
+      if (arrived) swoop.current = Math.min(1, swoop.current + Math.min(delta, 0.1) / SWOOP);
+      const k = 1 - (1 - swoop.current) ** 3;
+      const end = home.position.clone().sub(home.target);
+      const lift = MathUtils.lerp(0.42, Math.asin(end.y / home.distance), k);
+      const turn = MathUtils.lerp(-0.85, 0, k);
+      const far = home.distance * MathUtils.lerp(0.52, 1, k);
+      c.target.copy(home.target);
+      camera.position.set(Math.sin(turn) * Math.cos(lift), Math.sin(lift), Math.cos(turn) * Math.cos(lift)).multiplyScalar(far).add(home.target);
+      camera.lookAt(home.target);
+      return;
+    }
     if (f) {
       const k = calm() ? 1 : 1 - Math.exp(-5 * Math.min(delta, 0.05));
       camera.position.lerp(f.position, k);
@@ -225,7 +260,7 @@ function LabelTracker({ onTrack, onDone }: { onTrack: (id: string, spot: Spot, l
   return null;
 }
 
-export default function IslandMap({ places, selectedId, onSelect, homeSignal, nextId }: Props) {
+export default function IslandMap({ places, selectedId, onSelect, homeSignal, arrived, nextId }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const shared = useRef<Shared>({ spots: {}, labels: {}, hover: null });
 
@@ -293,12 +328,13 @@ export default function IslandMap({ places, selectedId, onSelect, homeSignal, ne
         shared.current.hover = null;
       }}
     >
-      <Canvas shadows="percentage" flat dpr={[1, 1.75]} camera={{ position: [0, 34, 26], fov: FOV, near: 1, far: 200 }} gl={{ antialias: true, alpha: true }}>
+      <Canvas frameloop={arrived ? 'always' : 'demand'} shadows="percentage" flat dpr={[1, 1.75]} camera={{ position: [0, 34, 26], fov: FOV, near: 1, far: 200 }} gl={{ antialias: true, alpha: true }}>
         <ToyLights reach={13} />
+        <Sea />
         <Suspense fallback={null}>
           <IslandModel selectedId={selectedId} shared={shared} />
         </Suspense>
-        <CameraRig selectedId={selectedId} homeSignal={homeSignal} />
+        <CameraRig selectedId={selectedId} homeSignal={homeSignal} arrived={arrived} />
         <LabelTracker onTrack={track} onDone={placeNames} />
       </Canvas>
 

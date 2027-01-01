@@ -84,7 +84,7 @@ export default function Forms({ which, onWhich, onSigned }: { which: Which; onWh
           {kids.length < MAX_KIDS && <button type="button" className="pg-button is-plain is-small" onClick={() => setKids([...kids, { name: '', age: null }])}>Add another child</button>}
         </fieldset>
         <label className="pg-agree"><input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          <span>I am the parent or guardian, and I agree that Spelltune keeps my child's name, age group and progress. <a href="/privacy" target="_blank">What we keep, and why</a></span></label>
+          <span>I am the parent or guardian, and I agree that SpellTune keeps my child's name, age group and progress. <a href="/privacy" target="_blank">What we keep, and why</a></span></label>
         {problem}
         <button className="pg-button" disabled={busy}>{busy ? 'One moment…' : `Start ${TRIAL_DAYS} days free`}</button>
         <button type="button" className="pg-link" onClick={to('signin')}>I already have an account</button>

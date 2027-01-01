@@ -27,11 +27,6 @@
   box-shadow: none;
 }
 
-.is-place .tagline {
-  display: none;
-}
-
-.is-place .brand,
 .is-place .world-heading h1 {
   color: #fff;
   font-family: 'Baloo 2', 'Nunito', sans-serif;
@@ -39,15 +34,6 @@
   letter-spacing: 0;
   -webkit-text-stroke: 7px var(--ink);
   paint-order: stroke fill;
-}
-
-.is-place .brand {
-  font-size: 26px;
-  letter-spacing: 0.5px;
-}
-
-.is-place .brand-icon {
-  color: #ffd84d;
 }
 
 .is-place .back-button,
@@ -208,11 +194,7 @@
     padding: 0 14px;
   }
 
-  .is-place .brand {
-    gap: 6px;
-    font-size: 20px;
-    -webkit-text-stroke-width: 5px;
-  }
+  .is-place .wordmark { height: 40px; padding: 4px 7px 3px 10px; border-radius: 13px; }
 
   .is-place .back-button {
     min-height: 44px;

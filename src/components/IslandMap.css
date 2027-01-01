@@ -79,49 +79,26 @@
   padding: 0 24px;
 }
 
-.is-home .brand,
-.is-home .world-heading h1 {
-  font-family: 'Baloo 2', 'Nunito', sans-serif;
-  font-weight: 800;
-  color: #fff;
-  -webkit-text-stroke: 7px #0e3b5c;
-  paint-order: stroke fill;
-}
+.is-home .topbar { gap: 12px; }
+.is-home .brand { margin-right: auto; }
+.star-count { display: flex; align-items: center; gap: 5px; order: 3; min-height: 44px; padding: 0 15px 0 7px; border: 3px solid #0e3b5c; border-radius: 999px; background: #fff; color: #0e3b5c; font: 800 20px/1 'Baloo 2', 'Nunito', sans-serif; }
 
-.is-home .brand {
-  font-size: 26px;
-  letter-spacing: 0.5px;
-}
 
-.is-home .brand-icon {
-  color: #ffd84d;
-}
+.bar-stars { display: inline-flex; align-items: center; gap: 5px; }
 
-.is-home .tagline {
-  display: none;
-}
+/* the place names say the rest; the heading is there for screen readers */
+.is-home .world-heading { position: absolute; top: 16px; left: 0; right: 0; padding: 0; }
+.is-home .world-heading h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.is-home .world-heading p { margin: 0; color: #fff; font-size: 18px; font-weight: 800; text-shadow: 0 1px 2px #0e3b5c, 0 0 10px #0e3b5c99; }
 
-.is-home .world-heading {
-  position: absolute;
-  top: 6px;
-  left: 0;
-  right: 0;
-  padding: 0;
-}
-
-.is-home .world-heading h1 {
-  margin: 0;
-  font-size: clamp(26px, 4vw, 42px);
-  line-height: 1.15;
-  letter-spacing: 0;
-}
-
-.is-home .world-heading p {
-  margin: 2px 0 0;
-  color: #0e3b5c;
-  font-size: 17px;
-  font-weight: 800;
-}
+/* while the camera swoops in there is only the island; then the buttons come out */
+.is-home .topbar, .is-home .world-heading, .is-home .bottom-bar, .is-home .trip, .island-label { transition: translate 0.55s cubic-bezier(0.2, 1.4, 0.4, 1), scale 0.45s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.3s; }
+.is-arriving .topbar, .is-arriving .world-heading { translate: 0 -130px; opacity: 0; }
+.is-arriving .bottom-bar, .is-arriving .trip { translate: 0 260px; opacity: 0; }
+.is-arriving .island-label { scale: 0.2; opacity: 0; }
+.is-arriving * { pointer-events: none !important; }
+.island-label:nth-child(2n) { transition-delay: 0.08s; }
+.island-label:nth-child(3n) { transition-delay: 0.16s; }
 
 .is-home .bottom-bar {
   position: absolute;
@@ -214,16 +191,17 @@
 
 @media (max-width: 650px) {
   .is-home .topbar {
-    height: 50px;
-    justify-content: center;
+    height: 62px;
+    gap: 8px;
+    padding: 0 12px;
   }
 
   .is-home .world-heading {
-    top: 50px;
+    top: 68px;
   }
 
   .is-home .world-heading p {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .island-label {
@@ -262,6 +240,9 @@
 
 /* a phone held sideways has a small map, so the names get smaller and stack too */
 @media (max-height: 500px) and (orientation: landscape) {
+  .is-home .topbar { height: 54px; }
+  .is-home .world-heading p { display: none; }
+
   .island-label {
     padding: 1px 8px 2px;
     border-width: 2.5px;
@@ -274,4 +255,8 @@
     width: min-content;
     white-space: normal;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-home .topbar, .is-home .world-heading, .is-home .bottom-bar, .is-home .trip, .island-label { transition: none; }
 }

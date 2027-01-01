@@ -1,0 +1,15 @@
+.curtain { position: fixed; inset: 0; z-index: 1100; overflow: hidden; }
+.curtain::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#f4fbff, #d9f0fd); animation: curtain-fill 0.34s ease-in 0.32s both; }
+.curtain.is-open::before { animation: curtain-fill 0.4s ease-out reverse both; }
+.curtain img { position: absolute; height: auto; max-width: none; animation: curtain-in 0.62s cubic-bezier(0.3, 0.1, 0.2, 1) var(--wait) both; }
+.curtain .is-left { --away: -130vw; }
+.curtain .is-right { --away: 130vw; }
+.curtain.is-open img { animation: curtain-out 1.15s cubic-bezier(0.55, 0, 0.5, 1) var(--wait) both; }
+@media (max-aspect-ratio: 4/5) { .curtain img { translate: -12% -8%; min-width: 118vmax; } }
+@keyframes curtain-fill { from { opacity: 0; } }
+@keyframes curtain-in { from { transform: translateX(var(--away)) scale(0.8); } }
+@keyframes curtain-out { to { transform: translateX(var(--away)) scale(1.5); } }
+@media (prefers-reduced-motion: reduce) {
+  .curtain img { display: none; }
+  .curtain::before, .curtain.is-open::before { animation-duration: 0.2s; animation-delay: 0s; }
+}

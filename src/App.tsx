@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useGLTF, useProgress } from '@react-three/drei';
 import { ISLAND_URL, trackIslandDownload } from './components/islandDownload';
+import { Wordmark } from './brand/Logo';
+import Curtain from './components/Curtain';
 import IslandLoader from './components/IslandLoader';
 import IslandMap from './components/IslandMap';
 import PlaceScene from './components/PlaceScene';
@@ -22,6 +24,7 @@ import { STORY_GAMES } from './story/content';
 import { FunHall, FunLesson } from './fun/Fun';
 import { ALL_GAMES } from './fun/content';
 import Cinema from './cinema/Cinema';
+import { calm } from './components/framing';
 import WhoPlays from './family/WhoPlays';
 import { gameAt } from './family/lessons';
 import { countOpening } from './family/count';
@@ -31,6 +34,7 @@ import { hush, say } from './school/voice';
 import { TripActions } from './trip/actions';
 import Passport from './trip/Passport';
 import { GO_ON, LETS_GO } from './trip/stamps';
+import { keepQuietly } from './offline/offline';
 import { lookAgain, nextStop, useTrip } from './trip/trip';
 import { HowOld, TripCard } from './trip/TripCard';
 import './App.css';
@@ -141,6 +145,8 @@ export default function App() {
   const [playingActivity, setPlayingActivity] =
     useState<Activity | null>(null);
   const [entered, setEntered] = useState(false);
+  const [curtain, setCurtain] = useState(false); // the clouds between the opening and the island
+  const [settled, setSettled] = useState(false); // the camera has landed and the buttons are out
   const [homeSignal, setHomeSignal] = useState(0);
   const [stars, setStars] = useState(readStars);
 
@@ -219,32 +225,41 @@ export default function App() {
     {!entered && (
       <IslandLoader
         onEnter={() => {
-          setStars(readStars());
-          setEntered(true);
-          countOpening(newHere);
-          if (!asking) invite();
+          if (curtain) return;
+          setCurtain(true);
+          if (!asking) invite(); // in the tap itself: iPhones allow no sound that starts later
         }}
       />
     )}
-    <main className={`world${!active ? ' is-home' : playingActivity ? ' is-place is-game' : ' is-place'}`}
+    {curtain && (
+      <Curtain
+        onClosed={() => {
+          setEntered(true);
+          countOpening(newHere);
+          window.setTimeout(() => void keepQuietly(), 6000); // after the island has settled
+          window.setTimeout(() => setSettled(true), calm() ? 0 : 1700);
+        }}
+        onGone={() => setCurtain(false)}
+      />
+    )}
+    <main className={`world${!active ? ` is-home${settled ? '' : ' is-arriving'}` : playingActivity ? ' is-place is-game' : ' is-place'}`}
       style={active ? ({ '--c': active.color } as CSSProperties) : undefined}
+      inert={!settled}
     >
       {!active && (
         <IslandMap
           places={destinations}
           selectedId={selected?.id ?? null}
           homeSignal={homeSignal}
+          arrived={entered}
           nextId={destinations.find((d) => d.name === (next && gameAt(next)?.place.name))?.id}
           onSelect={(id) => setSelected(destinations.find((d) => d.id === id) ?? null)}
         />
       )}
       <header className="topbar">
-        <div className="brand">
-          <span className="brand-icon">✦</span>
-          SPELLTUNE
-        </div>
+        <div className="brand"><Wordmark plate /></div>
 
-        <span className="tagline">PLAY. LEARN. DISCOVER.</span>
+        {!active && <span className="star-count" role="img" aria-label={`${stars} ${stars === 1 ? 'star' : 'stars'}`}><img src="/opening/star.svg" alt="" width="30" height="30" /><b aria-hidden="true">{stars}</b></span>}
 
         {!active && player && (
           <button type="button" className="player-chip" onClick={() => setAsking(true)} disabled={!siblings} aria-label={siblings ? `${player.name} is playing. Change who is playing` : `${player.name} is playing`}>
@@ -272,7 +287,7 @@ export default function App() {
         </h1>
 
         {!playingActivity && (
-          <p>{active ? active.description : 'Tap a place to visit. Drag to look around.'}</p>
+          <p>{active ? active.description : 'Tap a place to visit'}</p>
         )}
       </section>
 
@@ -350,7 +365,7 @@ export default function App() {
         <FunHall onOpen={(id) => setPlayingActivity(ALL_GAMES.find((game) => game.id === id)!)} />
       )}
 
-      {entered && !active && !selected && <TripCard onGo={start} onPassport={() => setPassport('look')} />}
+      {!active && !selected && <TripCard onGo={start} onPassport={() => setPassport('look')} />}
 
       {!selected && !playingActivity && <footer className="bottom-bar">
         <button
@@ -360,11 +375,11 @@ export default function App() {
         >
           🌍 My Island
         </button>
-        <span>⭐ {stars} {stars === 1 ? 'Star' : 'Stars'}</span>
+        {active && <span className="bar-stars"><img src="/opening/star.svg" alt="" width="22" height="22" /> {stars} {stars === 1 ? 'star' : 'stars'}</span>}
         <a className="home-button" href="/parents">For parents</a>
       </footer>}
     </main>
-    {entered && asking && <WhoPlays onClose={() => { setAsking(false); invite(); }} />}
+    {settled && asking && <WhoPlays onClose={() => { setAsking(false); invite(); }} />}
     {first && <HowOld onPick={() => { setFirst(null); trip.go(first); }} onClose={() => setFirst(null)} />}
     {passport && <Passport fresh={passport === 'new'} onClose={() => setPassport(null)} />}
     </TripActions>

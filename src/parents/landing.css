@@ -71,7 +71,7 @@
 .land-asks details p { max-width: 65ch; padding: 0 0 20px 20px; }
 
 .land-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 24px max(24px, calc((100vw - 1112px) / 2)) 32px; background: var(--ink); color: #fff; }
-.land-foot b { font: 800 24px/1 'Baloo 2', sans-serif; }
+.land-foot img { padding: 9px 16px; border-radius: 18px; background: #fff; }
 .land-foot nav { display: flex; flex-wrap: wrap; gap: 4px 26px; }
 .land-foot a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 

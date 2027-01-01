@@ -10,7 +10,7 @@ import Families from './Families';
 import Games from './Games';
 import Month from './Month';
 
-/** /admin: how much Spelltune is played, for the people who run it. Nothing links here. */
+/** /admin: how much SpellTune is played, for the people who run it. Nothing links here. */
 export default function Admin() {
   const [data, setData] = useState<Overview | null>(null);
   const [state, setState] = useState<'opening' | 'out' | 'in'>('opening');
@@ -64,7 +64,7 @@ function SignIn({ first, onIn }: { first: string; onIn: () => Promise<void> }) {
   return (
     <main className="pg-narrow">
       <form className="pg-form" onSubmit={(e) => void submit(e)}>
-        <h1>For the Spelltune team</h1>
+        <h1>For the SpellTune team</h1>
         <p>Parents have their own page. <a href="/parents">Sign in there</a>.</p>
         <Password label="Admin password" value={password} onChange={setPassword} />
         <button className="pg-button" disabled={busy}>{busy ? 'Opening…' : 'Open'}</button>

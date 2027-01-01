@@ -1,0 +1,12 @@
+.wordmark { display: block; width: auto; height: 34px; }
+.wordmark.is-plate { box-sizing: border-box; height: 46px; padding: 5px 9px 4px 13px; border: 3px solid #00375f; border-radius: 15px; background: #fff; }
+
+.stacked-logo { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 7px 0 #00375f2e) drop-shadow(0 16px 22px #00375f40); animation: logo-drop 0.75s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.logo-edge path { fill: #fff; stroke: #fff; stroke-width: 34; stroke-linejoin: round; }
+.logo-ray { transform-box: view-box; transform-origin: 505px 135px; animation: logo-ray 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) 0.6s both; }
+.logo-edge .logo-ray { stroke-width: 22; }
+.logo-smile { clip-path: inset(0 0 0 0); animation: logo-smile 0.6s ease-out 0.5s both; }
+@keyframes logo-drop { from { opacity: 0; transform: translateY(-46px) scale(0.86); } }
+@keyframes logo-ray { from { opacity: 0; transform: scale(0.35); } }
+@keyframes logo-smile { from { clip-path: inset(0 100% 0 0); } }
+@media (prefers-reduced-motion: reduce) { .stacked-logo, .logo-ray, .logo-smile { animation: none; } }

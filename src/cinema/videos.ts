@@ -41,4 +41,5 @@ export const VIDEOS = SHELVES.flatMap((shelf) => shelf.videos);
 export const WELCOME = 'Welcome to the cinema! Pick a video to watch.';
 export const MORE = 'That was fun! Pick another one, or go and play.';
 export const CLOSED = 'The cinema is closed today. Let us go and play!';
-export const allLines = () => [WELCOME, MORE, CLOSED];
+export const NO_INTERNET = 'The cinema needs the internet. Let us go and play!';
+export const allLines = () => [WELCOME, MORE, CLOSED, NO_INTERNET];
