@@ -2,14 +2,12 @@
 export const TRIAL_DAYS = 14;
 export type PlanId = 'monthly' | 'yearly';
 /** In naira. `total` is what is paid each time; `monthly` is what that comes to for one month. */
-export const PLANS: Record<PlanId, { name: string; monthly: number; total: number; every: string }> = {
-  monthly: { name: 'Monthly', monthly: 5000, total: 5000, every: 'month' },
-  yearly: { name: 'Yearly', monthly: 4000, total: 48000, every: 'year' },
+export const PLANS: Record<PlanId, { name: string; monthly: number; total: number; /** how long one payment lasts */ months: number; every: string }> = {
+  monthly: { name: 'Monthly', monthly: 5000, total: 5000, months: 1, every: 'month' },
+  yearly: { name: 'Yearly', monthly: 4000, total: 48000, months: 12, every: 'year' },
 };
 export const YEARLY_SAVING = PLANS.monthly.total * 12 - PLANS.yearly.total;
 export const naira = (n: number) => `₦${n.toLocaleString('en')}`;
-/** Set to true once a payment company is connected; until then nobody is asked to pay and nothing is locked. */
-export const PAYMENTS_OPEN = false;
 /** The address parents write to about their data. Shown on the privacy page once it is filled in. */
 export const CONTACT_EMAIL = '';
 

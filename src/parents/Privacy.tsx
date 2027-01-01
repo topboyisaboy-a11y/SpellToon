@@ -14,7 +14,7 @@ export default function Privacy() {
           <li>Your name and email, so you can sign in.</li>
           <li>Your phone number, only if you give it, so we can reach you about your account.</li>
           <li>Your password as a scramble. We never see the password itself.</li>
-          <li>When your free days started, and the plan you picked.</li>
+          <li>When your free days started, the plan you picked, and when you paid and how much.</li>
         </ul>
         <h2>About your child</h2>
         <ul>
@@ -24,8 +24,10 @@ export default function Privacy() {
         </ul>
         <p>We do not ask for photos, a school or an address. Drawings and stories your child makes stay on the device they were made on.</p>
         <h2>Who sees it</h2>
-        <p>You do, and the people who run SpellTune, so we can help you and see how the games are used. They see your name, email and phone number, your free days and plan, and for each child their age group, how many games they finished and the last day they played. They are not shown your child's name.</p>
+        <p>You do, and the people who run SpellTune, so we can help you and see how the games are used. They see your name, email and phone number, your free days, plan and payments, and for each child their age group, how many games they finished and the last day they played. They are not shown your child's name.</p>
         <p>We do not sell it, share it for advertising, or show adverts in the games. It is stored for us by Cloudflare, the company that runs our website, and may be kept outside Nigeria.</p>
+        <h2>Paying</h2>
+        <p>Payments go through <a href="https://paystack.com">Paystack</a>, a payment company. You pay on Paystack's page, so we never see or keep your card or bank details. We give Paystack your email address and the amount, and nothing about your child.</p>
         <h2>The cinema and YouTube</h2>
         <p>Videos in the Little Cinema play from YouTube, which belongs to Google. Opening the cinema loads pictures from YouTube, and playing a video tells YouTube which video was watched on that device. YouTube may show adverts. We use its privacy-enhanced player, and we never tell YouTube your name or your child's. You can close the cinema in your settings. See <a href="https://policies.google.com/privacy">Google's privacy policy</a> and the <a href="https://www.youtube.com/t/terms">YouTube terms</a>.</p>
         <h2>On this device</h2>

@@ -4,10 +4,11 @@ import { PAGE, SHOWS, SOON } from '../shared/admin';
 import { AGE_GROUPS, PLANS } from '../shared/plan';
 import { send } from '../family/api';
 import { Field } from '../parents/parts';
+import { longDate } from '../parents/paying';
 import { dayIn, plural, sayDay } from './words';
 
 const DAY = 864e5;
-const NAMES: Record<Show, string> = { all: 'All', active: 'Played this week', quiet: 'Not played this week', ending: `Free days end within ${SOON} days`, over: 'Free days over' };
+const NAMES: Record<Show, string> = { all: 'All', active: 'Played this week', quiet: 'Not played this week', ending: `Free days end within ${SOON} days`, over: 'Free days over, not paid', paid: 'Paid' };
 const families = (n: number) => plural(n, 'family', 'families');
 
 function lastPlayed(day: string | null, now: number) {
@@ -16,6 +17,7 @@ function lastPlayed(day: string | null, now: number) {
   return days <= 0 ? 'played today' : days === 1 ? 'played yesterday' : days < 14 ? `played ${days} days ago` : `last played ${sayDay(day)}`;
 }
 function freeDays(family: FamilyLine, now: number) {
+  if (family.paidUntil && family.paidUntil > now) return `Paid until ${longDate(family.paidUntil)}${family.test ? ' (test payment)' : ''}`;
   const left = Math.ceil((family.trialEnds - now) / DAY);
   return left > 0 ? `${plural(left, 'free day')} left` : `Free days ended ${sayDay(dayIn(family.trialEnds))}`;
 }
@@ -57,7 +59,7 @@ export default function Families({ data, onOut }: { data: Overview; onOut: () =>
         {list?.families.map((family) => (
           <li key={family.id}>
             <div><strong>{family.name}</strong><a href={`mailto:${family.email}`}>{family.email}</a>{family.phone && <a href={`tel:${family.phone.replace(/[^\d+]/g, '')}`}>{family.phone}</a>}</div>
-            <div><span>{freeDays(family, now)}</span><span>Joined {sayDay(dayIn(family.created))}</span><span>{family.plan ? `Would like ${PLANS[family.plan].name.toLowerCase()}` : 'No plan picked'}</span></div>
+            <div><span>{freeDays(family, now)}</span><span>Joined {sayDay(dayIn(family.created))}</span><span>{family.plan ? `${PLANS[family.plan].name} plan` : 'No plan picked'}</span></div>
             <ul>{family.kids.length ? family.kids.map((kid, i) => <li key={i}><b>Age {AGE_GROUPS[kid.age]}</b> {plural(kid.games, 'game')}, {plural(kid.trips, 'trip')}, {lastPlayed(kid.last, now)}</li>) : <li>No children added</li>}</ul>
           </li>
         ))}

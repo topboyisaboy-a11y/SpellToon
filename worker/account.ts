@@ -1,12 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
 import { AGE_GROUPS, MAX_KIDS, PLANS, TRIAL_DAYS } from '../src/shared/plan.ts';
 import type { AgeGroup, PlanId } from '../src/shared/plan.ts';
-import type { Family, KidDetails } from '../src/shared/api.ts';
+import type { Family, KidDetails, Payment } from '../src/shared/api.ts';
 import { cleanRecent, cleanTotals, mergeRecent, nothing, plus } from '../src/shared/progress.ts';
 import type { Finish, Totals } from '../src/shared/progress.ts';
 import { stampsWon } from '../src/trip/stamps.ts';
 import type { FamilyLine } from '../src/shared/admin.ts';
 import type { Env } from './env.ts';
+import { lookUp, modeOf, startPayment } from './paystack.ts';
 
 interface Secret { salt: string; hash: string }
 interface Parent {
@@ -21,12 +22,18 @@ interface Parent {
 }
 interface Saved { totals: Totals; recent: Finish[]; /** last delivery taken from each device, so a repeat adds nothing */ seen: Record<string, number> }
 
+/** A payment that was begun. The price is fixed here, so a changed price never turns away someone who is paying. */
+interface Order { reference: string; plan: PlanId; naira: number; months: number; at: number; test: boolean; status: string }
+
 export type Body = Record<string, unknown>;
 /** `token` starts a session on the device that asked; an empty one ends it. */
 export interface Answer { status: number; body: unknown; token?: string }
 
 const DAY = 864e5;
 const SESSION_DAYS = 90;
+/** A transfer can come in late; after this we stop asking about it. */
+const ORDER_DAYS = 3;
+const MOVING = ['pending', 'ongoing', 'processing', 'queued'];
 const TRIES = 10;
 const TRY_AGAIN_AFTER = 15 * 60e3;
 
@@ -57,6 +64,16 @@ function kidOf(raw: unknown): KidDetails | null {
   return called && typeof age === 'number' && age in AGE_GROUPS ? { name: called, age: age as AgeGroup } : null;
 }
 
+/** The same day some months on, or the last day of a shorter month. */
+function later(at: number, months: number) {
+  const day = new Date(at);
+  const next = new Date(at);
+  next.setUTCDate(1);
+  next.setUTCMonth(next.getUTCMonth() + months);
+  next.setUTCDate(Math.min(day.getUTCDate(), new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate()));
+  return next.getTime();
+}
+
 /** One parent's account. Each email address has its own object, so accounts can never read each other. */
 export class Account extends DurableObject<Env> {
   // one line to the register, so that what we tell it arrives in order
@@ -74,8 +91,55 @@ export class Account extends DurableObject<Env> {
   }
   async alarm() { if (!this.parent) await this.ctx.storage.deleteAll(); }
 
+  /* ---- paying ---- */
+  private get mode() { return modeOf(this.env.PAYSTACK_SECRET_KEY); }
+  /** Payments made while trying things out stop counting once the real key is in, and the other way round. */
+  private get payments() { return (this.kv.get<Payment[]>('payments') ?? []).filter((one) => one.test === (this.mode === 'test')); }
+  private get paidUntil() { const all = this.payments; return all.length ? Math.max(...all.map(({ until }) => until)) : null; }
+  private get orders() { return (this.kv.get<Order[]>('orders') ?? []).filter(({ at, test }) => Date.now() - at < ORDER_DAYS * DAY && test === (this.mode === 'test')); }
+
+  /** Asks Paystack what became of the payments that were begun, and counts the ones that came in. False if it could not say. */
+  private async settle(only?: string): Promise<boolean> {
+    const open = this.orders.filter(({ reference }) => !only || reference === only);
+    if (!open.length || this.mode === 'off') return true;
+    const seen = await Promise.all(open.map(({ reference }) => lookUp(this.env.PAYSTACK_SECRET_KEY!, reference)));
+    const p = this.parent;
+    if (!p) return true;
+    open.forEach((order, i) => {
+      const found = seen[i];
+      // the same payment may have been counted while we were asking
+      if (!found || !this.orders.some(({ reference }) => reference === order.reference)) return;
+      const rest = this.orders.filter(({ reference }) => reference !== order.reference);
+      if (found.status !== 'success' || found.naira < order.naira) return this.kv.put('orders', [...rest, { ...order, status: found.status }]);
+      const { reference, plan, naira, months, test } = order;
+      // it begins when the free days, or the time already paid for, are over
+      const from = Math.max(found.at, p.trialEnds, this.paidUntil ?? 0);
+      this.kv.put('payments', [...(this.kv.get<Payment[]>('payments') ?? []), { reference, plan, naira, test, at: found.at, from, until: later(from, months) }]);
+      this.kv.put('orders', rest);
+    });
+    this.report();
+    return seen.every(Boolean);
+  }
+
+  /** Paystack says something happened to a payment. */
+  async hear(reference: string): Promise<boolean> { return this.settle(reference); }
+
+  private async pay(p: Parent, plan: PlanId, origin: string): Promise<Answer> {
+    if (this.mode === 'off') return no(503, 'Payments are not open yet.');
+    const waiting = this.orders;
+    if (waiting.length >= 20) return no(429, 'You have started many payments. Please try again tomorrow.');
+    const { total: naira, months } = PLANS[plan];
+    const order: Order = { reference: `spelltune-${hex(random(12))}`, plan, naira, months, at: Date.now(), test: this.mode === 'test', status: 'abandoned' };
+    // written down before Paystack hears of it, so that no payment can arrive that we do not know
+    this.kv.put('orders', [...waiting, order]);
+    this.kv.put('parent', { ...p, plan });
+    const url = await startPayment(this.env.PAYSTACK_SECRET_KEY!, { email: p.email, naira, reference: order.reference, back: `${origin}/parents`, account: this.ctx.id.toString() });
+    return url ? { status: 200, body: { url, reference: order.reference } } : no(502, 'The payment page did not open. You have not been charged. Please try again in a few minutes.');
+  }
+
   private family(p: Parent): Family {
     return {
+      pay: this.mode, paidUntil: this.paidUntil, payments: this.payments.sort((a, b) => b.at - a.at), waiting: this.orders.some(({ status }) => MOVING.includes(status)),
       name: p.name, email: p.email, phone: p.phone, created: p.created, trialEnds: p.trialEnds, now: Date.now(), plan: p.plan, videos: p.videos,
       kids: p.kids.map((kid) => { const { totals, recent } = this.saved(kid.id); return { ...kid, totals, recent }; }),
     };
@@ -86,7 +150,7 @@ export class Account extends DurableObject<Env> {
     const p = this.parent;
     if (!p) return;
     const line: FamilyLine = {
-      id: this.ctx.id.toString(), name: p.name, email: p.email, phone: p.phone, created: p.created, trialEnds: p.trialEnds, plan: p.plan,
+      id: this.ctx.id.toString(), name: p.name, email: p.email, phone: p.phone, created: p.created, trialEnds: p.trialEnds, plan: p.plan, paidUntil: this.paidUntil, test: this.mode === 'test',
       kids: p.kids.map(({ id, age }) => {
         const { visits, days } = this.saved(id).totals;
         const trips = stampsWon(visits);
@@ -169,7 +233,7 @@ export class Account extends DurableObject<Env> {
   }
 
   /** Everything a signed-in parent can do. */
-  async act(what: string, token: string, body: Body): Promise<Answer> {
+  async act(what: string, token: string, body: Body, origin: string): Promise<Answer> {
     const hash = await sha256(token);
     const now = Date.now();
     const p = this.parent;
@@ -184,8 +248,10 @@ export class Account extends DurableObject<Env> {
 
     switch (what) {
       case 'me':
+        await this.settle();
         this.report();
-        return { status: 200, body: { family: this.family(p) } };
+        return this.parent ? { status: 200, body: { family: this.family(this.parent) } } : { ...no(401, 'Please sign in again.'), token: '' };
+      case 'pay': return typeof body.plan === 'string' && Object.hasOwn(PLANS, body.plan) ? this.pay(p, body.plan as PlanId, origin) : no(400, 'Please pick a plan.');
       case 'signout':
         this.kv.put('parent', { ...p, sessions: p.sessions.filter((s) => s.hash !== hash) });
         return { status: 200, body: {}, token: '' };

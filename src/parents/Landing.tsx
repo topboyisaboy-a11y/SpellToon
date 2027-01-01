@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AGE_GROUPS, PLANS, PAYMENTS_OPEN, TRIAL_DAYS, YEARLY_SAVING, naira } from '../shared/plan';
+import { AGE_GROUPS, PLANS, TRIAL_DAYS, YEARLY_SAVING, naira } from '../shared/plan';
 import { STAMPS } from '../trip/stamps';
 import { TopBar } from './parts';
 import './page.css';
@@ -24,9 +24,7 @@ const PLACES = [
 ];
 
 const QUESTIONS = [
-  { ask: `What happens after ${TRIAL_DAYS} days?`, answer: PAYMENTS_OPEN
-    ? 'You choose to pay by the month or by the year. If you do nothing, nothing is charged.'
-    : 'Payments are not open yet, so for now the games stay open even after your free days. When payments open, you will choose a plan on your own page. Nothing is ever charged unless you pay.' },
+  { ask: `What happens after ${TRIAL_DAYS} days?`, answer: 'You choose a plan on your own page and pay for one month or one year at a time. Nothing is charged by itself. For now the games stay open while you decide.' },
   { ask: 'Do I need a card to start?', answer: 'No. You need an email, a password, and a name and age group for your child. A nickname is fine.' },
   { ask: 'Can my other children use it too?', answer: 'Yes. One account holds up to four children. Each has their own age, stars and progress.' },
   { ask: 'Which phone or computer does it need?', answer: 'It opens in the browser of most phones, tablets and computers. You can also put it on your home screen like an app.' },
@@ -100,12 +98,12 @@ export default function Landing() {
             <div>
               <h3>{PLANS.yearly.name}</h3>
               <p className="land-cost"><b>{naira(PLANS.yearly.monthly)}</b> a month</p>
-              <p>{naira(PLANS.yearly.total)} paid once a year. You save {naira(YEARLY_SAVING)}.</p>
+              <p>{naira(PLANS.yearly.total)} paid for the whole year. You save {naira(YEARLY_SAVING)}.</p>
             </div>
             <div>
               <h3>{PLANS.monthly.name}</h3>
               <p className="land-cost"><b>{naira(PLANS.monthly.monthly)}</b> a month</p>
-              <p>Paid every month.</p>
+              <p>Paid one month at a time.</p>
             </div>
           </div>
           <p>Both plans open every game, for up to four children.</p>

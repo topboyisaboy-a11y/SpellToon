@@ -7,6 +7,7 @@ import Forms from './Forms';
 import type { Which } from './Forms';
 import Gate from './Gate';
 import { CodeCard, TopBar } from './parts';
+import { cameBack, forgetPaying } from './paying';
 import './page.css';
 import './parents.css';
 
@@ -14,12 +15,20 @@ import './parents.css';
 export default function Parents() {
   const signedIn = useHome((s) => !!s.home);
   // a phone that is already signed in may be in a child's hands
-  const [open, setOpen] = useState(!signedIn);
+  // someone who just came back from paying has already shown they are a grown-up
+  const [back] = useState(cameBack);
+  const [open, setOpen] = useState(!signedIn || !!back);
   const [which, setWhich] = useState<Which>(() => (location.search.includes('start') ? 'signup' : 'signin'));
   const [family, setFamily] = useState<Family | null>(null);
   const [code, setCode] = useState<{ code: string; again: boolean } | null>(null);
   const [offline, setOffline] = useState('');
   const [tries, setTries] = useState(0);
+
+  useEffect(() => {
+    if (!back) return;
+    forgetPaying();
+    history.replaceState(null, '', '/parents');
+  }, [back]);
 
   useEffect(() => {
     if (!open || !signedIn || family) return;
@@ -49,7 +58,7 @@ export default function Parents() {
     // progress already made on this device goes in before the page opens
     void sync().then(() => send<{ family: Family }>('me')).then((answer) => take(answer.ok ? answer.family : signed.family));
   }} />;
-  else if (family) page = <Dashboard family={family} onFamily={take} onCode={(next) => setCode({ code: next, again: true })} onOut={() => { forgetFamily(); setFamily(null); setWhich('signin'); }} />;
+  else if (family) page = <Dashboard back={back} family={family} onFamily={take} onCode={(next) => setCode({ code: next, again: true })} onOut={() => { forgetFamily(); setFamily(null); setWhich('signin'); }} />;
   else page = (
     <main className="pg-narrow">
       <div className="pg-form" aria-live="polite">

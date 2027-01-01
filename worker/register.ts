@@ -6,6 +6,7 @@ import { cleanTotals } from '../src/shared/progress.ts';
 import { hex, random, same, sha256 } from './account.ts';
 import type { Answer, Body } from './account.ts';
 import type { Env } from './env.ts';
+import { modeOf } from './paystack.ts';
 
 const DAY = 864e5;
 const SESSION = DAY;
@@ -29,12 +30,15 @@ export class Register extends DurableObject<Env> {
       CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, players INTEGER, fresh INTEGER, games INTEGER, quarters INTEGER);
       CREATE TABLE IF NOT EXISTS plays (day TEXT, lesson TEXT, level INTEGER, times INTEGER, PRIMARY KEY (day, lesson, level));
     `);
+    if (!this.sql.exec("SELECT 1 FROM pragma_table_info('families') WHERE name = 'paid_until'").toArray().length) {
+      this.sql.exec('ALTER TABLE families ADD COLUMN paid_until INTEGER; ALTER TABLE families ADD COLUMN test INTEGER NOT NULL DEFAULT 0;');
+    }
     if (!this.kv.get('began')) this.kv.put('began', dayOf(Date.now()));
   }
 
   note(f: FamilyLine) {
     const last = f.kids.reduce<string | null>((latest, { last: day }) => (day && (!latest || day > latest) ? day : latest), null);
-    this.sql.exec('INSERT OR REPLACE INTO families VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', f.id, f.name, f.email, f.phone, f.created, f.trialEnds, f.plan, last, JSON.stringify(f.kids));
+    this.sql.exec('INSERT OR REPLACE INTO families (id, name, email, phone, created, trial_ends, plan, last, kids, paid_until, test) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', f.id, f.name, f.email, f.phone, f.created, f.trialEnds, f.plan, last, JSON.stringify(f.kids), f.paidUntil, f.test ? 1 : 0);
   }
   forget(id: string) { this.sql.exec('DELETE FROM families WHERE id = ?', id); }
 
@@ -86,12 +90,15 @@ export class Register extends DurableObject<Env> {
 
   private wheres(now: number): Record<Show, [string, ...(string | number)[]]> {
     const week = dayOf(now - 6 * DAY);
+    // payments made with the test key count only while that key is in use
+    const paid = `(paid_until > ${now} AND test = ${modeOf(this.env.PAYSTACK_SECRET_KEY) === 'test' ? 1 : 0})`;
     return {
       all: ['1'],
       active: ['last >= ?', week],
       quiet: ['(last IS NULL OR last < ?)', week],
-      ending: ['trial_ends > ? AND trial_ends <= ?', now, now + SOON * DAY],
-      over: ['trial_ends <= ?', now],
+      ending: [`trial_ends > ? AND trial_ends <= ? AND ${paid} IS NOT 1`, now, now + SOON * DAY],
+      over: [`trial_ends <= ? AND ${paid} IS NOT 1`, now],
+      paid: [paid],
     };
   }
 
@@ -114,7 +121,7 @@ export class Register extends DurableObject<Env> {
       plays: this.sql.exec<{ lesson: string; level: number; n: number }>('SELECT lesson, level, SUM(times) AS n FROM plays WHERE day >= ? GROUP BY lesson, level', first)
         .toArray().map(({ lesson, level, n }) => [lesson, level as AgeGroup, n]),
       families: {
-        total: many(...wheres.all), active: many(...wheres.active), quiet: many(...wheres.quiet), ending: many(...wheres.ending), over: many(...wheres.over),
+        total: many(...wheres.all), active: many(...wheres.active), quiet: many(...wheres.quiet), ending: many(...wheres.ending), over: many(...wheres.over), paid: many(...wheres.paid),
         monthly: many('plan = ?', 'monthly'), yearly: many('plan = ?', 'yearly'),
         kids: this.sql.exec<{ n: number }>('SELECT COALESCE(SUM(json_array_length(kids)), 0) AS n FROM families').one().n,
       },
@@ -128,11 +135,11 @@ export class Register extends DurableObject<Env> {
     const where = `${show} AND (name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\' OR phone LIKE ? ESCAPE '\\')`;
     const all = [...values, ...Array.from({ length: 3 }, () => `%${find}%`)];
     const skip = typeof body.skip === 'number' && Number.isSafeInteger(body.skip) && body.skip > 0 ? body.skip : 0;
-    type Row = { id: string; name: string; email: string; phone: string; created: number; trial_ends: number; plan: FamilyLine['plan']; kids: string };
+    type Row = { id: string; name: string; email: string; phone: string; created: number; trial_ends: number; plan: FamilyLine['plan']; paid_until: number | null; test: number; kids: string };
     return {
       total: this.sql.exec<{ n: number }>(`SELECT COUNT(*) AS n FROM families WHERE ${where}`, ...all).one().n,
       families: this.sql.exec<Row>(`SELECT * FROM families WHERE ${where} ORDER BY created DESC, id LIMIT ${PAGE} OFFSET ?`, ...all, skip).toArray()
-        .map((r) => ({ id: r.id, name: r.name, email: r.email, phone: r.phone, created: r.created, trialEnds: r.trial_ends, plan: r.plan, kids: JSON.parse(r.kids) as FamilyLine['kids'] })),
+        .map((r) => ({ id: r.id, name: r.name, email: r.email, phone: r.phone, created: r.created, trialEnds: r.trial_ends, plan: r.plan, paidUntil: r.paid_until, test: r.test === 1, kids: JSON.parse(r.kids) as FamilyLine['kids'] })),
     };
   }
 }

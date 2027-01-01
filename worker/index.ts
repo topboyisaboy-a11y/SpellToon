@@ -1,6 +1,7 @@
 import { sha256 } from './account.ts';
 import type { Answer, Body } from './account.ts';
 import type { Env } from './env.ts';
+import { hintFrom } from './paystack.ts';
 
 export { Account } from './account.ts';
 export { Register } from './register.ts';
@@ -23,6 +24,14 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     // only our own pages may ask, and only with a small JSON message
     if (request.method !== 'POST') return no(405, 'Not found.');
+    if (url.pathname === '/api/paystack') {
+      const hint = Number(request.headers.get('content-length') ?? 0) > 200_000 ? null : hintFrom(await request.text());
+      if (!hint) return reply({ status: 200, body: {} });
+      let about: DurableObjectId;
+      try { about = env.ACCOUNTS.idFromString(hint.account); } catch { return reply({ status: 200, body: {} }); }
+      // anything but 200 makes Paystack tell us again later
+      return (await env.ACCOUNTS.get(about).hear(hint.reference)) ? reply({ status: 200, body: {} }) : no(503, 'Please send it again later.');
+    }
     if (request.headers.get('origin') !== url.origin) return no(403, 'Please open SpellTune and try again.');
     if (Number(request.headers.get('content-length') ?? Infinity) > 60_000) return no(413, 'That is too much to save.');
     let body: Body;
@@ -68,6 +77,6 @@ export default {
     } catch {
       return reply({ status: 401, body: { error: 'Please sign in.' }, token: '' });
     }
-    return reply((await env.ACCOUNTS.get(id).act(what, token, body)) as Answer, account);
+    return reply((await env.ACCOUNTS.get(id).act(what, token, body, url.origin)) as Answer, account);
   },
 } satisfies ExportedHandler<Env>;

@@ -15,6 +15,7 @@
   // Never rename or remove Account or the "v1" entry: that would lose the accounts.
   // Register is the owner's list behind /admin. That page opens with ADMIN_PASSWORD, a secret set in the
   // Cloudflare dashboard (spelltune, Settings, Variables and Secrets), with 12 characters or more.
+  // PAYSTACK_SECRET_KEY, a secret set in the same place, opens payments. Paystack tells us about payments at /api/paystack.
   "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Account" }, { "name": "REGISTER", "class_name": "Register" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Account"] }, { "tag": "v2", "new_sqlite_classes": ["Register"] }]
 }
