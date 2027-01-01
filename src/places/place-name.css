@@ -1,0 +1,3 @@
+/* --u is the size of the ribbon: at 1 the letters are 44px */
+.place-name { display: block; }
+.place-name img { display: block; width: calc(var(--w) * var(--u) * 1px); height: calc(var(--h) * var(--u) * 1px); max-width: none; }

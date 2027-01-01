@@ -37,6 +37,7 @@ import { GO_ON, LETS_GO } from './trip/stamps';
 import { keepQuietly } from './offline/offline';
 import { lookAgain, nextStop, useTrip } from './trip/trip';
 import { HowOld, TripCard } from './trip/TripCard';
+import PlaceName from './places/PlaceName';
 import './App.css';
 import './PlacePage.css';
 import './games/games.css';
@@ -46,7 +47,6 @@ type Activity = {
   book?: string;
   title: string;
   description: string;
-  emoji: string;
 };
 
 type Destination = {
@@ -56,7 +56,6 @@ type Destination = {
   /** The 3D scene at the top of the page. The cinema has its screen there. */
   model?: string;
   color: string;
-  emoji: string;
   activities: Activity[];
 };
 
@@ -67,7 +66,6 @@ const destinations: Destination[] = [
     description: 'A school for letters, numbers, science and our world.',
     model: '/models/spelltune_KnowledgeVillage.glb',
     color: '#477DEB',
-    emoji: '📚',
     activities: ROOMS,
   },
   {
@@ -76,7 +74,6 @@ const destinations: Destination[] = [
     description: 'Shop, measure and cook, just like at a real market.',
     model: '/models/spelltune_MarketSquare.glb',
     color: '#F47745',
-    emoji: '🛍️',
     activities: [
       ...STALLS,
       ...OLD_GAMES,
@@ -88,7 +85,6 @@ const destinations: Destination[] = [
     description: 'Meet wild animals and look after nature.',
     model: '/models/spelltune_SafariLand.glb',
     color: '#FFB52E',
-    emoji: '🐘',
     activities: SAFARI_GAMES,
   },
   {
@@ -97,7 +93,6 @@ const destinations: Destination[] = [
     description: 'Plant, pick and care for the animals.',
     model: '/models/spelltune_GreenFarm.glb',
     color: '#16A56B',
-    emoji: '🌱',
     activities: FARM_GAMES,
   },
   {
@@ -106,7 +101,6 @@ const destinations: Destination[] = [
     description: 'Listen to stories, read, and make your own.',
     model: '/models/spelltune_Storyland.glb',
     color: '#9675D8',
-    emoji: '📖',
     activities: STORY_GAMES,
   },
   {
@@ -115,7 +109,6 @@ const destinations: Destination[] = [
     description: 'Puzzles, music, football, drawing and colours.',
     model: '/models/spelltune_FunPark.glb',
     color: '#E95C5C',
-    emoji: '🎡',
     activities: ALL_GAMES,
   },
   {
@@ -123,7 +116,6 @@ const destinations: Destination[] = [
     name: 'Little Cinema',
     description: 'Watch songs and cartoons made for children.',
     color: '#E0489C',
-    emoji: '🍿',
     activities: [],
   },
 ];
@@ -282,11 +274,11 @@ export default function App() {
           {playingActivity
             ? playingActivity.title
             : active
-              ? active.name
+              ? <PlaceName id={active.id} name={active.name} />
               : 'Welcome to your world!'}
         </h1>
 
-        {!playingActivity && (
+        {!playingActivity && !selected && (
           <p>{active ? active.description : 'Tap a place to visit'}</p>
         )}
       </section>
@@ -318,15 +310,12 @@ export default function App() {
 
       {selected && !active && (
         <section className="destination-panel">
-          <div className="destination-icon">{selected.emoji}</div>
-
-          <div className="destination-info">
-            <h2>{selected.name}</h2>
-            <p>{selected.description}</p>
-          </div>
+          <h2><PlaceName id={selected.id} name={selected.name} /></h2>
+          <img src={`/loader/${selected.id === 'fun' ? 'funpark' : selected.id}.webp`} alt="" />
+          <p>{selected.description}</p>
 
           <button className="explore-button" onClick={enterDestination}>
-            Explore
+            Go in
           </button>
 
           <button
@@ -334,7 +323,7 @@ export default function App() {
             aria-label="Close"
             onClick={() => setSelected(null)}
           >
-            ×
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="#00375f" strokeWidth="4" strokeLinecap="round" /></svg>
           </button>
         </section>
       )}

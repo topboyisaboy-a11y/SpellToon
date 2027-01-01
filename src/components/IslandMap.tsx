@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
-import type { ComponentRef, CSSProperties, RefObject } from 'react';
+import type { ComponentRef, RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import { MathUtils, Mesh, PerspectiveCamera, Vector3 } from 'three';
@@ -10,9 +10,13 @@ import { FOV, calm, fitDistance } from './framing';
 import Sea from './Sea';
 import ToyLights from './ToyLights';
 import { useTap } from './useTap';
+import PlaceName from '../places/PlaceName';
 import './IslandMap.css';
 
-export type MapPlace = { id: string; name: string; color: string };
+export type MapPlace = { id: string; name: string };
+
+/** Small maps: long names go on two lines there so that neighbours do not collide. The same screens as in IslandMap.css. */
+const SMALL = '(max-width: 650px), (max-height: 500px) and (orientation: landscape)';
 
 type Props = {
   places: MapPlace[];
@@ -27,7 +31,7 @@ type Props = {
 };
 
 /** Screen position of each landmark, refreshed every frame for tap picking. */
-type Spot = { x: number; y: number; r: number };
+type Spot = { x: number; y: number; r: number; /** the top of the landmark */ top: number };
 type Shared = {
   spots: Record<string, Spot>;
   labels: Record<string, HTMLButtonElement | null>;
@@ -37,6 +41,8 @@ type Controls = ComponentRef<typeof OrbitControls>;
 
 const PLAZA_Y = 0.4;
 const CENTRE = new Vector3(0.1, 0, 0);
+/** How high each landmark is; the others are about 3. */
+const ROOF: Record<string, number> = { market: 2.2, farm: 2.4, fun: 3.8, knowledge: 3.6 };
 
 // Outermost points of the country (and the tallest landmarks), used to frame it
 const FRAME = [
@@ -247,13 +253,15 @@ function LabelTracker({ onTrack, onDone }: { onTrack: (id: string, spot: Spot, l
       const [sx, sy] = toScreen();
       const fov = (camera as PerspectiveCamera).fov;
       const r = (1.75 / (dist * Math.tan(MathUtils.degToRad(fov / 2)))) * (size.height / 2);
+      p.set(x, ROOF[id] ?? 3, z);
+      const [, top] = toScreen();
       // a nameplate at the foot of the landmark, on the side facing the camera
       const dx = camera.position.x - x;
       const dz = camera.position.z - z;
       const len = Math.hypot(dx, dz) || 1;
       p.set(x + (dx / len) * 1.75, PLAZA_Y, z + (dz / len) * 1.75);
       const [lx, ly] = toScreen();
-      onTrack(id, { x: sx, y: sy, r }, lx, ly);
+      onTrack(id, { x: sx, y: sy, r, top }, lx, ly);
     }
     onDone();
   }, -1);
@@ -262,6 +270,7 @@ function LabelTracker({ onTrack, onDone }: { onTrack: (id: string, spot: Spot, l
 
 export default function IslandMap({ places, selectedId, onSelect, homeSignal, arrived, nextId }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const arrow = useRef<HTMLDivElement>(null); // points at where the trip goes next
   const shared = useRef<Shared>({ spots: {}, labels: {}, hover: null });
 
   const names = useRef<{ el: HTMLButtonElement; x: number; y: number; w: number; h: number }[]>([]);
@@ -286,6 +295,14 @@ export default function IslandMap({ places, selectedId, onSelect, homeSignal, ar
     }
     for (const { el, x, y } of all) el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -30%)`;
     names.current = [];
+    const spot = nextId && shared.current.spots[nextId];
+    const pointer = arrow.current?.firstElementChild as HTMLElement | null;
+    if (!spot || !pointer) return;
+    // over the landmark, but never on top of another place's name
+    const [half, tall] = [pointer.offsetWidth / 2, pointer.offsetHeight + 16];
+    let tip = spot.top;
+    for (const { x, y, w, h } of all) if (Math.abs(x - spot.x) < w / 2 + half && y - h * 0.3 < tip && y + h * 0.7 > tip - tall) tip = y + h * 0.7 + tall;
+    arrow.current!.style.transform = `translate(${spot.x.toFixed(1)}px, ${Math.min(tip, spot.y).toFixed(1)}px)`;
   }
 
   /** The place under a point: its label first, then the nearest landmark within reach. */
@@ -343,18 +360,18 @@ export default function IslandMap({ places, selectedId, onSelect, homeSignal, ar
           <button
             key={place.id}
             type="button"
-            className={`island-label${place.name.length > 11 ? ' is-long' : ''}${place.id === nextId ? ' is-next' : ''}`}
+            className={`island-label${place.id === nextId ? ' is-next' : ''}`}
             aria-pressed={selectedId === place.id}
-            style={{ '--c': place.color } as CSSProperties}
             ref={(el) => {
               shared.current.labels[place.id] = el;
             }}
             // pointer taps are handled above, so this only answers the keyboard and screen readers
             onClick={() => onSelect(place.id)}
           >
-            <span>{place.name}</span>
+            <PlaceName id={place.id} name={place.name} stack={SMALL} />
           </button>
         ))}
+        {nextId && !selectedId && <div className="island-next" ref={arrow}><img src="/places/next.svg" alt="" /></div>}
       </div>
     </div>
   );

@@ -79,6 +79,8 @@
   line-height: 1.1;
 }
 
+.is-place .world-heading .place-name { --u: 0.68; display: grid; justify-items: center; filter: drop-shadow(0 4px 0 #00274433); }
+
 .is-place .world-heading p {
   margin: 2px auto 0;
   max-width: 46ch;
@@ -205,6 +207,8 @@
   .is-place .world-heading h1 {
     font-size: 28px;
   }
+
+  .is-place .world-heading .place-name { --u: 0.52; }
 
   .is-place .world-heading p {
     font-size: 14.5px;

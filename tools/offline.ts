@@ -7,7 +7,7 @@ const print = (text: string | Buffer) => createHash('sha256').update(text).diges
 /** Not needed to play: this page, old picture folders no game uses, and fonts for browsers from before 2018. */
 const SKIP = [/^\/(sw\.js|offline\.json|_headers)$/, /^\/landing\//, /^\/assets\/(market-square|traditional-clothes)\//, /^\/assets\/(Admin|Landing)-/, /\.(woff|svg\.map)$/];
 /** Enough to open the island: our own code and letters, the opening and the island itself. */
-const CORE = [/^\/$/, /^\/assets\/[^/]+\.(js|css|woff2)$/, /^\/(loader|opening|brand)\//, /^\/models\/spelltune_island\.glb$/, /^\/manifest\.webmanifest$/, /^\/icons\/(favicon-48|icon-192)\.png$/];
+const CORE = [/^\/$/, /^\/assets\/[^/]+\.(js|css|woff2)$/, /^\/(loader|opening|brand|places)\//, /^\/models\/spelltune_island\.glb$/, /^\/manifest\.webmanifest$/, /^\/icons\/(favicon-48|icon-192)\.png$/];
 
 export function offline(): Plugin {
   let out = 'dist';

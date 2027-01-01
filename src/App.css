@@ -72,49 +72,6 @@ html:not(.is-page) body {
   font-weight: bold;
 }
 
-.destination-label {
-  background: white;
-  border: 3px solid;
-  border-radius: 14px;
-  padding: 8px 12px;
-  color: #285c50;
-  font-size: 12px;
-  font-weight: 900;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px #00000025;
-}
-
-.destination-panel {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin: 8px 3%;
-  padding: 14px 18px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px #00000012;
-}
-
-.destination-icon {
-  font-size: 35px;
-}
-
-.destination-info {
-  flex: 1;
-}
-
-.destination-info h2 {
-  margin: 0 0 5px;
-  color: #285c50;
-  font-size: 18px;
-}
-
-.destination-info p {
-  margin: 0;
-  color: #71858d;
-  font-size: 13px;
-}
-
 .explore-button {
   background: #16a56b;
   color: white;
@@ -123,10 +80,6 @@ html:not(.is-page) body {
   padding: 12px 18px;
   font-weight: bold;
   cursor: pointer;
-}
-
-.explore-button:hover {
-  background: #118453;
 }
 
 .close-button {
@@ -148,14 +101,6 @@ html:not(.is-page) body {
 }
 
 @media (max-width: 650px) {
-  .destination-panel {
-    flex-wrap: wrap;
-  }
-
-  .destination-info {
-    min-width: 60%;
-  }
-
   .explore-button {
     width: 100%;
   }
